@@ -5,8 +5,16 @@ Lean 4 / Mathlib formalization of two infinite families of cases of **Conjecture
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,
 > [arXiv:2611.41240](https://arxiv.org/abs/2611.41240) (30 November 2026).
 
-The results below are partial: they do **not** settle Conjecture 5, not even for 4-regular
-circulants (see [What remains open](#what-remains-open)).
+> **Status (updated 2 December 2026).** The full `r = 1` (4-regular) case of Conjecture 5 was
+> proved in Lean, together with large-order results for `r ≥ 2`, by
+> [tomato414941/circulant-even-cycle-decompositions](https://github.com/tomato414941/circulant-even-cycle-decompositions)
+> (first published 1 December 2026, 15:47 UTC, about one hour before this repository; registered
+> with the Palomar registry). We found that work only after publishing. Our Corollary and Theorem 2
+> below are special cases of their `r = 1` theorem, so we claim no priority for them. Our only
+> possibly new contribution is Theorem 1 for `r ≥ 2` outside the scope of their theorems; see
+> [Relation to other work](#relation-to-other-work).
+
+The results below are partial: they do **not** settle Conjecture 5 for `r ≥ 2`.
 
 ## Background
 
@@ -42,21 +50,22 @@ odd, `3 | n`, `0 < a < b < n/2` and `3 ∤ a`, `3 ∤ b`, then `C_n(a, b)` has e
 
 The hypotheses do not assume connectivity, so the statements also cover disconnected circulants.
 
-### New cases
+### Relation to other work
 
-As far as we can tell (literature search of 2 December 2026, see below), the following cases were
-not previously known:
-
-* Corollary: e.g. `C_15(1, 5)`, `C_21(1, 7)`, `C_33(2, 11)`: one jump is not invertible modulo `n`,
-  so Theorem 19 of Diko–Mazák does not apply, and they are not `C_n(1, 2)` or `C_n(1, 3)`.
-* Theorem 2 with `3 | m`, e.g. `C_27(1, 9)`, `C_45(1, 15)`, `C_63(1, 21)`, …: here neither
-  Theorem 1 nor any 4-cycle-based argument applies. (We checked with a SAT solver that for
-  `C_21(1,7)`, `C_27(1,9)`, `C_33(1,11)`, `C_39(1,13)`, `C_45(1,15)` there is no 3-ecd in which
-  one colour class consists of 4-cycles `(x, x+a, x+a+b, x+b)` and the other two classes alternate
-  between the two jumps at every vertex; the decompositions of Theorem 19 have exactly this
-  shape.)
-* Theorem 1 with `r ≥ 2` and `n ≤ 36(r − 1)`, e.g. `C_25(1, 4, 6, 9)` (`r = 2`, all jumps
-  `≡ ±1 mod 5`), which lies outside the range of Corollary 24.
+* **Diko–Mazák** prove Conjecture 5 for many 4-regular circulants (Theorems 19, 20), for
+  `C_n(1, 2, 3, 4)` and `K_{4n+1}`, and for `4r`-regular circulants whose jumps pair up into suitable
+  4-regular factors when `n > 36(r − 1)` (Corollary 24).
+* **tomato414941/circulant-even-cycle-decompositions** proves, in Lean, the whole `r = 1` case
+  (every connected simple 4-regular circulant of odd order other than `K_5` has ecd index 3), and
+  for `r ≥ 2` the cases where all `2r` jumps are coprime to `n` and `n > 64(r − 1)`, or `n` is prime
+  with `n > 64(r − 1)`. Our Corollary and Theorem 2 are contained in their `r = 1` theorem.
+* **Theorem 1 for `r ≥ 2`** gives, as far as we know, new cases where neither of the above applies:
+  small orders such as `C_25(1, 4, 6, 9)` (`r = 2`, `n = 25 ≤ 36`, all jumps `≡ ±1 mod 5`), and
+  jumps that are not coprime to `n` such as `C_35(1, 4, 6, 14)` (`r = 2`, `gcd(14, 35) = 7`).
+* For the record, the SAT check mentioned in the Theorem 2 proof sketch: for `C_21(1,7)`,
+  `C_27(1,9)`, `C_33(1,11)`, `C_39(1,13)`, `C_45(1,15)` there is no 3-ecd in which one colour class
+  consists of 4-cycles `(x, x+a, x+a+b, x+b)` and the other two classes alternate between the two
+  jumps at every vertex.
 
 ## Proofs in brief
 
@@ -143,19 +152,16 @@ index 3.** This part is computational evidence only; it is not formally verified
 
 ## What remains open
 
-For 4-regular circulants, the cases covered neither by Diko–Mazák nor by the results above are:
-`C_n(a, b)` with `a, b` invertible modulo `n`, `b a⁻¹` and `a b⁻¹` of different parity, and
-`3 ∤ n` or `3 | ab`; and `C_n(a, b)` with a non-invertible jump that is not of the forms covered
-here. A natural generalisation of Theorem 19 (one colour class made of several disjoint 4-cycles,
-the other two classes alternating between the two jumps, which leads to a linear system over
-`GF(2)`) handles every such case with `33 ≤ n ≤ 99` except the family `C_{3m}(3c, m)`; a uniform proof
-is still missing. For `r ≥ 2` the conjecture remains open beyond Theorem 1 and Diko–Mazák's results.
+The `r = 1` case is settled by tomato414941 (see above). For `r ≥ 2`, Conjecture 5 remains open
+for circulants of order `n ≤ 64(r − 1)` or with jumps not coprime to `n`, except for the cases
+covered by Theorem 1, Corollary 24 of Diko–Mazák, and their other results.
 
 ## Literature search
 
 We searched arXiv, the web, GitHub code search, `google-deepmind/formal-conjectures` and the
-Left to Solve problem board on 1–2 December 2026 for earlier work on ecds of circulants and found
-none beyond Diko–Mazák. Some related papers (e.g. on `H`-colourings of 4-regular graphs by
+Left to Solve problem board on 1 December 2026 for earlier work on ecds of circulants and found
+none beyond Diko–Mazák; the work of tomato414941 appeared the same day and was found on
+2 December 2026. Some related papers (e.g. on `H`-colourings of 4-regular graphs by
 Malnegro, Ozeki and others, and a PhD thesis of Molinari) could not be read in full. Please open an
 issue if these results are already known.
 
