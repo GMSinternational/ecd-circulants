@@ -1,5 +1,7 @@
 # Even cycle decompositions of odd circulants
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24753742.svg)](https://doi.org/10.5281/zenodo.24753742)
+
 Lean 4 / Mathlib formalization of two infinite families of cases of **Conjecture 5** of
 
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,

@@ -3,6 +3,7 @@ message: "If you use this formalization, please cite it as below, together with 
 title: "Even cycle decompositions of odd circulants: Lean-verified partial results on the Diko–Mazák conjecture"
 authors:
   - name: "GMSinternational"
+doi: "10.5281/zenodo.24753742"
 repository-code: "https://github.com/GMSinternational/ecd-circulants"
 license: Apache-2.0
 date-released: 2026-12-01
