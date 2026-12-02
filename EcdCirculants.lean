@@ -10,3 +10,5 @@ import EcdCirculants.Instances.Example
 import EcdCirculants.Iso
 import EcdCirculants.Merge
 import EcdCirculants.Instances.R2
+import EcdCirculants.Theorem19
+import EcdCirculants.Instances.T19Example

@@ -10,3 +10,7 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_merge
 #print axioms EcdCirculants.ecdIndexEq_of_certOK
 #print axioms EcdCirculants.R2.c21_1_2_4_8
+#print axioms EcdCirculants.ecdIndexEq_of_t19_pairs
+#print axioms EcdCirculants.exists_disjoint_translates
+#print axioms EcdCirculants.t19Colouring
+#print axioms EcdCirculants.ecdIndexEq_C37_1_to_6

@@ -50,6 +50,16 @@ odd, `3 | n`, `0 < a < b < n/2` and `3 ∤ a`, `3 ∤ b`, then `C_n(a, b)` has e
 
 The hypotheses do not assume connectivity, so the statements also cover disconnected circulants.
 
+**Theorem 3** (`EcdCirculants.ecdIndexEq_of_t19_pairs`, added in v0.4.0). If the `2r` jumps of
+`C_n(J)` (`n` odd) split into `r` pairs `{a, b}` of units modulo `n` such that `b a⁻¹` and `a b⁻¹`
+(as residues in `[1, n − 1]`) have the same parity, and `n > 16(r − 1)`, then `C_n(J)` has ecd
+index `2r + 1`. The proof formalizes Theorem 19 of Diko–Mazák with its third class a single 4-cycle
+(`t19Colouring`), their rotation merging (Lemma 21, `ecdIndexEq_merge`) and a pigeonhole lemma for
+disjoint translates (`exists_disjoint_translates`). Diko–Mazák's Corollary 24 needs
+`n > 36(r − 1)` and tomato414941's theorem needs `n > 64(r − 1)`, so this gives new cases for
+`16(r − 1) < n ≤ 36(r − 1)`; example: `ecd(C_37(1, 2, 3, 4, 5, 6)) = 7`
+(`EcdCirculants.ecdIndexEq_C37_1_to_6`, pairs `(1,3)`, `(2,6)`, `(4,5)`).
+
 ### Relation to other work
 
 * **Diko–Mazák** prove Conjecture 5 for many 4-regular circulants (Theorems 19, 20), for
@@ -133,6 +143,9 @@ has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n
 | `Main.lean` | the corollary for `r = 1` |
 | `Cert.lean` | kernel-checkable certificates for individual circulants |
 | `Instances/` | certified instances |
+| `Iso.lean` | isomorphism invariance; unit multiplication of circulants |
+| `Merge.lean` | rotation merging; disjoint translates |
+| `Theorem19.lean` | Theorem 19 of Diko–Mazák as a single-square pair colouring; Theorem 3 |
 
 ## Computational evidence for the 4-regular case
 

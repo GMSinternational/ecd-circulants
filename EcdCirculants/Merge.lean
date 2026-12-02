@@ -148,4 +148,72 @@ theorem ecdIndexEq_merge {n r : ℕ} [NeZero n] (hr : 1 ≤ r) (P : Fin r → �
         fin_cases cA <;> fin_cases cB <;> simp at h1 ⊢ <;> lia
       exact hdisj x.1 x'.1 hii v (hA h2.1) (hB h2.2)
 
+
+/-- **Disjoint translates.** Finitely many sets of size at most `c` in `ZMod n` have pairwise
+disjoint translates as soon as `c² (r - 1) < n`. -/
+theorem exists_disjoint_translates {n r c : ℕ} [NeZero n] (S : Fin r → Finset (ZMod n))
+    (hS : ∀ i, (S i).card ≤ c) (hn : c * c * (r - 1) < n) :
+    ∃ t : Fin r → ZMod n, ∀ i i' : Fin r, i ≠ i' → ∀ v : ZMod n, v - t i ∈ S i → v - t i' ∉ S i' := by
+  classical
+  let S' : ℕ → Finset (ZMod n) := fun k => if h : k < r then S ⟨k, h⟩ else ∅
+  have hS' : ∀ k, (S' k).card ≤ c := by
+    intro k; simp only [S']; split_ifs
+    · exact hS _
+    · simp
+  -- greedy construction for the first `k` indices
+  have key : ∀ k ≤ r, ∃ t : ℕ → ZMod n, ∀ i < k, ∀ i' < k, i ≠ i' →
+      ∀ v : ZMod n, v - t i ∈ S' i → v - t i' ∉ S' i' := by
+    intro k hk
+    induction k with
+    | zero => exact ⟨fun _ => 0, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
+    | succ k ih =>
+      obtain ⟨t, ht⟩ := ih (by lia)
+      let B : Finset (ZMod n) := (Finset.range k).biUnion fun i =>
+        ((S' i) ×ˢ (S' k)).image fun p => p.1 + t i - p.2
+      have hB : B.card < n := by
+        calc B.card ≤ ∑ i ∈ Finset.range k, (((S' i) ×ˢ (S' k)).image fun p => p.1 + t i - p.2).card :=
+              Finset.card_biUnion_le
+          _ ≤ ∑ _i ∈ Finset.range k, c * c := by
+              apply Finset.sum_le_sum
+              intro i _
+              refine Finset.card_image_le.trans ?_
+              rw [Finset.card_product]
+              exact Nat.mul_le_mul (hS' i) (hS' k)
+          _ = k * (c * c) := by simp
+          _ < n := by
+              have : k ≤ r - 1 := by lia
+              calc k * (c * c) ≤ (r - 1) * (c * c) := Nat.mul_le_mul_right _ this
+                _ = c * c * (r - 1) := by ring
+                _ < n := hn
+      have : ∃ z : ZMod n, z ∉ B := by
+        by_contra hcon
+        push Not at hcon
+        have : (Finset.univ : Finset (ZMod n)) ⊆ B := fun z _ => hcon z
+        have := Finset.card_le_card this
+        rw [Finset.card_univ, ZMod.card] at this
+        lia
+      obtain ⟨z, hz⟩ := this
+      refine ⟨fun j => if j = k then z else t j, ?_⟩
+      intro i hi i' hi' hne v hv hv'
+      by_cases hik : i = k
+      · subst hik
+        have hi'k : i' ≠ i := Ne.symm hne
+        simp only [hi'k, ↓reduceIte] at hv hv'
+        apply hz
+        simp only [B, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image, Finset.mem_product]
+        exact ⟨i', by lia, ⟨v - t i', v - z⟩, ⟨hv', hv⟩, by ring⟩
+      by_cases hi'k : i' = k
+      · subst hi'k
+        simp only [hik, ↓reduceIte] at hv hv'
+        apply hz
+        simp only [B, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image, Finset.mem_product]
+        exact ⟨i, by lia, ⟨v - t i, v - z⟩, ⟨hv, hv'⟩, by ring⟩
+      simp only [hik, hi'k, ↓reduceIte] at hv hv'
+      exact ht i (by lia) i' (by lia) hne v hv hv'
+  obtain ⟨t, ht⟩ := key r le_rfl
+  refine ⟨fun i => t i, fun i i' hne v hv hv' => ?_⟩
+  have e1 : S' i = S i := by simp [S', i.2]
+  have e2 : S' i' = S i' := by simp [S', i'.2]
+  exact ht i i.2 i' i'.2 (fun h => hne (Fin.ext h)) v (e1 ▸ hv) (e2 ▸ hv')
+
 end EcdCirculants

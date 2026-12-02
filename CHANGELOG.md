@@ -1,6 +1,9 @@
 # Changelog
 
-## 2026-12-02 (work in progress, after v0.3.0)
+## 2026-12-02 (v0.4.0)
+- Theorem 3 (`ecdIndexEq_of_t19_pairs`): Theorem 19 pairs + rotation merging give Conjecture 5
+  for `n > 16(r - 1)`; example `ecd(C_37(1,...,6)) = 7`.
+- Formalized Theorem 19 of Diko–Mazák (`t19Colouring`) and a disjoint-translates lemma.
 - `Iso.lean`: the ecd index is invariant under graph isomorphism; multiplication by a unit gives
   isomorphisms `C_n(J) ≅ C_n(K)` when `±uJ = ±K`.
 - `Merge.lean`: rotation merging (Lemma 21 of Diko–Mazák) as a general Lean theorem
