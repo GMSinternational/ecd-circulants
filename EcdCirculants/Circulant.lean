@@ -114,6 +114,13 @@ lemma hcol_rev {α : Type*} (g : ℕ → ZMod n → α) (v : ZMod n) (h : HalfEd
   obtain ⟨j, s⟩ := h
   cases s <;> simp [hcol, nbr, HalfEdge.rev]
 
+lemma val_sub_natCast {n : ℕ} [NeZero n] (v : ZMod n) {j : ℕ} (hj : j ≤ n) :
+    (v - (j : ZMod n)).val = (v.val + (n - j)) % n := by
+  have : v - (j : ZMod n) = ((v.val + (n - j) : ℕ) : ZMod n) := by
+    push_cast [Nat.cast_sub hj, ZMod.natCast_self, ZMod.natCast_zmod_val]
+    ring
+  rw [this, ZMod.val_natCast]
+
 section
 
 variable [NeZero n]

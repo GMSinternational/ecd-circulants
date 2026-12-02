@@ -131,6 +131,8 @@ has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n
 | `Homomorphism.lean` | Theorem 1 |
 | `Triangles.lean` | Theorem 2 |
 | `Main.lean` | the corollary for `r = 1` |
+| `Cert.lean` | kernel-checkable certificates for individual circulants |
+| `Instances/` | certified instances |
 
 ## Computational evidence for the 4-regular case
 
@@ -149,6 +151,34 @@ not part of the formal proof.
 
 Together: **every connected 4-regular circulant of odd order `n` with `7 ≤ n ≤ 99` has ecd
 index 3.** This part is computational evidence only; it is not formally verified.
+
+## Certificates for individual circulants
+
+`EcdCirculants/Cert.lean` turns a colouring found by a SAT solver into a Lean proof. A certificate
+gives, for each jump, the colour (`0 … 2|J|+1`) of every forward edge, packed four bits per vertex
+into one natural number. `checkAll` verifies the local condition of Proposition 2 with natural-number
+bit operations only, so `decide +kernel` checks it in about a second for `n = 63` (no
+`native_decide`), and `ecdIndexEq_of_check` proves that a successful check gives ecd index
+`|J| + 1`. Example: `EcdCirculants.ecdIndexEq_C63_1_2_4_8` (`ecd(C_63(1, 2, 4, 8)) = 5`).
+
+## Work in progress: a single 4-cycle suffices
+
+tomato414941 ask whether the third colour class of a 3-ecd of a 4-regular circulant can always be
+supported on a bounded number of vertices, including non-invertible jumps. Our computations suggest
+the strongest possible answer:
+
+**Conjecture S.** Every connected 4-regular circulant `C_n(a, b)` of odd order `n ≥ 7` has a 3-ecd
+whose third class is the single 4-cycle `(0, a, a + b, b)`.
+
+* `minsupp_all.py`: verified for every connected `C_n(a, b)` with `7 ≤ n ≤ 41` (up to multiplier
+  isomorphism) by minimising the support of the third class with CP-SAT
+  (`single_square_third_class_n7_41.txt`).
+* `minnonalt.py`: when `a, b` are invertible and Theorem 19 of Diko–Mazák does not apply, only two
+  vertices need to break the alternation of the two other classes in the examples computed
+  (`min_nonalternating.txt`); for `C_{3m}(1, m)` the number grows with `m`.
+
+Conjecture S together with Diko–Mazák's rotation merging (Lemma 21) would give Conjecture 5 whenever
+`n > 16(r − 1)` and the jumps can be paired into pairs `{a, b}` with `gcd(a, b, n) = 1`.
 
 ## What remains open
 

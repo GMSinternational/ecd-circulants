@@ -5,3 +5,5 @@ import EcdCirculants.Circulant
 import EcdCirculants.Homomorphism
 import EcdCirculants.Triangles
 import EcdCirculants.Main
+import EcdCirculants.Cert
+import EcdCirculants.Instances.Example

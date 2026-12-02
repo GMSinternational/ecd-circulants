@@ -152,13 +152,6 @@ lemma coords_sub_m {m x t : ℕ} (hm : 0 < m) (hx : x < m) (ht : t < 3) :
   · rw [show x + m * 2 + (3 * m - m) = (x + m * 1) + 3 * m * 1 by lia, mod_three_mul (by lia)]
     exact divmod_eq hx
 
-lemma val_sub_natCast {n : ℕ} [NeZero n] (v : ZMod n) {j : ℕ} (hj : j ≤ n) :
-    (v - (j : ZMod n)).val = (v.val + (n - j)) % n := by
-  have : v - (j : ZMod n) = ((v.val + (n - j) : ℕ) : ZMod n) := by
-    push_cast [Nat.cast_sub hj, ZMod.natCast_self, ZMod.natCast_zmod_val]
-    ring
-  rw [this, ZMod.val_natCast]
-
 /-- **Theorem 2.** For every odd `m ≥ 3`, the circulant `C_{3m}(1, m)` has ecd index `3`. -/
 theorem ecdIndexEq_three_mul {m : ℕ} (hm : 3 ≤ m) (hmo : Odd m) :
     EcdIndexEq (C (3 * m) {1, m}) 3 := by
