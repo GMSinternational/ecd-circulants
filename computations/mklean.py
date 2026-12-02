@@ -9,9 +9,10 @@ for f in src:
         by_n[d['n']].append(d)
 os.makedirs('EcdCirculants/Instances/R2',exist_ok=True)
 mods=[]
-CH=150
+def chunk(n): return 150 if n <= 51 else 25
 for n in sorted(by_n):
     L=sorted(by_n[n],key=lambda d:d['J'])
+    CH=chunk(n)
     for c in range(0,len(L),CH):
         name=f"N{n:03d}_{c//CH:02d}"
         mods.append(name)

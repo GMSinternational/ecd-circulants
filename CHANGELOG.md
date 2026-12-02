@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02 (v0.5.0)
+- 10,309 certified 8-regular circulants: Conjecture 5 holds for `r = 2` and all odd `n <= 63`
+  (one Lean theorem per isomorphism class; coverage and independent re-check in Python).
+- Independent rebuild of tomato414941/circulant-even-cycle-decompositions (commit 16e001d):
+  build succeeds, standard axioms only.
+- Zenodo metadata (`.zenodo.json`); pipeline scripts.
+
 ## 2026-12-02 (v0.4.0)
 - Theorem 3 (`ecdIndexEq_of_t19_pairs`): Theorem 19 pairs + rotation merging give Conjecture 5
   for `n > 16(r - 1)`; example `ecd(C_37(1,...,6)) = 7`.

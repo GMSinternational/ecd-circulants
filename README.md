@@ -174,6 +174,36 @@ bit operations only, so `decide +kernel` checks it in about a second for `n = 63
 `native_decide`), and `ecdIndexEq_of_check` proves that a successful check gives ecd index
 `|J| + 1`. Example: `EcdCirculants.ecdIndexEq_C63_1_2_4_8` (`ecd(C_63(1, 2, 4, 8)) = 5`).
 
+## All 8-regular circulants of odd order at most 63 (v0.5.0)
+
+`EcdCirculants/Instances/R2/` contains 10,309 Lean theorems `EcdCirculants.R2.c<n>_<a>_<b>_<c>_<d>`,
+one for every isomorphism class (under multiplication by units) of connected 8-regular circulants
+`C_n(a, b, c, d)` with `n` odd and `9 ≤ n ≤ 63`, each stating `ecd(C_n(a, b, c, d)) = 5` and proved
+by a kernel-checked certificate (`decide +kernel`, no `native_decide`).
+
+* `computations/certs/r2_n9_63.jsonl`: the certificates (found with CP-SAT).
+* `computations/coverage_r2.py`: re-checks every certificate independently of Lean and checks that
+  every connected 4-set of jumps with `n ≤ 63` is a unit multiple of a certified one; its output
+  is `computations/certs/r2_coverage_check.txt` (0 failures, 0 uncovered sets). Transport along
+  unit multiplication is proved in Lean (`circulantIsoMul`, `ecdIndexEq_of_iso`); the coverage
+  itself is checked in Python, not in Lean.
+
+Consequently **Conjecture 5 holds for `r = 2` and all odd `n ≤ 63`**. Together with the
+theorem of tomato414941 for invertible jumps and `n > 64`, the remaining open `r = 2` cases are
+`n ≥ 65` with a jump not coprime to `n` (minus the cases covered by Theorems 1 and 3).
+
+The pipeline (generation, Lean files, batched build, coverage) is driven by the idempotent
+scripts `computations/watchdog.ps1`, `computations/pipeline_build.sh` and
+`computations/build_r2.sh`; building in batches avoids running out of memory.
+
+## Independent check of related work
+
+On 2 December 2026 we rebuilt tomato414941/circulant-even-cycle-decompositions at commit
+`16e001d` with Lean 4.35.0 (`lake build Challenge Solution`). The build succeeded, and
+`circulantFour_odd_complete_classification`, `circulant_four_r_invertible_large_ecdIndex`,
+`circulant_four_r_prime_large_ecdIndex` and `circulant_odd_four_r_ecdIndex_ge` depend only on
+`propext`, `Classical.choice` and `Quot.sound`.
+
 ## Work in progress: a single 4-cycle suffices
 
 tomato414941 ask whether the third colour class of a 3-ecd of a 4-regular circulant can always be
