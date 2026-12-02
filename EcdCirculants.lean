@@ -7,3 +7,6 @@ import EcdCirculants.Triangles
 import EcdCirculants.Main
 import EcdCirculants.Cert
 import EcdCirculants.Instances.Example
+import EcdCirculants.Iso
+import EcdCirculants.Merge
+import EcdCirculants.Instances.R2

@@ -1,0 +1,11 @@
+r=3 n=13 classes=1 not_found=[] 1s
+r=3 n=15 classes=3 not_found=[] 2s
+r=3 n=17 classes=4 not_found=[] 3s
+r=3 n=19 classes=10 not_found=[] 9s
+r=3 n=21 classes=40 not_found=[] 38s
+r=3 n=23 classes=42 not_found=[] 49s
+r=3 n=25 classes=96 not_found=[] 133s
+r=3 n=27 classes=194 not_found=[] 364s
+r=3 n=29 classes=217 not_found=[] 490s
+r=3 n=31 classes=335 not_found=[] 605s
+r=3 n=33 classes=826 not_found=[] 1430s

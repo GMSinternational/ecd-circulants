@@ -6,3 +6,7 @@ import EcdCirculants
 #print axioms EcdCirculants.le_of_hasKEcd
 #print axioms EcdCirculants.ecdIndexEq_of_check
 #print axioms EcdCirculants.ecdIndexEq_C63_1_2_4_8
+#print axioms EcdCirculants.ecdIndexEq_of_iso
+#print axioms EcdCirculants.ecdIndexEq_merge
+#print axioms EcdCirculants.ecdIndexEq_of_certOK
+#print axioms EcdCirculants.R2.c21_1_2_4_8

@@ -280,4 +280,35 @@ theorem ecdIndexEq_of_check {n : ℕ} [NeZero n] (JR : List (ℕ × ℕ))
     simp only [col, ne_eq, decide_eq_decide]
     lia
 
+
+namespace Cert
+
+/-- All side conditions of a certificate, as one Boolean check. -/
+def certOK (n : ℕ) (J rows : List ℕ) : Bool :=
+  n % 2 == 1 && J.Nodup && !J.isEmpty && J.all (fun j => 0 < j && 2 * j < n) &&
+    2 * (J.length + 1) ≤ 16 && J.length == rows.length &&
+    checkAll n (2 * (J.zip rows).length + 2) (J.zip rows) n
+
+end Cert
+
+open Cert in
+/-- A certificate that passes `certOK` proves that `C_n(J)` has ecd index `|J| + 1`. -/
+theorem ecdIndexEq_of_certOK (n : ℕ) (J rows : List ℕ) (h : certOK n J rows = true) :
+    EcdIndexEq (C n J.toFinset) (J.length + 1) := by
+  simp only [certOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq,
+    Bool.not_eq_true', List.isEmpty_eq_false_iff] at h
+  obtain ⟨⟨⟨⟨⟨⟨hodd, hnd⟩, hne⟩, hj⟩, hb⟩, hlen⟩, hc⟩ := h
+  have hn : NeZero n := ⟨by lia⟩
+  have hzip : (J.zip rows).map Prod.fst = J := List.map_fst_zip (by lia)
+  have hzl : (J.zip rows).length = J.length := by simp [List.length_zip, hlen]
+  have hJ : GoodJumps n ((J.zip rows).map Prod.fst).toFinset := by
+    rw [hzip]
+    refine ⟨Nat.odd_iff.mpr hodd, fun j hj' => ?_, fun j hj' => ?_⟩
+    · exact (hj j (List.mem_toFinset.mp hj')).1
+    · exact (hj j (List.mem_toFinset.mp hj')).2
+  have := ecdIndexEq_of_check (J.zip rows) hJ (by rw [hzip]; exact hnd)
+    (by intro h; rw [h] at hzl; simp at hzl; exact hne (List.length_eq_zero_iff.mp hzl.symm))
+    (by rw [hzl]; exact hb) (by rw [hzl]; convert hc using 2; rw [hzl]; ring)
+  rwa [hzip, hzl] at this
+
 end EcdCirculants

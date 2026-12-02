@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02 (work in progress, after v0.3.0)
+- `Iso.lean`: the ecd index is invariant under graph isomorphism; multiplication by a unit gives
+  isomorphisms `C_n(J) ≅ C_n(K)` when `±uJ = ±K`.
+- `Merge.lean`: rotation merging (Lemma 21 of Diko–Mazák) as a general Lean theorem
+  (`ecdIndexEq_merge`).
+- `Cert.lean`: one-shot wrapper `ecdIndexEq_of_certOK`; `Instances/R2`: certified 8-regular
+  circulants (so far all isomorphism classes with `n ≤ 21`).
+- Computations: no counterexample to Conjecture 5 for `r = 2`, `n ≤ 41` and `r = 3`, `n ≤ 33`
+  (all isomorphism classes); explicit single-square 3-ecds of `C_{3m}(1, m)` for all odd
+  `m ≥ 9` (checked numerically up to `m = 401`).
+
 ## 2026-12-02 (v0.3.0)
 - Certificate checker `Cert.lean` with soundness theorem `ecdIndexEq_of_check`; example
   `ecd(C_63(1,2,4,8)) = 5`.

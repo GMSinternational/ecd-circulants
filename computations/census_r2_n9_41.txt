@@ -1,0 +1,17 @@
+r=2 n=9 classes=1 not_found=[] 0s
+r=2 n=11 classes=1 not_found=[] 0s
+r=2 n=13 classes=3 not_found=[] 1s
+r=2 n=15 classes=11 not_found=[] 4s
+r=2 n=17 classes=10 not_found=[] 4s
+r=2 n=19 classes=14 not_found=[] 6s
+r=2 n=21 classes=40 not_found=[] 19s
+r=2 n=23 classes=30 not_found=[] 15s
+r=2 n=25 classes=51 not_found=[] 33s
+r=2 n=27 classes=82 not_found=[] 58s
+r=2 n=29 classes=73 not_found=[] 57s
+r=2 n=31 classes=91 not_found=[] 80s
+r=2 n=33 classes=191 not_found=[] 205s
+r=2 n=35 classes=208 not_found=[] 342s
+r=2 n=37 classes=172 not_found=[] 207s
+r=2 n=39 classes=337 not_found=[] 384s
+r=2 n=41 classes=245 not_found=[] 315s
