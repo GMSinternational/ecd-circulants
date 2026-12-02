@@ -1,0 +1,9 @@
+{
+  "title": "Even cycle decompositions of odd circulants: Lean-verified results on the Diko–Mazák conjecture",
+  "upload_type": "software",
+  "description": "Lean 4 / Mathlib formalization of partial results on Conjecture 5 of A. Diko and J. Mazák (arXiv:2611.41240) on the ecd index of odd-order circulant graphs, with kernel-checkable certificates and computational evidence. Produced with substantial assistance from an AI system (Claude, Anthropic).",
+  "creators": [{"name": "GMSinternational"}],
+  "license": "Apache-2.0",
+  "keywords": ["even cycle decomposition", "circulant graph", "Lean 4", "formal verification"],
+  "related_identifiers": [{"identifier": "arXiv:2611.41240", "relation": "references", "scheme": "arxiv"}]
+}
