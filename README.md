@@ -1,6 +1,7 @@
 # Even cycle decompositions of odd circulants
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24753742.svg)](https://doi.org/10.5281/zenodo.24753742)
+[![Lean build](https://github.com/GMSinternational/ecd-circulants/actions/workflows/lean.yml/badge.svg)](https://github.com/GMSinternational/ecd-circulants/actions/workflows/lean.yml)
 
 Lean 4 / Mathlib formalization of two infinite families of cases of **Conjecture 5** of
 
