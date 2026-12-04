@@ -126,7 +126,7 @@ of Diko–Mazák's Theorem 20, here made explicit).
 | Mathlib | `0df444a360eaa60ab8c11dca51a86af692955474` (tag `v4.33.1`) |
 | Build | `lake exe cache get && lake build` |
 | Axioms | `lake env lean scripts_axioms.lean`: `propext`, `Classical.choice`, `Quot.sound` only |
-| CI | a GitHub Actions workflow is provided in `ci/lean.yml` (copy it to `.github/workflows/` to enable it) |
+| CI | GitHub Actions (`.github/workflows/lean.yml`): build and axiom audit on every push |
 
 The ecd index is formalized as in the paper (`EcdCirculants/Defs.lean`): a `k`-ecd is a finite
 family of closed walks that are cycles (`SimpleGraph.Walk.IsCycle`) of even length, such that every
