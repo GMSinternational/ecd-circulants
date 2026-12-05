@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 (v0.6.0)
+- 10,699 certified 12-regular circulants: Conjecture 5 holds for `r = 3` and all odd `n <= 43`
+  (one Lean theorem per isomorphism class; coverage and independent re-check in Python).
+- Generic pipeline scripts for any `r`: `mklean.py R`, `coverage.py R NMAX`, `watchdog_r.ps1`,
+  `pipeline_build_r.sh`.
+- Related work: cite the-omega-institute/trureturing issue #39947 (4 December 2026).
+- GitHub Actions CI (build and axiom audit) and badge.
+
 ## 2026-12-02 (v0.5.0)
 - 10,309 certified 8-regular circulants: Conjecture 5 holds for `r = 2` and all odd `n <= 63`
   (one Lean theorem per isomorphism class; coverage and independent re-check in Python).

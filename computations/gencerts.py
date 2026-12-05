@@ -33,4 +33,5 @@ for n in ns:
                 row|=sol[e]<<(4*v)
             rows.append(str(row))
         f.write(json.dumps({'n':n,'J':K,'cert':rows})+'\n'); f.flush()
+    open(f'done_r{r}_{n}','w').close()
     print('done',n,flush=True)

@@ -14,3 +14,5 @@ import EcdCirculants
 #print axioms EcdCirculants.exists_disjoint_translates
 #print axioms EcdCirculants.t19Colouring
 #print axioms EcdCirculants.ecdIndexEq_C37_1_to_6
+#print axioms EcdCirculants.R3.c13_1_2_3_4_5_6
+#print axioms EcdCirculants.R3.c43_1_3_8_10_12_15

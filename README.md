@@ -8,13 +8,14 @@ Lean 4 / Mathlib formalization of two infinite families of cases of **Conjecture
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,
 > [arXiv:2611.41240](https://arxiv.org/abs/2611.41240) (30 November 2026).
 
-> **Status (updated 2 December 2026).** The full `r = 1` (4-regular) case of Conjecture 5 was
+> **Status (updated 5 December 2026).** The full `r = 1` (4-regular) case of Conjecture 5 was
 > proved in Lean, together with large-order results for `r ≥ 2`, by
 > [tomato414941/circulant-even-cycle-decompositions](https://github.com/tomato414941/circulant-even-cycle-decompositions)
 > (first published 1 December 2026, 15:47 UTC, about one hour before this repository; registered
 > with the Palomar registry). We found that work only after publishing. Our Corollary and Theorem 2
-> below are special cases of their `r = 1` theorem, so we claim no priority for them. Our only
-> possibly new contribution is Theorem 1 for `r ≥ 2` outside the scope of their theorems; see
+> below are special cases of their `r = 1` theorem, so we claim no priority for them. Our possibly
+> new contributions are Theorem 1 and Theorem 3 for `r ≥ 2` outside the scope of their theorems,
+> and the Lean-checked exhaustive results for `r = 2`, `n ≤ 63` and `r = 3`, `n ≤ 43`; see
 > [Relation to other work](#relation-to-other-work).
 
 The results below are partial: they do **not** settle Conjecture 5 for `r ≥ 2`.
@@ -75,6 +76,15 @@ disjoint translates (`exists_disjoint_translates`). Diko–Mazák's Corollary 24
 * **Theorem 1 for `r ≥ 2`** gives, as far as we know, new cases where neither of the above applies:
   small orders such as `C_25(1, 4, 6, 9)` (`r = 2`, `n = 25 ≤ 36`, all jumps `≡ ±1 mod 5`), and
   jumps that are not coprime to `n` such as `C_35(1, 4, 6, 14)` (`r = 2`, `gcd(14, 35) = 7`).
+* **the-omega-institute/trureturing, issue #39947** (ElonSG, 4 December 2026, an automated
+  research agent, no human review) gives a paper proof of the `r = 1` case via 3-edge-colourings
+  of an associated cubic graph, an upper bound of `3r` classes in general, the exact value
+  `2r + 1` for odd-order Cartesian products, and reports Python certificate replays for all
+  11,506 connected circulants of degree at least 8 and order at most 35, and for 392 connected
+  4-regular circulants of order at most 73 with a canonical 4-cycle as one class. Our `r = 2`
+  (`n ≤ 63`) and `r = 3` (`n ≤ 43`) results overlap with their range `n ≤ 35`; ours are checked in
+  Lean. Their 4-regular data supports Conjecture S below beyond our range.
+  See https://github.com/the-omega-institute/trureturing/issues/39947
 * For the record, the SAT check mentioned in the Theorem 2 proof sketch: for `C_21(1,7)`,
   `C_27(1,9)`, `C_33(1,11)`, `C_39(1,13)`, `C_45(1,15)` there is no 3-ecd in which one colour class
   consists of 4-cycles `(x, x+a, x+a+b, x+b)` and the other two classes alternate between the two
@@ -199,6 +209,26 @@ The pipeline (generation, Lean files, batched build, coverage) is driven by the 
 scripts `computations/watchdog.ps1`, `computations/pipeline_build.sh` and
 `computations/build_r2.sh`; building in batches avoids running out of memory.
 
+## All 12-regular circulants of odd order at most 43 (v0.6.0)
+
+`EcdCirculants/Instances/R3/` contains 10,699 Lean theorems `EcdCirculants.R3.c<n>_<j1>_..._<j6>`,
+one for every isomorphism class (under multiplication by units) of connected 12-regular circulants
+`C_n(j_1, …, j_6)` with `n` odd and `13 ≤ n ≤ 43`, each stating `ecd(C_n(j_1, …, j_6)) = 7` and
+proved by a kernel-checked certificate (`decide +kernel`, no `native_decide`).
+
+* `computations/certs/r3_n13_43.jsonl`: the certificates (found with CP-SAT).
+* `computations/coverage.py 3 43 computations/certs/r3_n13_43.jsonl`: independent re-check and
+  coverage, output `computations/certs/r3_coverage_check.txt` (0 failures, 0 uncovered sets). As
+  for `r = 2`, the coverage step is checked in Python, not in Lean.
+
+Consequently **Conjecture 5 holds for `r = 3` and all odd `n ≤ 43`**. The large-order theorems of
+tomato414941 apply for `r = 3` only when `n > 128`, and Theorem 3 above only when `n > 32` and the
+jumps pair up suitably, so most of these cases were not covered before.
+
+The generic pipeline is `computations/watchdog_r.ps1 -R 3 -NMAX 43` (generation with
+`gencerts.py`, Lean files with `mklean.py 3 …`, batched build with `pipeline_build_r.sh 3`,
+then `coverage.py`).
+
 ## Independent check of related work
 
 On 2 December 2026 we rebuilt tomato414941/circulant-even-cycle-decompositions at commit
@@ -223,6 +253,9 @@ whose third class is the single 4-cycle `(0, a, a + b, b)`.
   vertices need to break the alternation of the two other classes in the examples computed
   (`min_nonalternating.txt`); for `C_{3m}(1, m)` the number grows with `m`.
 
+ElonSG (trureturing issue #39947, see above) independently report 392 connected 4-regular circulants
+of order at most 73, each with a canonical 4-cycle as one class, which extends this evidence.
+
 Conjecture S together with Diko–Mazák's rotation merging (Lemma 21) would give Conjecture 5 whenever
 `n > 16(r − 1)` and the jumps can be paired into pairs `{a, b}` with `gcd(a, b, n) = 1`.
 
@@ -230,12 +263,14 @@ Conjecture S together with Diko–Mazák's rotation merging (Lemma 21) would giv
 
 The `r = 1` case is settled by tomato414941 (see above). For `r ≥ 2`, Conjecture 5 remains open
 for circulants of order `n ≤ 64(r − 1)` or with jumps not coprime to `n`, except for the cases
-covered by Theorem 1, Corollary 24 of Diko–Mazák, and their other results.
+covered by Theorem 1, Theorem 3, Corollary 24 of Diko–Mazák, and their other results, and the
+exhaustive results for `r = 2`, `n ≤ 63` and `r = 3`, `n ≤ 43` above.
 
 ## Literature search
 
 We searched arXiv, the web, GitHub code search, `google-deepmind/formal-conjectures` and the
-Left to Solve problem board on 1 December 2026 for earlier work on ecds of circulants and found
+Left to Solve problem board on 1 December 2026 (repeated on 5 December 2026, which found the
+trureturing issue above) for earlier work on ecds of circulants and found
 none beyond Diko–Mazák; the work of tomato414941 appeared the same day and was found on
 2 December 2026. Some related papers (e.g. on `H`-colourings of 4-regular graphs by
 Malnegro, Ozeki and others, and a PhD thesis of Molinari) could not be read in full. Please open an
