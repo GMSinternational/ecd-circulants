@@ -13,3 +13,4 @@ import EcdCirculants.Instances.R2
 import EcdCirculants.Instances.R3
 import EcdCirculants.Theorem19
 import EcdCirculants.Instances.T19Example
+import EcdCirculants.StraightMain

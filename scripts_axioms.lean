@@ -16,3 +16,7 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_C37_1_to_6
 #print axioms EcdCirculants.R3.c13_1_2_3_4_5_6
 #print axioms EcdCirculants.R3.c43_1_3_8_10_12_15
+#print axioms EcdCirculants.ecdIndexEq_of_unit_pairs
+#print axioms EcdCirculants.colourPair
+#print axioms EcdCirculants.straightColouring
+#print axioms EcdCirculants.PairColouring.swap
