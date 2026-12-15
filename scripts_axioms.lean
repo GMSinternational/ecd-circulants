@@ -20,3 +20,13 @@ import EcdCirculants
 #print axioms EcdCirculants.colourPair
 #print axioms EcdCirculants.straightColouring
 #print axioms EcdCirculants.PairColouring.swap
+#print axioms EcdCirculants.ecdIndexEq_C47_1_2_3_4_5_9
+#print axioms EcdCirculants.sqColouring
+#print axioms EcdCirculants.c3Colouring
+#print axioms EcdCirculants.PairColouring.scale
+#print axioms EcdCirculants.PairColouring.negFst
+#print axioms EcdCirculants.exists_pairColouring_third
+#print axioms EcdCirculants.exists_pairColouring_third3
+#print axioms EcdCirculants.ecdIndexEq_of_unit_or_third_pairs
+#print axioms EcdCirculants.ecdIndexEq_C69_1_2_4_23
+#print axioms EcdCirculants.ecdIndexEq_C69_1_2_3_23

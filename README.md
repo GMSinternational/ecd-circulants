@@ -64,6 +64,31 @@ disjoint translates (`exists_disjoint_translates`). Diko–Mazák's Corollary 24
 `16(r − 1) < n ≤ 36(r − 1)`; example: `ecd(C_37(1, 2, 3, 4, 5, 6)) = 7`
 (`EcdCirculants.ecdIndexEq_C37_1_to_6`, pairs `(1,3)`, `(2,6)`, `(4,5)`).
 
+**Theorem 4** (`EcdCirculants.ecdIndexEq_of_unit_pairs`, unreleased). If the `2r` jumps of
+`C_n(J)` (`n` odd, `n ≥ 7`) split into `r` pairs `{a, b}` of units modulo `n` and `n > 16(r − 1)`,
+then `C_n(J)` has ecd index `2r + 1`. This removes the parity condition of Theorem 3. For a pair
+where `c = b a⁻¹` is even and `t = c⁻¹` is odd, the colouring of Theorem 19 is modified so that it
+passes straight through two vertices; its third class is still the single 4-cycle
+`{0, 1, 1 + c, c}` (after scaling `a = 1`). The two straight vertices and the paths joining them are
+given in five cases (`c = 2`; `4 ≤ c < n/2`; `c > n/2` with `t > n/2`, `n/3 < t < n/2`, `t < n/3`);
+the opposite parity reduces to this by swapping the pair (`PairColouring.swap`).
+For `r = 2` this case was already covered (our certificates for `n ≤ 63`, tomato414941 for
+`n > 64`); the new range is `r ≥ 3` with `16(r − 1) < n ≤ 64(r − 1)` and some pair of mixed parity.
+Example: `ecd(C_47(1, 2, 3, 4, 5, 9)) = 7` (`EcdCirculants.ecdIndexEq_C47_1_2_3_4_5_9`); none of the
+15 pairings of these jumps satisfies the parity condition of Theorem 3.
+
+**Theorem 5** (`EcdCirculants.ecdIndexEq_of_unit_or_third_pairs`, unreleased). Let `n ≥ 15` be odd
+and `n > 16(r − 1)`. If the `2r` jumps split into `r` pairs, each either a pair of units modulo `n`
+or a pair `(a, n/3)` with `gcd(a, n/3) = 1` (and `n ≥ 39` when `3 | a`), then `C_n(J)` has ecd
+index `2r + 1`. The new ingredient is a 3-ecd of `C_{3d}(1, d)` (`sqColouring`, `d ≥ 5` odd) and of
+`C_{3d}(3, d)` (`c3Colouring`, `d ≥ 13` odd, `3 ∤ d`) whose third class is a single 4-cycle; other
+pairs `(a, n/3)` are reduced to these by multiplication by a unit (`PairColouring.scale`,
+`PairColouring.negFst`). Example: `ecd(C_69(1, 2, 4, 23)) = 5`
+(`EcdCirculants.ecdIndexEq_C69_1_2_4_23`), which, as far as we know, none of the results listed
+below covers: in each of the three pairings, `23 = 69/3` is paired with a unit, and such a pair
+has `n / gcd(n, 23) = 3 < 5`, outside vexpaer's condition. For pairs `(3e, n/3)` vexpaer already has a
+construction with support 8; what is new is support 4 for pairs `(unit, n/3)`.
+
 ### Relation to other work
 
 * **Diko–Mazák** prove Conjecture 5 for many 4-regular circulants (Theorems 19, 20), for
@@ -76,6 +101,11 @@ disjoint translates (`exists_disjoint_translates`). Diko–Mazák's Corollary 24
 * **Theorem 1 for `r ≥ 2`** gives, as far as we know, new cases where neither of the above applies:
   small orders such as `C_25(1, 4, 6, 9)` (`r = 2`, `n = 25 ≤ 36`, all jumps `≡ ±1 mod 5`), and
   jumps that are not coprime to `n` such as `C_35(1, 4, 6, 14)` (`r = 2`, `gcd(14, 35) = 7`).
+* **vexpaer/justsomepaper, `papers/diko-mazak-circulant-ecd`** (Ximing Wang, 2 December 2026, Lean,
+  AI-assisted; we found it only on 15 December 2026) proves Conjecture 5 for `n > 64(r − 1)` when
+  each pair `(p1 < p2)` has `gcd(n, p1, p2) = 1` and is either a pair of units or satisfies
+  `gcd(n, p2) ≥ 3` and `n / gcd(n, p2) ≥ 5`, with a support-8 construction ("twisted torus") for
+  pairs that are not coprime to `n`. We have not rebuilt it ourselves.
 * **the-omega-institute/trureturing, issue #39947** (ElonSG, 4 December 2026, an automated
   research agent, no human review) gives a paper proof of the `r = 1` case via 3-edge-colourings
   of an associated cubic graph, an upper bound of `3r` classes in general, the exact value
@@ -159,6 +189,15 @@ has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n
 | `Iso.lean` | isomorphism invariance; unit multiplication of circulants |
 | `Merge.lean` | rotation merging; disjoint translates |
 | `Theorem19.lean` | Theorem 19 of Diko–Mazák as a single-square pair colouring; Theorem 3 |
+| `Straight.lean` | Straight-through pair colourings: general construction from local conditions |
+| `StraightCases.lean`, `StraightA.lean`, `StraightC.lean` | The five cases of Theorem 4 (generated) |
+| `StraightHyps.lean` | Exclusion lemmas from `s t ≡ 1 (mod n)` and parity |
+| `StraightMain.lean` | Case split, parity swap, Theorem 4 |
+| `PairMap.lean` | Transport of pair colourings; multiplication by a unit; sign change |
+| `ThreeSquare.lean` | `C_{3d}(1, d)` with a single-square third class |
+| `ThreeSquareB.lean`, `ThreeSquareBColour.lean` | `C_{3d}(3, d)` with a single-square third class (generated table) |
+| `ThreePair.lean`, `ThreePairB.lean` | Pairs `(a, n/3)` reduced to the two cases above |
+| `ThreeMain.lean` | Theorem 5 |
 
 ## Computational evidence for the 4-regular case
 
@@ -263,14 +302,24 @@ Conjecture S together with Diko–Mazák's rotation merging (Lemma 21) would giv
 
 The `r = 1` case is settled by tomato414941 (see above). For `r ≥ 2`, Conjecture 5 remains open
 for circulants of order `n ≤ 64(r − 1)` or with jumps not coprime to `n`, except for the cases
-covered by Theorem 1, Theorem 3, Corollary 24 of Diko–Mazák, and their other results, and the
-exhaustive results for `r = 2`, `n ≤ 63` and `r = 3`, `n ≤ 43` above.
+covered by Theorems 1, 3, 4 and 5, Corollary 24 of Diko–Mazák and their other results, the results
+of tomato414941 and vexpaer, and the exhaustive results for `r = 2`, `n ≤ 63` and `r = 3`,
+`n ≤ 43` above. For `r = 2` and `n ≥ 65`, our enumeration for `65 ≤ n ≤ 105` (allowing the two
+jumps of a pair to be swapped in vexpaer's condition) leaves two types: a pair containing `n/3`
+whose partner pair is not a pair of units, and jump sets for which every pairing contains a
+disconnected pair (e.g. `C_65(1, 5, 10, 15)`).
+
+## Progress log
+
+Work since v0.6.0 is recorded day by day, including the plans, dead ends, corrections and the time
+and usage spent, in [`docs/progress/`](docs/progress/) (in Japanese). The scripts used there are in
+`computations/conjS/`.
 
 ## Literature search
 
 We searched arXiv, the web, GitHub code search, `google-deepmind/formal-conjectures` and the
 Left to Solve problem board on 1 December 2026 (repeated on 5 December 2026, which found the
-trureturing issue above) for earlier work on ecds of circulants and found
+trureturing issue above, and on 15 December 2026, which found vexpaer/justsomepaper) for earlier work on ecds of circulants and found
 none beyond Diko–Mazák; the work of tomato414941 appeared the same day and was found on
 2 December 2026. Some related papers (e.g. on `H`-colourings of 4-regular graphs by
 Malnegro, Ozeki and others, and a PhD thesis of Molinari) could not be read in full. Please open an

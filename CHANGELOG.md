@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+- 2026-12-15: Theorem 5 (`ecdIndexEq_of_unit_or_third_pairs`): pairs `(a, n/3)` with
+  `gcd(a, n/3) = 1` allowed besides pairs of units; single-square 3-ecds of `C_{3d}(1, d)` and
+  `C_{3d}(3, d)`; unit multiplication of pair colourings (`PairMap.lean`).
+  New example `ecd(C_69(1, 2, 4, 23)) = 5`.
+- 2026-12-15: cite vexpaer/justsomepaper (found today). Progress log in `docs/progress/`, scripts in
+  `computations/conjS/`.
+- 2026-12-14: Theorem 4 (`ecdIndexEq_of_unit_pairs`, commit 860f4cf): Theorem 3 without the parity
+  condition. For `r = 2` this was already known; new for `r ≥ 3`, `16(r − 1) < n ≤ 64(r − 1)`.
+  Example `ecd(C_47(1, 2, 3, 4, 5, 9)) = 7`.
+- All new theorems: standard axioms only, no `sorry`, no `native_decide`.
+
 ## 2026-12-05 (v0.6.0)
 - 10,699 certified 12-regular circulants: Conjecture 5 holds for `r = 3` and all odd `n <= 43`
   (one Lean theorem per isomorphism class; coverage and independent re-check in Python).
