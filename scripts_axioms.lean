@@ -30,3 +30,9 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_of_unit_or_third_pairs
 #print axioms EcdCirculants.ecdIndexEq_C69_1_2_4_23
 #print axioms EcdCirculants.ecdIndexEq_C69_1_2_3_23
+#print axioms EcdCirculants.PairColouring.translate
+#print axioms EcdCirculants.PairColouring.lift
+#print axioms EcdCirculants.exists_lift_avoid
+#print axioms EcdCirculants.tt_types_ok
+#print axioms EcdCirculants.ttColouring
+#print axioms EcdCirculants.ttColouring_support_card

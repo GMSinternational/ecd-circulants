@@ -198,6 +198,9 @@ has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n
 | `ThreeSquareB.lean`, `ThreeSquareBColour.lean` | `C_{3d}(3, d)` with a single-square third class (generated table) |
 | `ThreePair.lean`, `ThreePairB.lean` | Pairs `(a, n/3)` reduced to the two cases above |
 | `ThreeMain.lean` | Theorem 5 |
+| `Lift.lean` | Translation of pair colourings; disconnected pairs as `g` copies, each copy translated separately (`exists_lift_avoid`); groundwork, no new ecd result yet |
+| `TwistedTorus.lean` | Port of vexpaer's Case 2a colouring (twisted torus, X. Wang) to `C_{dL}(1, d w)`: local condition (`ttColouring`) |
+| `TwistedTorusSupport.lean` | Its class 2 lies on at most 8 vertices (`ttColouring_support_card`); not yet used in a theorem |
 
 ## Computational evidence for the 4-regular case
 
@@ -307,7 +310,12 @@ of tomato414941 and vexpaer, and the exhaustive results for `r = 2`, `n ≤ 63` 
 `n ≤ 43` above. For `r = 2` and `n ≥ 65`, our enumeration for `65 ≤ n ≤ 105` (allowing the two
 jumps of a pair to be swapped in vexpaer's condition) leaves two types: a pair containing `n/3`
 whose partner pair is not a pair of units, and jump sets for which every pairing contains a
-disconnected pair (e.g. `C_65(1, 5, 10, 15)`).
+disconnected pair (e.g. `C_65(1, 5, 10, 15)`). Work in progress (not yet a theorem): placing the
+class 2 of each copy of a disconnected pair separately (`Lift.lean`), together with a port of
+vexpaer's support-8 construction for connected pairs with `n / gcd ≥ 5` (started in
+`TwistedTorus.lean`), would close all of these
+for `n = 65, 69, 85, 87, 93, 95` and most for `n = 75, 81, 99, 105` in our enumeration; `n = 77`
+(copies of order 7 and 11) would remain.
 
 ## Progress log
 

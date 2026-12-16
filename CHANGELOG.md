@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-16: `Lift.lean`: translation of pair colourings, and pair colourings of a disconnected
+  pair `(g a, g b)` from `g` separately translated copies of a colouring of `C_m(a, b)`
+  (`exists_lift_avoid`). Groundwork only; no new ecd result yet.
+- 2026-12-16: `TwistedTorus.lean`: vexpaer's Case 2a colouring of the twisted torus (X. Wang),
+  restated by column and row types and pulled back to `C_{dL}(1, d w)`; local condition proved
+  (`ttColouring`), and its class 2 lies on at most 8 vertices (`ttColouring_support_card`,
+  `TwistedTorusSupport.lean`). Not yet used in a theorem: no new ecd result yet.
 - 2026-12-15: Theorem 5 (`ecdIndexEq_of_unit_or_third_pairs`): pairs `(a, n/3)` with
   `gcd(a, n/3) = 1` allowed besides pairs of units; single-square 3-ecds of `C_{3d}(1, d)` and
   `C_{3d}(3, d)`; unit multiplication of pair colourings (`PairMap.lean`).
