@@ -89,6 +89,20 @@ below covers: in each of the three pairings, `23 = 69/3` is paired with a unit, 
 has `n / gcd(n, 23) = 3 < 5`, outside vexpaer's condition. For pairs `(3e, n/3)` vexpaer already has a
 construction with support 8; what is new is support 4 for pairs `(unit, n/3)`.
 
+**Theorem 6** (`EcdCirculants.ecdIndexEq_of_unit_third_twisted_pairs`, unreleased). Let `n ≥ 15` be
+odd and `n > 64(r − 1)`. If the `2r` jumps split into `r` pairs, each as in Theorem 5 or a
+twisted-torus pair `(a, b)` (`a` a unit, `n = dL` with `d ≥ 3` and `L ≥ 5` odd,
+`b ≡ a d w (mod n)` with `0 < w ≤ L` coprime to `L`), then `C_n(J)` has ecd index `2r + 1`. The
+twisted-torus pairs use our port of vexpaer's Case 2a colouring (support 8,
+`exists_pairColouring_twisted`). Pairs of units and twisted-torus pairs together are already
+covered by vexpaer's theorem (same bound `n > 64(r − 1)`); what is new is mixing them with pairs
+`(unit, n/3)` of Theorem 5. Example: `ecd(C_75(1, 2, 5, 25)) = 5`
+(`EcdCirculants.ecdIndexEq_C75_1_2_5_25`, pairs `(1, 25)` and `(2, 5)`); in each of the three
+pairings some pair has quotient 3 or is disconnected, so, as far as we know, none of the results
+listed below covers it. In our enumeration for `65 ≤ n ≤ 105`, this closes, beyond Theorem 5 and
+the known results, the jump sets with a pair `(unit, n/3)` whose partner pair is connected with
+`n / gcd ≥ 5` (e.g. 1,140 sets for `n = 75`, 4,212 for `n = 81`).
+
 ### Relation to other work
 
 * **Diko–Mazák** prove Conjecture 5 for many 4-regular circulants (Theorems 19, 20), for
@@ -200,7 +214,9 @@ has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n
 | `ThreeMain.lean` | Theorem 5 |
 | `Lift.lean` | Translation of pair colourings; disconnected pairs as `g` copies, each copy translated separately (`exists_lift_avoid`); groundwork, no new ecd result yet |
 | `TwistedTorus.lean` | Port of vexpaer's Case 2a colouring (twisted torus, X. Wang) to `C_{dL}(1, d w)`: local condition (`ttColouring`) |
-| `TwistedTorusSupport.lean` | Its class 2 lies on at most 8 vertices (`ttColouring_support_card`); not yet used in a theorem |
+| `TwistedTorusSupport.lean` | Its class 2 lies on at most 8 vertices (`ttColouring_support_card`) |
+| `TwistedPair.lean` | Twisted-torus pairs `(a, b)` with `a` a unit, by multiplication by `a` |
+| `TwistedMain.lean` | Theorem 6 |
 
 ## Computational evidence for the 4-regular case
 
@@ -305,15 +321,14 @@ Conjecture S together with Diko–Mazák's rotation merging (Lemma 21) would giv
 
 The `r = 1` case is settled by tomato414941 (see above). For `r ≥ 2`, Conjecture 5 remains open
 for circulants of order `n ≤ 64(r − 1)` or with jumps not coprime to `n`, except for the cases
-covered by Theorems 1, 3, 4 and 5, Corollary 24 of Diko–Mazák and their other results, the results
+covered by Theorems 1, 3, 4, 5 and 6, Corollary 24 of Diko–Mazák and their other results, the results
 of tomato414941 and vexpaer, and the exhaustive results for `r = 2`, `n ≤ 63` and `r = 3`,
 `n ≤ 43` above. For `r = 2` and `n ≥ 65`, our enumeration for `65 ≤ n ≤ 105` (allowing the two
 jumps of a pair to be swapped in vexpaer's condition) leaves two types: a pair containing `n/3`
 whose partner pair is not a pair of units, and jump sets for which every pairing contains a
-disconnected pair (e.g. `C_65(1, 5, 10, 15)`). Work in progress (not yet a theorem): placing the
-class 2 of each copy of a disconnected pair separately (`Lift.lean`), together with a port of
-vexpaer's support-8 construction for connected pairs with `n / gcd ≥ 5` (started in
-`TwistedTorus.lean`), would close all of these
+disconnected pair (e.g. `C_65(1, 5, 10, 15)`). Theorem 6 closes the first type when the partner
+pair is connected with `n / gcd ≥ 5`. Work in progress (not yet a theorem): placing the
+class 2 of each copy of a disconnected pair separately (`Lift.lean`) would close all of the rest
 for `n = 65, 69, 85, 87, 93, 95` and most for `n = 75, 81, 99, 105` in our enumeration; `n = 77`
 (copies of order 7 and 11) would remain.
 

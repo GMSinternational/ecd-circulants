@@ -18,6 +18,41 @@ section
 
 variable {n : ℕ} [NeZero n]
 
+/-- One pair of units, or one pair `(a, n/3)`: class `2` on at most `4` vertices. -/
+lemma exists_pairColouring_unit_or_third (p : ℕ × ℕ) (hab : p.1 ≠ p.2)
+    (hA : 0 < p.1 ∧ 2 * p.1 < n) (hB : 0 < p.2 ∧ 2 * p.2 < n) (hnodd : n % 2 = 1) (hn : 15 ≤ n)
+    (hpair : (p.1.Coprime n ∧ p.2.Coprime n) ∨
+      (3 * p.2 = n ∧ p.1.Coprime p.2 ∧ (p.1.Coprime 3 ∨ 39 ≤ n))) :
+    ∃ S : Finset (ZMod n), S.card ≤ 4 ∧ Nonempty (PairColouring n p S) := by
+  classical
+  rcases hpair with ⟨ha', hb⟩ | ⟨h3, hcop, hc3⟩
+  · refine ⟨_, ?_, ⟨colourPair hab (ZMod.unitOfCoprime _ ha')
+      (ZMod.unitOfCoprime _ hb) rfl rfl hA.1 hA.2 hB.1 hB.2 (by lia) hnodd⟩⟩
+    refine (Finset.card_insert_le _ _).trans ?_
+    refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
+    refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
+    simp
+  · have ha := hA
+    obtain ⟨p1, p2⟩ := p
+    simp only at h3 ha hcop hc3 ⊢
+    subst h3
+    have hdo : Odd p2 := by
+      rcases Nat.even_or_odd p2 with ⟨k, hk⟩ | h
+      · lia
+      · exact h
+    rcases hc3 with h13 | h39
+    · exact exists_pairColouring_third (by lia) hdo ha.2 (Nat.Coprime.mul_right h13 hcop)
+    · by_cases h3a : 3 ∣ p1
+      · have h3d : ¬ 3 ∣ p2 := fun h => by
+          have h1 := Nat.dvd_gcd h3a h
+          rw [Nat.Coprime.gcd_eq_one hcop] at h1
+          have := Nat.dvd_one.mp h1
+          lia
+        exact exists_pairColouring_third3 (by lia) hdo h3d ha.1 ha.2 h3a hcop
+      · have h13 : p1.Coprime 3 :=
+          (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3a))
+        exact exists_pairColouring_third (by lia) hdo ha.2 (Nat.Coprime.mul_right h13 hcop)
+
 /-- **Units and thirds.** -/
 theorem ecdIndexEq_of_unit_or_third_pairs {r : ℕ} (hr : 1 ≤ r) (P : Fin r → ℕ × ℕ)
     (hinj : Function.Injective (fun x : Fin r × Bool => if x.2 then (P x.1).1 else (P x.1).2))
@@ -40,36 +75,8 @@ theorem ecdIndexEq_of_unit_or_third_pairs {r : ℕ} (hr : 1 ≤ r) (P : Fin r �
   have hab : ∀ i, (P i).1 ≠ (P i).2 := fun i h => by
     have := hinj (a₁ := (i, true)) (a₂ := (i, false)) (by simpa using h)
     simp at this
-  have hex : ∀ i, ∃ S : Finset (ZMod n), S.card ≤ 4 ∧ Nonempty (PairColouring n (P i) S) := by
-    intro i
-    rcases hpair i with ⟨ha', hb⟩ | ⟨h3, hcop, hc3⟩
-    · refine ⟨_, ?_, ⟨colourPair (hab i) (ZMod.unitOfCoprime _ ha')
-        (ZMod.unitOfCoprime _ hb) rfl rfl (hA i).1 (hA i).2 (hB i).1 (hB i).2 (by lia) hnodd⟩⟩
-      refine (Finset.card_insert_le _ _).trans ?_
-      refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-      refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-      simp
-    · have ha := hA i
-      generalize P i = p at h3 ha hcop hc3 ⊢
-      obtain ⟨p1, p2⟩ := p
-      simp only at h3 ha hcop hc3 ⊢
-      subst h3
-      have hdo : Odd p2 := by
-        rcases Nat.even_or_odd p2 with ⟨k, hk⟩ | h
-        · lia
-        · exact h
-      rcases hc3 with h13 | h39
-      · exact exists_pairColouring_third (by lia) hdo ha.2 (Nat.Coprime.mul_right h13 hcop)
-      · by_cases h3a : 3 ∣ p1
-        · have h3d : ¬ 3 ∣ p2 := fun h => by
-            have h1 := Nat.dvd_gcd h3a h
-            rw [Nat.Coprime.gcd_eq_one hcop] at h1
-            have := Nat.dvd_one.mp h1
-            lia
-          exact exists_pairColouring_third3 (by lia) hdo h3d ha.1 ha.2 h3a hcop
-        · have h13 : p1.Coprime 3 :=
-            (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3a))
-          exact exists_pairColouring_third (by lia) hdo ha.2 (Nat.Coprime.mul_right h13 hcop)
+  have hex : ∀ i, ∃ S : Finset (ZMod n), S.card ≤ 4 ∧ Nonempty (PairColouring n (P i) S) :=
+    fun i => exists_pairColouring_unit_or_third (P i) (hab i) (hA i) (hB i) hnodd hn (hpair i)
   choose S hS F using hex
   obtain ⟨t, ht⟩ := exists_disjoint_translates (c := 4) S hS (by lia)
   exact ecdIndexEq_merge hr P S (fun i => (F i).some) t hinj hJ ht

@@ -36,3 +36,7 @@ import EcdCirculants
 #print axioms EcdCirculants.tt_types_ok
 #print axioms EcdCirculants.ttColouring
 #print axioms EcdCirculants.ttColouring_support_card
+#print axioms EcdCirculants.exists_pairColouring_unit_or_third
+#print axioms EcdCirculants.exists_pairColouring_twisted
+#print axioms EcdCirculants.ecdIndexEq_of_unit_third_twisted_pairs
+#print axioms EcdCirculants.ecdIndexEq_C75_1_2_5_25

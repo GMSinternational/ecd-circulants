@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-17: Theorem 6 (`ecdIndexEq_of_unit_third_twisted_pairs`, `TwistedPair.lean`,
+  `TwistedMain.lean`): twisted-torus pairs `(a, b)` with `a` a unit (support 8, by multiplication by
+  `a`) allowed besides the pairs of Theorem 5, for `n > 64(r − 1)`. Pairs of units and twisted-torus
+  pairs alone were already covered by vexpaer; new is the mix with pairs `(unit, n/3)`.
+  New example `ecd(C_75(1, 2, 5, 25)) = 5`. The per-pair step of Theorem 5 is now the lemma
+  `exists_pairColouring_unit_or_third`.
 - 2026-12-16: `Lift.lean`: translation of pair colourings, and pair colourings of a disconnected
   pair `(g a, g b)` from `g` separately translated copies of a colouring of `C_m(a, b)`
   (`exists_lift_avoid`). Groundwork only; no new ecd result yet.
