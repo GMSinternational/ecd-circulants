@@ -25,3 +25,6 @@ import EcdCirculants.TwistedMain
 import EcdCirculants.Instances.TwistedExample
 import EcdCirculants.LiftMain
 import EcdCirculants.Instances.LiftExample
+import EcdCirculants.TwistedColumn
+import EcdCirculants.LiftTwisted
+import EcdCirculants.Instances.LiftTwistedExample

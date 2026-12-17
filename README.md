@@ -117,10 +117,19 @@ Let `n = g m` be odd, `m ≥ 7`. If the jumps are a pair `(a, b)` and a pair `(g
 `m > 32`, then `C_n(J)` has ecd index 5. Example: `ecd(C_99(1, 3, 6, 9)) = 5`
 (`EcdCirculants.ecdIndexEq_C99_1_3_6_9`). In our enumeration, beyond the known results and
 Theorems 5 and 6, Theorem 7 closes 165 jump sets for `n = 69`, 120 for `n = 75`, 972 for `n = 81`,
-11,700 for `n = 99` and 13,120 for `n = 105`, none for `n = 65, 77, 85, 91, 95`. The
-finer count (at most 3 points of class 2 per copy when the twisted torus has `d = g`, as in the
-`C_65` example) would close most of the rest for `n ≤ 105` except `n = 77`; it is not yet a
-theorem.
+11,700 for `n = 99` and 13,120 for `n = 105`, none for `n = 65, 77, 85, 91, 95`.
+
+**Theorem 8** (`EcdCirculants.ecdIndexEq_of_twisted_and_disconnected_units`, unreleased, `r = 2`).
+Let `n = d L` with `d ≥ 3` odd and `L ≥ 13` odd. If the jumps are a twisted-torus pair `(a, b)`
+(`a` a unit, `b ≡ a d w`) and a pair `(d a', d b')` with `a'`, `b'` units mod `L`, then `C_n(J)` has
+ecd index 5. The twisted-torus colouring, multiplied by `a`, has at most 3 vertices of class 2 in
+each residue class mod `d` (`ttColouring_mul_col_card`), and `3 · 4 < L`. Example:
+`ecd(C_69(1, 3, 6, 9)) = 5` (`EcdCirculants.ecdIndexEq_C69_1_3_6_9`). In our enumeration,
+Theorems 7 and 8 together close, of the jump sets left after the known results and Theorems 5 and
+6: 480 of 520 for `n = 65`, all 3,795 for `n = 69`, 2,400 of 6,300 for `n = 75`, 3,240 of 7,722
+for `n = 81`, 1,792 of 1,904 for `n = 85`, all for `n = 87` and `n = 93`, 720 of 822 for `n = 91`,
+3,024 of 3,192 for `n = 95`, 11,700 of 20,010 for `n = 99`, 13,696 of 30,277 for `n = 105`, and
+none of the 365 for `n = 77` (`computations/conjS/liftcount.py`).
 
 ### Relation to other work
 
@@ -237,6 +246,8 @@ has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n
 | `TwistedPair.lean` | Twisted-torus pairs `(a, b)` with `a` a unit, by multiplication by `a` |
 | `TwistedMain.lean` | Theorem 6 |
 | `LiftMain.lean` | One pair and one disconnected pair (`ecdIndexEq_two_of_lift`); Theorem 7 |
+| `TwistedColumn.lean` | Class 2 of the twisted torus: at most 3 vertices per residue class mod `d`, also after multiplication by a unit |
+| `LiftTwisted.lean` | Theorem 8 |
 
 ## Computational evidence for the 4-regular case
 
@@ -341,16 +352,17 @@ Conjecture S together with Diko–Mazák's rotation merging (Lemma 21) would giv
 
 The `r = 1` case is settled by tomato414941 (see above). For `r ≥ 2`, Conjecture 5 remains open
 for circulants of order `n ≤ 64(r − 1)` or with jumps not coprime to `n`, except for the cases
-covered by Theorems 1, 3, 4, 5, 6 and 7, Corollary 24 of Diko–Mazák and their other results, the results
+covered by Theorems 1, 3, 4, 5, 6, 7 and 8, Corollary 24 of Diko–Mazák and their other results, the results
 of tomato414941 and vexpaer, and the exhaustive results for `r = 2`, `n ≤ 63` and `r = 3`,
 `n ≤ 43` above. For `r = 2` and `n ≥ 65`, our enumeration for `65 ≤ n ≤ 105` (allowing the two
 jumps of a pair to be swapped in vexpaer's condition) leaves two types: a pair containing `n/3`
 whose partner pair is not a pair of units, and jump sets for which every pairing contains a
-disconnected pair (e.g. `C_65(1, 5, 10, 15)`, now done as a single example). Theorem 6 closes the first type when the partner
-pair is connected with `n / gcd ≥ 5`. Work in progress (not yet a theorem): placing the
-class 2 of each copy of a disconnected pair separately (`Lift.lean`) would close all of the rest
-for `n = 65, 69, 85, 87, 93, 95` and most for `n = 75, 81, 99, 105` in our enumeration; `n = 77`
-(copies of order 7 and 11) would remain.
+disconnected pair (e.g. `C_65(1, 5, 10, 15)`). Theorem 6 closes the first type when the partner
+pair is connected with `n / gcd ≥ 5`, and Theorems 7 and 8 close many sets of the second type (see
+the counts after Theorem 8). Still open for `65 ≤ n ≤ 105` in our enumeration: all 365 sets for
+`n = 77` (copies of order 7 and 11), and, for other `n`, sets where the disconnected pair is not a
+multiple of a pair of units, or the copies are too small for the bounds `3 · 4 < m`, `4 · 4 < m`,
+`8 · 4 < m` used here.
 
 ## Progress log
 

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-17: Theorem 8 (`ecdIndexEq_of_twisted_and_disconnected_units`, `r = 2`, `LiftTwisted.lean`):
+  a twisted-torus pair with `d` equal to the gcd of a disconnected pair `d (a', b')` of units mod
+  `L ≥ 13`; per-column bound `ttColouring_mul_col_card` (`TwistedColumn.lean`). Example
+  `ecd(C_69(1, 3, 6, 9)) = 5`.
 - 2026-12-17: `LiftMain.lean`: `ecdIndexEq_two_of_lift` (one pair and one disconnected pair, copies
   translated separately). First disconnected example `ecd(C_65(1, 5, 10, 15)) = 5`.
 - 2026-12-17: Theorem 7 (`ecdIndexEq_of_pair_and_disconnected_units`, `r = 2`): a pair as in

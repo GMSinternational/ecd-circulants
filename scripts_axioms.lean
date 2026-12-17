@@ -45,3 +45,7 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_two_of_unit_lift
 #print axioms EcdCirculants.ecdIndexEq_of_pair_and_disconnected_units
 #print axioms EcdCirculants.ecdIndexEq_C99_1_3_6_9
+#print axioms EcdCirculants.ttColouring_col_card
+#print axioms EcdCirculants.ttColouring_mul_col_card
+#print axioms EcdCirculants.ecdIndexEq_of_twisted_and_disconnected_units
+#print axioms EcdCirculants.ecdIndexEq_C69_1_3_6_9
