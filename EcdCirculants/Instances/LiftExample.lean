@@ -1,0 +1,37 @@
+import EcdCirculants.LiftMain
+import EcdCirculants.TwistedTorus
+import EcdCirculants.StraightMain
+import Mathlib.Tactic.IntervalCases
+
+/-! An application of `ecdIndexEq_two_of_lift`: the 8-regular circulant `C_65(1, 5, 10, 15)` has
+ecd index `5`.  Every pairing contains a disconnected pair (`gcd(65, 10, 15) = 5`,
+`gcd(65, 5, 15) = 5`, `gcd(65, 5, 10) = 5`), so the known results do not apply.  Pairs `(1, 5)`
+(twisted torus `d = 5`, `L = 13`, `w = c = 1`; class `2` on at most 3 vertices of each residue
+class mod 5) and `(10, 15) = 5 · (2, 3)`, five copies of `C_13(2, 3)` (pair of units, class `2` on
+a 4-cycle); `3 · 4 < 13`. -/
+
+namespace EcdCirculants
+
+private instance neZero_5_13 : NeZero (5 * 13) := ⟨by norm_num⟩
+
+theorem ecdIndexEq_C65_1_5_10_15 : EcdIndexEq (C 65 {1, 5, 10, 15}) 5 := by
+  have F₀ := ttColouring (d := 5) (L := 13) (w := 1) (c := 1) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide)
+  have F₁ := colourPair (n := 13) (a := 2) (b := 3) (by norm_num) (ZMod.unitOfCoprime 2 (by decide))
+    (ZMod.unitOfCoprime 3 (by decide)) (ZMod.coe_unitOfCoprime _ _) (ZMod.coe_unitOfCoprime _ _)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have h := ecdIndexEq_two_of_lift (g := 5) (m := 13) (by norm_num) (by norm_num) F₀ F₁ (by
+    intro i
+    by_cases hi : i < 5
+    · interval_cases i <;> decide +kernel
+    · have e : ∀ w : ZMod (5 * 13), liftIdx 5 13 w ≠ i := fun w h =>
+        hi (h ▸ Nat.mod_lt _ (by norm_num))
+      simp [Finset.filter_false_of_mem (fun w _ => e w)])
+    (by decide) ⟨by decide, by decide, by decide⟩
+  have e : (Finset.univ.image (fun x : Fin 2 × Bool =>
+      if x.2 then (![(1, 5 * 1), (5 * 2, 5 * 3)] x.1).1
+      else (![(1, 5 * 1), (5 * 2, 5 * 3)] x.1).2)) = ({1, 5, 10, 15} : Finset ℕ) := by decide
+  rw [e] at h
+  exact h
+
+end EcdCirculants

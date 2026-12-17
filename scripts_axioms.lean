@@ -40,3 +40,5 @@ import EcdCirculants
 #print axioms EcdCirculants.exists_pairColouring_twisted
 #print axioms EcdCirculants.ecdIndexEq_of_unit_third_twisted_pairs
 #print axioms EcdCirculants.ecdIndexEq_C75_1_2_5_25
+#print axioms EcdCirculants.ecdIndexEq_two_of_lift
+#print axioms EcdCirculants.ecdIndexEq_C65_1_5_10_15

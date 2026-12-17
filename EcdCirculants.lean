@@ -23,3 +23,5 @@ import EcdCirculants.TwistedTorusSupport
 import EcdCirculants.TwistedPair
 import EcdCirculants.TwistedMain
 import EcdCirculants.Instances.TwistedExample
+import EcdCirculants.LiftMain
+import EcdCirculants.Instances.LiftExample

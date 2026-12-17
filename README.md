@@ -103,6 +103,16 @@ listed below covers it. In our enumeration for `65 ≤ n ≤ 105`, this closes, 
 the known results, the jump sets with a pair `(unit, n/3)` whose partner pair is connected with
 `n / gcd ≥ 5` (e.g. 1,140 sets for `n = 75`, 4,212 for `n = 81`).
 
+**Disconnected pairs** (`EcdCirculants.ecdIndexEq_two_of_lift`, unreleased). Let `n = g m`. If the
+pair `(a, b)` has a local 3-colouring with class 2 in `S₀`, `C_m(a', b')` has one with class 2 in
+`S₁`, and every residue class mod `g` meets `S₀` in fewer than `m / |S₁|` points, then
+`C_n(a, b, g a', g b')` has ecd index 5: the `g` copies of `C_m(a', b')` are translated separately
+so that their class 2 avoids `S₀`. Example: `ecd(C_65(1, 5, 10, 15)) = 5`
+(`EcdCirculants.ecdIndexEq_C65_1_5_10_15`, pairs `(1, 5)` as a twisted torus with `d = 5`, at most 3
+points of class 2 per residue class mod 5, and `(10, 15) = 5 · (2, 3)`, `3 · 4 < 13`). Every pairing
+of these jumps contains a disconnected pair, so, as far as we know, no earlier result covers it.
+So far this is one example; a general theorem for this type is not yet stated.
+
 ### Relation to other work
 
 * **Diko–Mazák** prove Conjecture 5 for many 4-regular circulants (Theorems 19, 20), for
@@ -217,6 +227,7 @@ has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n
 | `TwistedTorusSupport.lean` | Its class 2 lies on at most 8 vertices (`ttColouring_support_card`) |
 | `TwistedPair.lean` | Twisted-torus pairs `(a, b)` with `a` a unit, by multiplication by `a` |
 | `TwistedMain.lean` | Theorem 6 |
+| `LiftMain.lean` | One pair and one disconnected pair (`ecdIndexEq_two_of_lift`) |
 
 ## Computational evidence for the 4-regular case
 
@@ -326,7 +337,7 @@ of tomato414941 and vexpaer, and the exhaustive results for `r = 2`, `n ≤ 63` 
 `n ≤ 43` above. For `r = 2` and `n ≥ 65`, our enumeration for `65 ≤ n ≤ 105` (allowing the two
 jumps of a pair to be swapped in vexpaer's condition) leaves two types: a pair containing `n/3`
 whose partner pair is not a pair of units, and jump sets for which every pairing contains a
-disconnected pair (e.g. `C_65(1, 5, 10, 15)`). Theorem 6 closes the first type when the partner
+disconnected pair (e.g. `C_65(1, 5, 10, 15)`, now done as a single example). Theorem 6 closes the first type when the partner
 pair is connected with `n / gcd ≥ 5`. Work in progress (not yet a theorem): placing the
 class 2 of each copy of a disconnected pair separately (`Lift.lean`) would close all of the rest
 for `n = 65, 69, 85, 87, 93, 95` and most for `n = 75, 81, 99, 105` in our enumeration; `n = 77`
