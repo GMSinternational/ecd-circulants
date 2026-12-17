@@ -49,3 +49,6 @@ import EcdCirculants
 #print axioms EcdCirculants.ttColouring_mul_col_card
 #print axioms EcdCirculants.ecdIndexEq_of_twisted_and_disconnected_units
 #print axioms EcdCirculants.ecdIndexEq_C69_1_3_6_9
+#print axioms EcdCirculants.exists_lift_avoid_exact
+#print axioms EcdCirculants.ecdIndexEq_two_of_lift_exact
+#print axioms EcdCirculants.ecdIndexEq_C77_1_7_14_21

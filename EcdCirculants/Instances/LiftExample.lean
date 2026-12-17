@@ -57,3 +57,34 @@ theorem ecdIndexEq_C99_1_3_6_9 : EcdIndexEq (C 99 {1, 3, 6, 9}) 5 := by
   exact h
 
 end EcdCirculants
+
+namespace EcdCirculants
+
+private instance neZero_7_11 : NeZero (7 * 11) := ⟨by norm_num⟩
+
+/-- `C_77(1, 7, 14, 21)`: pairs `(1, 7)` (twisted torus `d = 7`, `L = 11`, `w = c = 1`) and
+`(14, 21) = 7 · (2, 3)`, seven copies of `C_11(2, 3)`.  The count `3 · 4 < 11` fails, but in each
+copy some translate of the 4-cycle misses the class `2` of the first pair (checked by `decide`).
+Every pairing of these jumps contains a disconnected pair; not covered by the known results nor by
+Theorems 5 to 8. -/
+theorem ecdIndexEq_C77_1_7_14_21 : EcdIndexEq (C 77 {1, 7, 14, 21}) 5 := by
+  have F₀ := ttColouring (d := 7) (L := 11) (w := 1) (c := 1) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide)
+  have F₁ := colourPair (n := 11) (a := 2) (b := 3) (by norm_num) (ZMod.unitOfCoprime 2 (by decide))
+    (ZMod.unitOfCoprime 3 (by decide)) (ZMod.coe_unitOfCoprime _ _) (ZMod.coe_unitOfCoprime _ _)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have h := ecdIndexEq_two_of_lift_exact (g := 7) (m := 11) (by norm_num) (by norm_num) F₀ F₁ (by
+    intro i
+    by_cases hi : i < 7
+    · interval_cases i <;> decide +kernel
+    · have e : ∀ w : ZMod (7 * 11), liftIdx 7 11 w ≠ i := fun w h =>
+        hi (h ▸ Nat.mod_lt _ (by norm_num))
+      exact ⟨0, fun z _ => by simp [Finset.filter_false_of_mem (fun w _ => e w)]⟩)
+    (by decide) ⟨by decide, by decide, by decide⟩
+  have e : (Finset.univ.image (fun x : Fin 2 × Bool =>
+      if x.2 then (![(1, 7 * 1), (7 * 2, 7 * 3)] x.1).1
+      else (![(1, 7 * 1), (7 * 2, 7 * 3)] x.1).2)) = ({1, 7, 14, 21} : Finset ℕ) := by decide
+  rw [e] at h
+  exact h
+
+end EcdCirculants

@@ -131,6 +131,12 @@ for `n = 81`, 1,792 of 1,904 for `n = 85`, all for `n = 87` and `n = 93`, 720 of
 3,024 of 3,192 for `n = 95`, 11,700 of 20,010 for `n = 99`, 13,696 of 30,277 for `n = 105`, and
 none of the 365 for `n = 77` (`computations/conjS/liftcount.py`).
 
+Counting is not always needed: `ecdIndexEq_two_of_lift_exact` only asks that in each copy some
+translate of the class 2 of `C_m(a', b')` misses the class 2 of the first pair. With this,
+`ecd(C_77(1, 7, 14, 21)) = 5` (`EcdCirculants.ecdIndexEq_C77_1_7_14_21`, twisted torus `d = 7`,
+`L = 11`, where `3 · 4 < 11` fails; checked copy by copy with `decide`). How many of the other
+`n = 77` sets this closes is not yet counted.
+
 ### Relation to other work
 
 * **Diko–Mazák** prove Conjecture 5 for many 4-regular circulants (Theorems 19, 20), for
@@ -359,8 +365,8 @@ jumps of a pair to be swapped in vexpaer's condition) leaves two types: a pair c
 whose partner pair is not a pair of units, and jump sets for which every pairing contains a
 disconnected pair (e.g. `C_65(1, 5, 10, 15)`). Theorem 6 closes the first type when the partner
 pair is connected with `n / gcd ≥ 5`, and Theorems 7 and 8 close many sets of the second type (see
-the counts after Theorem 8). Still open for `65 ≤ n ≤ 105` in our enumeration: all 365 sets for
-`n = 77` (copies of order 7 and 11), and, for other `n`, sets where the disconnected pair is not a
+the counts after Theorem 8). Still open for `65 ≤ n ≤ 105` in our enumeration: the 365 sets for
+`n = 77` (copies of order 7 and 11) except the single example `C_77(1, 7, 14, 21)`, and, for other `n`, sets where the disconnected pair is not a
 multiple of a pair of units, or the copies are too small for the bounds `3 · 4 < m`, `4 · 4 < m`,
 `8 · 4 < m` used here.
 

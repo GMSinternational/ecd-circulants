@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-17: `ecdIndexEq_two_of_lift_exact` (exact avoidance per copy instead of counting).
+  Example `ecd(C_77(1, 7, 14, 21)) = 5`.
 - 2026-12-17: Theorem 8 (`ecdIndexEq_of_twisted_and_disconnected_units`, `r = 2`, `LiftTwisted.lean`):
   a twisted-torus pair with `d` equal to the gcd of a disconnected pair `d (a', b')` of units mod
   `L ≥ 13`; per-column bound `ttColouring_mul_col_card` (`TwistedColumn.lean`). Example

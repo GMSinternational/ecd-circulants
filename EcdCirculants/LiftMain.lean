@@ -44,6 +44,55 @@ theorem ecdIndexEq_two_of_lift {g m : ℕ} [NeZero m] [NeZero (g * m)] (hg : 0 <
     · exact hii rfl)
   simpa using h
 
+/-- Exact version of `exists_lift_avoid`: each copy has a translate of `S` missing its part of
+`A`. -/
+theorem exists_lift_avoid_exact {g m : ℕ} [NeZero m] [NeZero (g * m)] (hg : 0 < g) {a b : ℕ}
+    (hab : a ≠ b) {S : Finset (ZMod m)} (F : PairColouring m (a, b) S)
+    (A : Finset (ZMod (g * m)))
+    (hA : ∀ i, ∃ t : ZMod m, ∀ z ∈ S, z + t ∉ (A.filter fun w => liftIdx g m w = i).image
+      (liftPos g m)) :
+    ∃ S' : Finset (ZMod (g * m)), (∀ w ∈ A, w ∉ S') ∧
+      Nonempty (PairColouring (g * m) (g * a, g * b) S') := by
+  classical
+  choose t ht using hA
+  refine ⟨_, ?_, ⟨PairColouring.lift hg (fun i => S.image (· + t i))
+    (fun i => F.translate hab (t i))⟩⟩
+  intro w hw hw'
+  obtain ⟨z, hz, hzw⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hw').2
+  refine ht (liftIdx g m w) z hz ?_
+  rw [hzw]
+  exact Finset.mem_image.mpr ⟨w, Finset.mem_filter.mpr ⟨hw, rfl⟩, rfl⟩
+
+/-- `ecdIndexEq_two_of_lift` with exact avoidance in each copy. -/
+theorem ecdIndexEq_two_of_lift_exact {g m : ℕ} [NeZero m] [NeZero (g * m)] (hg : 0 < g)
+    {a b a' b' : ℕ} (hab' : a' ≠ b') {S₀ : Finset (ZMod (g * m))}
+    (F₀ : PairColouring (g * m) (a, b) S₀) {S₁ : Finset (ZMod m)}
+    (F₁ : PairColouring m (a', b') S₁)
+    (hA : ∀ i, ∃ t : ZMod m, ∀ z ∈ S₁, z + t ∉ (S₀.filter fun w => liftIdx g m w = i).image
+      (liftPos g m))
+    (hinj : Function.Injective (fun x : Fin 2 × Bool =>
+      if x.2 then (![(a, b), (g * a', g * b')] x.1).1 else (![(a, b), (g * a', g * b')] x.1).2))
+    (hJ : GoodJumps (g * m) (Finset.univ.image (fun x : Fin 2 × Bool =>
+      if x.2 then (![(a, b), (g * a', g * b')] x.1).1 else (![(a, b), (g * a', g * b')] x.1).2))) :
+    EcdIndexEq (C (g * m) (Finset.univ.image (fun x : Fin 2 × Bool =>
+      if x.2 then (![(a, b), (g * a', g * b')] x.1).1
+      else (![(a, b), (g * a', g * b')] x.1).2))) 5 := by
+  classical
+  obtain ⟨S', hS', ⟨F'⟩⟩ := exists_lift_avoid_exact hg hab' F₁ S₀ hA
+  let P : Fin 2 → ℕ × ℕ := ![(a, b), (g * a', g * b')]
+  let S : Fin 2 → Finset (ZMod (g * m)) := ![S₀, S']
+  let F : ∀ i, PairColouring (g * m) (P i) (S i) :=
+    Fin.cases F₀ (Fin.cases F' (fun i => i.elim0))
+  have h := ecdIndexEq_merge (r := 2) (by norm_num) P S F 0 hinj hJ (by
+    intro i i' hii v hv hv'
+    simp only [Pi.zero_apply, sub_zero] at hv hv'
+    fin_cases i <;> fin_cases i'
+    · exact hii rfl
+    · exact hS' v hv hv'
+    · exact hS' v hv' hv
+    · exact hii rfl)
+  simpa using h
+
 /-- **A small pair and a disconnected pair of units.** If `(a, b)` has a pair colouring with class
 `2` on a set `S₀` with `4 |S₀| < m`, and `a'`, `b'` are units mod `m`, then
 `C_{g m}(a, b, g a', g b')` has ecd index `5`. -/
