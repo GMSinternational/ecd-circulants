@@ -35,3 +35,25 @@ theorem ecdIndexEq_C65_1_5_10_15 : EcdIndexEq (C 65 {1, 5, 10, 15}) 5 := by
   exact h
 
 end EcdCirculants
+
+namespace EcdCirculants
+
+private instance neZero_3_33 : NeZero (3 * 33) := ⟨by norm_num⟩
+
+/-- `C_99(1, 3, 6, 9)` by Theorem 7: pairs `(1, 9)` (twisted torus, `d = 9`, `L = 11`, `w = 1`) and
+`(3, 6) = 3 · (1, 2)` (three copies of `C_33(1, 2)`; `8 · 4 < 33`).  Not covered by the known
+results nor by Theorems 5 and 6. -/
+theorem ecdIndexEq_C99_1_3_6_9 : EcdIndexEq (C 99 {1, 3, 6, 9}) 5 := by
+  have h := ecdIndexEq_of_pair_and_disconnected_units (g := 3) (m := 33) (a := 1) (b := 9)
+    (a' := 1) (b' := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide)
+    (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (Or.inr ⟨⟨9, 11, 1, by decide, by decide, by decide, by decide, by decide, by decide,
+      by decide, by decide, by decide, by decide⟩, by norm_num⟩)
+    (by decide) ⟨by decide, by decide, by decide⟩
+  have e : (Finset.univ.image (fun x : Fin 2 × Bool =>
+      if x.2 then (![(1, 9), (3 * 1, 3 * 2)] x.1).1
+      else (![(1, 9), (3 * 1, 3 * 2)] x.1).2)) = ({1, 3, 6, 9} : Finset ℕ) := by decide
+  rw [e] at h
+  exact h
+
+end EcdCirculants

@@ -1,6 +1,7 @@
 import EcdCirculants.Lift
 import EcdCirculants.Merge
 import Mathlib.Data.Fin.VecNotation
+import EcdCirculants.TwistedMain
 
 /-!
 # Two pairs, one of them disconnected
@@ -42,5 +43,74 @@ theorem ecdIndexEq_two_of_lift {g m : ℕ} [NeZero m] [NeZero (g * m)] (hg : 0 <
     · exact hS' v hv' hv
     · exact hii rfl)
   simpa using h
+
+/-- **A small pair and a disconnected pair of units.** If `(a, b)` has a pair colouring with class
+`2` on a set `S₀` with `4 |S₀| < m`, and `a'`, `b'` are units mod `m`, then
+`C_{g m}(a, b, g a', g b')` has ecd index `5`. -/
+theorem ecdIndexEq_two_of_unit_lift {g m : ℕ} [NeZero m] [NeZero (g * m)] (hg : 0 < g)
+    {a b a' b' : ℕ} (hab' : a' ≠ b') (hm : 7 ≤ m) (hmo : m % 2 = 1)
+    (ha' : Nat.Coprime a' m) (hb' : Nat.Coprime b' m)
+    (ha1 : 0 < a') (ha2 : 2 * a' < m) (hb1 : 0 < b') (hb2 : 2 * b' < m)
+    (hS : ∃ S₀ : Finset (ZMod (g * m)), S₀.card * 4 < m ∧
+      Nonempty (PairColouring (g * m) (a, b) S₀))
+    (hinj : Function.Injective (fun x : Fin 2 × Bool =>
+      if x.2 then (![(a, b), (g * a', g * b')] x.1).1 else (![(a, b), (g * a', g * b')] x.1).2))
+    (hJ : GoodJumps (g * m) (Finset.univ.image (fun x : Fin 2 × Bool =>
+      if x.2 then (![(a, b), (g * a', g * b')] x.1).1 else (![(a, b), (g * a', g * b')] x.1).2))) :
+    EcdIndexEq (C (g * m) (Finset.univ.image (fun x : Fin 2 × Bool =>
+      if x.2 then (![(a, b), (g * a', g * b')] x.1).1
+      else (![(a, b), (g * a', g * b')] x.1).2))) 5 := by
+  classical
+  obtain ⟨S₀, hS₀, ⟨F₀⟩⟩ := hS
+  have F₁ := colourPair (n := m) hab' (ZMod.unitOfCoprime a' ha') (ZMod.unitOfCoprime b' hb')
+    (ZMod.coe_unitOfCoprime _ _) (ZMod.coe_unitOfCoprime _ _) ha1 ha2 hb1 hb2 hm hmo
+  refine ecdIndexEq_two_of_lift hg hab' F₀ F₁ (fun i => ?_) hinj hJ
+  have h4 : ({0, (a' : ZMod m), (a' : ZMod m) + b', (b' : ZMod m)} : Finset (ZMod m)).card ≤ 4 :=
+    (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans
+      (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))))
+  calc _ ≤ S₀.card * 4 := Nat.mul_le_mul
+        (Finset.card_image_le.trans (Finset.card_filter_le _ _)) h4
+    _ < m := hS₀
+
+lemma exists_pairColouring_of_twistedPairCond {n a b : ℕ} [NeZero n] (hab : a ≠ b)
+    (h : TwistedPairCond n a b) :
+    ∃ S : Finset (ZMod n), S.card ≤ 8 ∧ Nonempty (PairColouring n (a, b) S) := by
+  obtain ⟨d, L, w, rfl, hd, hdo, hL, hLo, hw0, hw, hwL, hcop, hb⟩ := h
+  exact exists_pairColouring_twisted hd hdo hL hLo hw0 hw hwL hcop hab hb
+
+/-- **Theorem 7 (`r = 2`).** A pair as in Theorem 5 (with `16 < m`) or a twisted-torus pair (with
+`32 < m`), together with a disconnected pair `g (a', b')` of units mod `m`, `n = g m`. -/
+theorem ecdIndexEq_of_pair_and_disconnected_units {g m : ℕ} [NeZero m] [NeZero (g * m)]
+    (hg : 0 < g) {a b a' b' : ℕ} (hab' : a' ≠ b') (hm : 7 ≤ m) (hmo : m % 2 = 1)
+    (ha' : Nat.Coprime a' m) (hb' : Nat.Coprime b' m)
+    (ha1 : 0 < a') (ha2 : 2 * a' < m) (hb1 : 0 < b') (hb2 : 2 * b' < m)
+    (hpair : ((((a.Coprime (g * m) ∧ b.Coprime (g * m)) ∨
+      (3 * b = g * m ∧ a.Coprime b ∧ (a.Coprime 3 ∨ 39 ≤ g * m))) ∧ 16 < m) ∨
+      (TwistedPairCond (g * m) a b ∧ 32 < m)))
+    (hinj : Function.Injective (fun x : Fin 2 × Bool =>
+      if x.2 then (![(a, b), (g * a', g * b')] x.1).1 else (![(a, b), (g * a', g * b')] x.1).2))
+    (hJ : GoodJumps (g * m) (Finset.univ.image (fun x : Fin 2 × Bool =>
+      if x.2 then (![(a, b), (g * a', g * b')] x.1).1 else (![(a, b), (g * a', g * b')] x.1).2))) :
+    EcdIndexEq (C (g * m) (Finset.univ.image (fun x : Fin 2 × Bool =>
+      if x.2 then (![(a, b), (g * a', g * b')] x.1).1
+      else (![(a, b), (g * a', g * b')] x.1).2))) 5 := by
+  classical
+  have hA : 0 < a ∧ 2 * a < g * m :=
+    ⟨hJ.pos _ (by simp), hJ.lt _ (by simp)⟩
+  have hB : 0 < b ∧ 2 * b < g * m :=
+    ⟨hJ.pos _ (by simp), hJ.lt _ (by simp)⟩
+  have hab : a ≠ b := fun h => by
+    have := hinj (a₁ := (0, true)) (a₂ := (0, false)) (by simpa using h)
+    simp at this
+  have hgm : m ≤ g * m := Nat.le_mul_of_pos_left m hg
+  refine ecdIndexEq_two_of_unit_lift hg hab' hm hmo ha' hb' ha1 ha2 hb1 hb2 ?_ hinj hJ
+  rcases hpair with ⟨h, hm16⟩ | ⟨⟨d, L, w, hdL, hd, hdo, hL, hLo, hw0, hw, hwL, hcop, hb⟩, hm32⟩
+  · have hnodd : (g * m) % 2 = 1 := Nat.odd_iff.mp hJ.odd
+    obtain ⟨S, hS, hF⟩ := exists_pairColouring_unit_or_third (n := g * m) (a, b) hab hA hB hnodd
+      (by lia) h
+    exact ⟨S, by lia, hF⟩
+  · obtain ⟨S, hS, hF⟩ := exists_pairColouring_of_twistedPairCond hab
+      ⟨d, L, w, hdL, hd, hdo, hL, hLo, hw0, hw, hwL, hcop, hb⟩
+    exact ⟨S, by lia, hF⟩
 
 end EcdCirculants

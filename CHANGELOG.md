@@ -3,6 +3,9 @@
 ## Unreleased
 - 2026-12-17: `LiftMain.lean`: `ecdIndexEq_two_of_lift` (one pair and one disconnected pair, copies
   translated separately). First disconnected example `ecd(C_65(1, 5, 10, 15)) = 5`.
+- 2026-12-17: Theorem 7 (`ecdIndexEq_of_pair_and_disconnected_units`, `r = 2`): a pair as in
+  Theorem 5 (`m > 16`) or a twisted-torus pair (`m > 32`) with a disconnected pair `g (a', b')` of
+  units mod `m`. Example `ecd(C_99(1, 3, 6, 9)) = 5`.
 - 2026-12-17: Theorem 6 (`ecdIndexEq_of_unit_third_twisted_pairs`, `TwistedPair.lean`,
   `TwistedMain.lean`): twisted-torus pairs `(a, b)` with `a` a unit (support 8, by multiplication by
   `a`) allowed besides the pairs of Theorem 5, for `n > 64(r − 1)`. Pairs of units and twisted-torus

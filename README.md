@@ -111,7 +111,16 @@ so that their class 2 avoids `S₀`. Example: `ecd(C_65(1, 5, 10, 15)) = 5`
 (`EcdCirculants.ecdIndexEq_C65_1_5_10_15`, pairs `(1, 5)` as a twisted torus with `d = 5`, at most 3
 points of class 2 per residue class mod 5, and `(10, 15) = 5 · (2, 3)`, `3 · 4 < 13`). Every pairing
 of these jumps contains a disconnected pair, so, as far as we know, no earlier result covers it.
-So far this is one example; a general theorem for this type is not yet stated.
+**Theorem 7** (`EcdCirculants.ecdIndexEq_of_pair_and_disconnected_units`, unreleased, `r = 2`).
+Let `n = g m` be odd, `m ≥ 7`. If the jumps are a pair `(a, b)` and a pair `(g a', g b')` with `a'`,
+`b'` units mod `m`, where `(a, b)` is as in Theorem 5 and `m > 16`, or a twisted-torus pair and
+`m > 32`, then `C_n(J)` has ecd index 5. Example: `ecd(C_99(1, 3, 6, 9)) = 5`
+(`EcdCirculants.ecdIndexEq_C99_1_3_6_9`). In our enumeration, beyond the known results and
+Theorems 5 and 6, Theorem 7 closes 165 jump sets for `n = 69`, 120 for `n = 75`, 972 for `n = 81`,
+11,700 for `n = 99` and 13,120 for `n = 105`, none for `n = 65, 77, 85, 91, 95`. The
+finer count (at most 3 points of class 2 per copy when the twisted torus has `d = g`, as in the
+`C_65` example) would close most of the rest for `n ≤ 105` except `n = 77`; it is not yet a
+theorem.
 
 ### Relation to other work
 
@@ -227,7 +236,7 @@ has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n
 | `TwistedTorusSupport.lean` | Its class 2 lies on at most 8 vertices (`ttColouring_support_card`) |
 | `TwistedPair.lean` | Twisted-torus pairs `(a, b)` with `a` a unit, by multiplication by `a` |
 | `TwistedMain.lean` | Theorem 6 |
-| `LiftMain.lean` | One pair and one disconnected pair (`ecdIndexEq_two_of_lift`) |
+| `LiftMain.lean` | One pair and one disconnected pair (`ecdIndexEq_two_of_lift`); Theorem 7 |
 
 ## Computational evidence for the 4-regular case
 
@@ -332,7 +341,7 @@ Conjecture S together with Diko–Mazák's rotation merging (Lemma 21) would giv
 
 The `r = 1` case is settled by tomato414941 (see above). For `r ≥ 2`, Conjecture 5 remains open
 for circulants of order `n ≤ 64(r − 1)` or with jumps not coprime to `n`, except for the cases
-covered by Theorems 1, 3, 4, 5 and 6, Corollary 24 of Diko–Mazák and their other results, the results
+covered by Theorems 1, 3, 4, 5, 6 and 7, Corollary 24 of Diko–Mazák and their other results, the results
 of tomato414941 and vexpaer, and the exhaustive results for `r = 2`, `n ≤ 63` and `r = 3`,
 `n ≤ 43` above. For `r = 2` and `n ≥ 65`, our enumeration for `65 ≤ n ≤ 105` (allowing the two
 jumps of a pair to be swapped in vexpaer's condition) leaves two types: a pair containing `n/3`
