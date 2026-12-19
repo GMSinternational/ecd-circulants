@@ -31,11 +31,12 @@ def check(d, L, c):
                 return f'local fail {v} {cs}'
         if any(z >= 4 for z in cs): supp += 1
     return supp
-bad = []; sup = set()
-for d in range(3, 40, 2):
-    for L in range(5, 40, 2):
-        for c in range(L):
-            r = check(d, L, c)
-            if isinstance(r, str): bad.append((d, L, c, r))
-            else: sup.add(r)
-print('failures', len(bad), bad[:10], 'supports', sup)
+if __name__ == "__main__":
+    bad = []; sup = set()
+    for d in range(3, 40, 2):
+        for L in range(5, 40, 2):
+            for c in range(L):
+                r = check(d, L, c)
+                if isinstance(r, str): bad.append((d, L, c, r))
+                else: sup.add(r)
+    print('failures', len(bad), bad[:10], 'supports', sup)

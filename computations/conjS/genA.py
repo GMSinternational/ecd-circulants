@@ -2,7 +2,10 @@ import sys
 from genlean import gen2
 sub = 'rw [Nat.cast_sub (by omega)]; push_cast; rw [hn0]; ring'
 def cst(expr, val, nsub=1):
-    return f'show (({expr} : ℕ) : ZMod n) = {val} by ' + ' '.join(['rw [Nat.cast_sub (by omega)];'] * nsub) + ' push_cast; (try rw [hn0]); ring'
+    # hn0 step only where n occurs in expr; otherwise it is unused and Lean warns.
+    import re
+    h = ' (try rw [hn0]);' if re.search(r'\bn\b', expr) else ''
+    return f'show (({expr} : ℕ) : ZMod n) = {val} by ' + ' '.join(['rw [Nat.cast_sub (by omega)];'] * nsub) + ' push_cast;' + h + ' ring'
 squares = {0: 'simp', 1: 'simp', 2: 'simp [hsab]', 3: 'push_cast; rw [add_mul, hsab]; simp [add_comm]'}
 base = ['hnodd : n % 2 = 1', 'hse : s % 2 = 0', 'hto : t % 2 = 1', 'hs0 : 4 ≤ s', 'hs1 : 2 * s < n']
 lc = lambda k: f'linear_combination ({k} : ZMod n) * hst'

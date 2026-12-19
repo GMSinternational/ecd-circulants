@@ -52,3 +52,5 @@ import EcdCirculants
 #print axioms EcdCirculants.exists_lift_avoid_exact
 #print axioms EcdCirculants.ecdIndexEq_two_of_lift_exact
 #print axioms EcdCirculants.ecdIndexEq_C77_1_7_14_21
+#print axioms EcdCirculants.ecdIndexEq_C105_1_3_15_30
+#print axioms EcdCirculants.ecdIndexEq_C75_1_3_6_15

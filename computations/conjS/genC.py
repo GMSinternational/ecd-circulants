@@ -1,7 +1,9 @@
 import io, contextlib
 from genlean import gen2
 with contextlib.redirect_stdout(io.StringIO()):
-    from genA import cst, squares, lc
+    from genA import cst as cstA, squares, lc
+# in case C every cast ends in '- n', where the hn0 step is always needed
+cst = lambda e, v: cstA(e, v).replace('(try rw [hn0])', 'rw [hn0]')
 V = (((2, False), (0, False), (2, True), (0, True)), ((0, False), (2, False), (2, True), (0, True)), ((2, False), (0, False), (0, True), (2, True)), ((1, True), (2, False), (1, False), (2, True)), ((0, True), (0, False), (1, True), (1, False)), ((0, False), (0, True), (1, True), (1, False)), ((0, False), (1, True), (1, False), (0, True)))
 out = []
 for name, wrap, doc, hyps in (('colourC2', False, 'Case `C`, `s = 2`; straight vertices `1 + 2s, 2 + 2s`.',
@@ -15,7 +17,7 @@ for name, wrap, doc, hyps in (('colourC2', False, 'Case `C`, `s = 2`; straight v
     ca = (lambda e, v: f'{cst(e, v)}, ') if wrap else (lambda e, v: '')
     hL = ['simp', 'push_cast; ' + lc(-1), 'push_cast; ring', 'push_cast; ' + lc(-1),
           f'rw [{ca(A1, "2 * s + 1")}]; push_cast; ' + lc(-1) if wrap else 'push_cast; ' + lc(-1),
-          f'rw [{ca(A2, "2 * s + 2")}{cst("2 * t + 2 - n", "2 * t + 2")}]; push_cast; ' + lc(-2),
+          f'rw [{ca(A2, "2 * s + 2")}{cst("2 * t + 2 - n", "2 * t + 2")}]; ' + ('' if wrap else 'push_cast; ') + lc(-2),
           f'rw [{cst("2 * t + 1 - n", "2 * t + 1")}]; push_cast; ' + lc(-2)]
     out.append(gen2(name, doc, hyps, 's', 't', A1, A2, 't + 2', '2 * t + 2 - n', (0, 1, 0, 1),
                     [A1, 's + 1'], ['t + 1', '2 * t + 1 - n'], L, V, hL, squares, [A2, 's + 2'], ['t + 2', '2 * t + 2 - n']))

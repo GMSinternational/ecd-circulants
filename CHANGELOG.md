@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-19: examples `ecd(C_75(1, 3, 6, 15)) = 5` and `ecd(C_105(1, 3, 15, 30)) = 5` by
+  `ecdIndexEq_two_of_lift_exact` (`Instances/LiftExactExample.lean`; twisted torus with `d` not equal
+  to the gcd of the disconnected pair). Python count of the exact form
+  (`computations/conjS/liftexact.py`), reported in the README as a count only. Generator scripts
+  `genA.py`, `genC.py` now reproduce `StraightA.lean`, `StraightC.lean` exactly (no unused `rw`).
 - 2026-12-17: `ecdIndexEq_two_of_lift_exact` (exact avoidance per copy instead of counting).
   Example `ecd(C_77(1, 7, 14, 21)) = 5`.
 - 2026-12-17: Theorem 8 (`ecdIndexEq_of_twisted_and_disconnected_units`, `r = 2`, `LiftTwisted.lean`):

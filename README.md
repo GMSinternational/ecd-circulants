@@ -134,8 +134,19 @@ none of the 365 for `n = 77` (`computations/conjS/liftcount.py`).
 Counting is not always needed: `ecdIndexEq_two_of_lift_exact` only asks that in each copy some
 translate of the class 2 of `C_m(a', b')` misses the class 2 of the first pair. With this,
 `ecd(C_77(1, 7, 14, 21)) = 5` (`EcdCirculants.ecdIndexEq_C77_1_7_14_21`, twisted torus `d = 7`,
-`L = 11`, where `3 · 4 < 11` fails; checked copy by copy with `decide`). How many of the other
-`n = 77` sets this closes is not yet counted.
+`L = 11`, where `3 · 4 < 11` fails; checked copy by copy with `decide`). Two more examples where
+the twisted torus has `d` different from the gcd `g` of the disconnected pair (so Theorem 8 does not
+apply and `8 · 4 < m` fails): `ecd(C_75(1, 3, 6, 15)) = 5` (`d = 15`, `L = 5`; three copies of
+`C_25(1, 2)`) and `ecd(C_105(1, 3, 15, 30)) = 5` (`d = 3`, `L = 35`; fifteen copies of `C_7(1, 2)`)
+(`EcdCirculants.ecdIndexEq_C75_1_3_6_15`, `EcdCirculants.ecdIndexEq_C105_1_3_15_30`).
+
+How far the exact form reaches is so far only a Python count, not a Lean theorem: each jump set
+needs its own `decide` check. Checking the hypothesis of `ecdIndexEq_two_of_lift_exact` with a
+twisted-torus or unit pair as the first pair and the 4-cycle of `C_m(a', b')` as the second
+(`computations/conjS/liftexact.py`), the sets left after the known results and Theorems 5 and 6
+that would be closed by this or by the counts above are: 300 of the 365 for `n = 77`, 4,440 of
+6,300 for `n = 75`, 6,885 of 7,722 for `n = 81`, 15,000 of 20,010 for `n = 99`, 16,480 of 30,277
+for `n = 105`; for the other `n` the numbers do not change. Only the examples above are proved.
 
 ### Relation to other work
 
@@ -366,7 +377,9 @@ whose partner pair is not a pair of units, and jump sets for which every pairing
 disconnected pair (e.g. `C_65(1, 5, 10, 15)`). Theorem 6 closes the first type when the partner
 pair is connected with `n / gcd ≥ 5`, and Theorems 7 and 8 close many sets of the second type (see
 the counts after Theorem 8). Still open for `65 ≤ n ≤ 105` in our enumeration: the 365 sets for
-`n = 77` (copies of order 7 and 11) except the single example `C_77(1, 7, 14, 21)`, and, for other `n`, sets where the disconnected pair is not a
+`n = 77` (copies of order 7 and 11) except the single example `C_77(1, 7, 14, 21)` (300 of them
+pass the Python check of the exact form; the other 65, such as `C_77(1, 11, 22, 33)` with copies
+of order 7, do not), and, for other `n`, sets where the disconnected pair is not a
 multiple of a pair of units, or the copies are too small for the bounds `3 · 4 < m`, `4 · 4 < m`,
 `8 · 4 < m` used here.
 
