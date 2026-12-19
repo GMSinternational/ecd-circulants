@@ -6,6 +6,9 @@
   to the gcd of the disconnected pair). Python count of the exact form
   (`computations/conjS/liftexact.py`), reported in the README as a count only. Generator scripts
   `genA.py`, `genC.py` now reproduce `StraightA.lean`, `StraightC.lean` exactly (no unused `rw`).
+- 2026-12-19: certificate `ecd(C_77(1, 11, 22, 33)) = 5` (`Instances/Cert77Example.lean`), a set
+  the two-pair lift does not reach; found by CP-SAT (`computations/conjS/twopair_cert.py`). A single
+  instance only.
 - 2026-12-17: `ecdIndexEq_two_of_lift_exact` (exact avoidance per copy instead of counting).
   Example `ecd(C_77(1, 7, 14, 21)) = 5`.
 - 2026-12-17: Theorem 8 (`ecdIndexEq_of_twisted_and_disconnected_units`, `r = 2`, `LiftTwisted.lean`):

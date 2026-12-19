@@ -379,7 +379,9 @@ pair is connected with `n / gcd ≥ 5`, and Theorems 7 and 8 close many sets of 
 the counts after Theorem 8). Still open for `65 ≤ n ≤ 105` in our enumeration: the 365 sets for
 `n = 77` (copies of order 7 and 11) except the single example `C_77(1, 7, 14, 21)` (300 of them
 pass the Python check of the exact form; the other 65, such as `C_77(1, 11, 22, 33)` with copies
-of order 7, do not), and, for other `n`, sets where the disconnected pair is not a
+of order 7, do not; for `C_77(1, 11, 22, 33)` alone we give a direct certificate,
+`EcdCirculants.ecdIndexEq_C77_1_11_22_33`, found by CP-SAT with both pair colourings free), and,
+for other `n`, sets where the disconnected pair is not a
 multiple of a pair of units, or the copies are too small for the bounds `3 · 4 < m`, `4 · 4 < m`,
 `8 · 4 < m` used here.
 

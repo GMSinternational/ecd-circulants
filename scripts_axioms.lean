@@ -54,3 +54,4 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_C77_1_7_14_21
 #print axioms EcdCirculants.ecdIndexEq_C105_1_3_15_30
 #print axioms EcdCirculants.ecdIndexEq_C75_1_3_6_15
+#print axioms EcdCirculants.ecdIndexEq_C77_1_11_22_33

@@ -29,3 +29,4 @@ import EcdCirculants.TwistedColumn
 import EcdCirculants.LiftTwisted
 import EcdCirculants.Instances.LiftTwistedExample
 import EcdCirculants.Instances.LiftExactExample
+import EcdCirculants.Instances.Cert77Example
