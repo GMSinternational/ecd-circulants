@@ -55,3 +55,15 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_C105_1_3_15_30
 #print axioms EcdCirculants.ecdIndexEq_C75_1_3_6_15
 #print axioms EcdCirculants.ecdIndexEq_C77_1_11_22_33
+#print axioms EcdCirculants.ecdIndexEq_C77_1_7_14_28
+#print axioms EcdCirculants.ecdIndexEq_C77_1_7_14_35
+#print axioms EcdCirculants.ecdIndexEq_C77_1_7_21_28
+#print axioms EcdCirculants.ecdIndexEq_C77_1_7_21_35
+#print axioms EcdCirculants.ecdIndexEq_C77_1_7_28_35
+#print axioms EcdCirculants.ecdIndexEq_C77_1_14_21_28
+#print axioms EcdCirculants.ecdIndexEq_C77_1_14_21_35
+#print axioms EcdCirculants.ecdIndexEq_C77_1_14_28_35
+#print axioms EcdCirculants.ecdIndexEq_C77_1_21_28_35
+#print axioms EcdCirculants.ecdIndexEq_C77_7_11_14_21
+#print axioms EcdCirculants.ecdIndexEq_C77_7_11_14_28
+#print axioms EcdCirculants.ecdIndexEq_C77_7_11_22_33

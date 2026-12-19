@@ -376,14 +376,20 @@ jumps of a pair to be swapped in vexpaer's condition) leaves two types: a pair c
 whose partner pair is not a pair of units, and jump sets for which every pairing contains a
 disconnected pair (e.g. `C_65(1, 5, 10, 15)`). Theorem 6 closes the first type when the partner
 pair is connected with `n / gcd ≥ 5`, and Theorems 7 and 8 close many sets of the second type (see
-the counts after Theorem 8). Still open for `65 ≤ n ≤ 105` in our enumeration: the 365 sets for
-`n = 77` (copies of order 7 and 11) except the single example `C_77(1, 7, 14, 21)` (300 of them
-pass the Python check of the exact form; the other 65, such as `C_77(1, 11, 22, 33)` with copies
-of order 7, do not; for `C_77(1, 11, 22, 33)` alone we give a direct certificate,
-`EcdCirculants.ecdIndexEq_C77_1_11_22_33`, found by CP-SAT with both pair colourings free), and,
-for other `n`, sets where the disconnected pair is not a
-multiple of a pair of units, or the copies are too small for the bounds `3 · 4 < m`, `4 · 4 < m`,
+the counts after Theorem 8). Still open for `65 ≤ n ≤ 105` in our enumeration (`n = 77` is now
+closed, see below): sets where the disconnected pair is not a multiple of a pair of units, or the copies are too small for the bounds `3 · 4 < m`, `4 · 4 < m`,
 `8 · 4 < m` used here.
+
+**`n = 77` (2026-12-19).** The 365 sets for `n = 77` left after the known results and Theorems 5
+and 6 fall into 14 classes under multiplication by units. Each class has a representative proved in
+Lean: `C_77(1, 7, 14, 21)` by the exact lift, and 13 by direct certificates
+(`Instances/Cert77Example.lean`, `Instances/Cert77Classes.lean`), found by CP-SAT with the
+colourings of two pairs free and their class-2 vertex sets disjoint
+(`computations/conjS/certs77.py`). That every set lies in one of the 14 classes is checked in
+Python (`computations/conjS/cover77.py`), as for the certificates of v0.5.0. So for `n = 77`, `r = 2`
+and connected circulants, Conjecture 5 holds, relying for the other sets on the known results listed
+above (including vexpaer's, which is not formalized here except Case 2a). Certificates cover one
+`n` at a time; they are not a general construction.
 
 ## Progress log
 
