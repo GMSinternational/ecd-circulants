@@ -15,7 +15,14 @@ translated so that the two classes `2` are disjoint (`exists_lift_avoid`), and
 
 namespace EcdCirculants
 
-/-- **One pair and one disconnected pair.** -/
+/-- **One pair and one disconnected pair.** Let `n = g m`. If the pair `(a, b)` has a local
+3-colouring with class 2 in `S₀`, `C_m(a', b')` has one with class 2 in `S₁`, and every residue
+class mod `g` meets `S₀` in fewer than `m / |S₁|` points, then `C_n(a, b, g a', g b')` has ecd
+index 5.
+
+**一つの対と一つの連結でない対。** `n = g m` とする。対 `(a, b)` に類2が `S₀` に収まる局所的な
+3色の彩色があり、`C_m(a', b')` に類2が `S₁` に収まる彩色があり、`g` を法とするどの剰余類も
+`S₀` と交わる点の数が `m / |S₁|` より少ないなら、`C_n(a, b, g a', g b')` の ecd 指数は5である。 -/
 theorem ecdIndexEq_two_of_lift {g m : ℕ} [NeZero m] [NeZero (g * m)] (hg : 0 < g)
     {a b a' b' : ℕ} (hab' : a' ≠ b') {S₀ : Finset (ZMod (g * m))}
     (F₀ : PairColouring (g * m) (a, b) S₀) {S₁ : Finset (ZMod m)}
@@ -63,7 +70,11 @@ theorem exists_lift_avoid_exact {g m : ℕ} [NeZero m] [NeZero (g * m)] (hg : 0 
   rw [hzw]
   exact Finset.mem_image.mpr ⟨w, Finset.mem_filter.mpr ⟨hw, rfl⟩, rfl⟩
 
-/-- `ecdIndexEq_two_of_lift` with exact avoidance in each copy. -/
+/-- `ecdIndexEq_two_of_lift` with exact avoidance in each copy: it suffices that in each copy some
+translate of the class 2 of `C_m(a', b')` misses the class 2 of the first pair.
+
+`ecdIndexEq_two_of_lift` を写しごとに確かめる形にしたもの。各写しで、`C_m(a', b')` の類2を
+ある平行移動で動かして、最初の対の類2を避けられればよい。 -/
 theorem ecdIndexEq_two_of_lift_exact {g m : ℕ} [NeZero m] [NeZero (g * m)] (hg : 0 < g)
     {a b a' b' : ℕ} (hab' : a' ≠ b') {S₀ : Finset (ZMod (g * m))}
     (F₀ : PairColouring (g * m) (a, b) S₀) {S₁ : Finset (ZMod m)}
@@ -128,7 +139,12 @@ lemma exists_pairColouring_of_twistedPairCond {n a b : ℕ} [NeZero n] (hab : a 
   exact exists_pairColouring_twisted hd hdo hL hLo hw0 hw hwL hcop hab hb
 
 /-- **Theorem 7 (`r = 2`).** A pair as in Theorem 5 (with `16 < m`) or a twisted-torus pair (with
-`32 < m`), together with a disconnected pair `g (a', b')` of units mod `m`, `n = g m`. -/
+`32 < m`), together with a disconnected pair `g (a', b')` of units mod `m`, `n = g m`, gives
+ecd index 5.
+
+**定理7（`r = 2`）。** `n = g m` とする。定理5の対（`16 < m`）またはねじれた円環の対
+（`32 < m`）と、`m` を法として可逆な `a'`、`b'` による連結でない対 `g (a', b')` からなる
+巡回グラフの ecd 指数は5である。 -/
 theorem ecdIndexEq_of_pair_and_disconnected_units {g m : ℕ} [NeZero m] [NeZero (g * m)]
     (hg : 0 < g) {a b a' b' : ℕ} (hab' : a' ≠ b') (hm : 7 ≤ m) (hmo : m % 2 = 1)
     (ha' : Nat.Coprime a' m) (hb' : Nat.Coprime b' m)

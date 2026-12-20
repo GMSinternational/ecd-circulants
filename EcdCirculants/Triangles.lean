@@ -152,7 +152,9 @@ lemma coords_sub_m {m x t : ℕ} (hm : 0 < m) (hx : x < m) (ht : t < 3) :
   · rw [show x + m * 2 + (3 * m - m) = (x + m * 1) + 3 * m * 1 by lia, mod_three_mul (by lia)]
     exact divmod_eq hx
 
-/-- **Theorem 2.** For every odd `m ≥ 3`, the circulant `C_{3m}(1, m)` has ecd index `3`. -/
+/-- **Theorem 2.** For every odd `m ≥ 3`, the circulant `C_{3m}(1, m)` has ecd index `3`.
+
+**定理2。** 3以上のすべての奇数 `m` について、巡回グラフ `C_{3m}(1, m)` の ecd 指数は3である。 -/
 theorem ecdIndexEq_three_mul {m : ℕ} (hm : 3 ≤ m) (hmo : Odd m) :
     EcdIndexEq (C (3 * m) {1, m}) 3 := by
   classical

@@ -91,7 +91,12 @@ noncomputable def colourPair {a b : ℕ} (hab : a ≠ b) (ua ub : (ZMod n)ˣ) (h
 
 
 /-- **Theorem 3 without the parity condition.** If the `2r` jumps of `C_n(J)` split into `r`
-pairs of units modulo `n`, `n ≥ 7` and `16 (r - 1) < n`, then `C_n(J)` has ecd index `2r + 1`. -/
+pairs of units modulo `n`, `n ≥ 7` and `16 (r - 1) < n`, then `C_n(J)` has ecd index `2r + 1`.
+This is Theorem 4 of the README.
+
+**定理4（定理3から偶奇の条件を外したもの）。** `C_n(J)` の `2r` 個のジャンプが、`n` を法として
+可逆な数の対に `r` 組に分かれ、`n ≥ 7` かつ `16 (r - 1) < n` なら、`C_n(J)` の ecd 指数は
+`2r + 1` である。 -/
 theorem ecdIndexEq_of_unit_pairs {r : ℕ} (hr : 1 ≤ r) (P : Fin r → ℕ × ℕ)
     (hinj : Function.Injective (fun x : Fin r × Bool => if x.2 then (P x.1).1 else (P x.1).2))
     (hJ : GoodJumps n (Finset.univ.image

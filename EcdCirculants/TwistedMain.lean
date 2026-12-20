@@ -23,7 +23,15 @@ def TwistedPairCond (n a b : ℕ) : Prop :=
     Nat.Coprime w L ∧ Nat.Coprime a n ∧
     ((b : ℕ) : ZMod n) = (a : ZMod n) * ((d * w : ℕ) : ZMod n)
 
-/-- **Units, thirds and twisted-torus pairs.** -/
+/-- **Theorem 6 (units, thirds and twisted-torus pairs).** Let `n ≥ 15` be odd with
+`64 (r - 1) < n`. If the `2r` jumps split into `r` pairs, each as in Theorem 5 or a twisted-torus
+pair `(a, b)` (`a` a unit, `n = d L` with odd `d ≥ 3` and odd `L ≥ 5`, `b ≡ a d w (mod n)` with
+`0 < w ≤ L` coprime to `L`), then `C_n(J)` has ecd index `2r + 1`.
+
+**定理6（可逆な数の対、`n/3` を含む対、ねじれた円環の対）。** `n` を15以上の奇数とし、
+`64 (r - 1) < n` とする。`2r` 個のジャンプが `r` 組の対に分かれ、各対が定理5の対か、ねじれた円環の
+対 `(a, b)`（`a` は可逆、`n = d L` で `d ≥ 3` と `L ≥ 5` は奇数、`b ≡ a d w (mod n)` で
+`0 < w ≤ L` は `L` と互いに素）なら、`C_n(J)` の ecd 指数は `2r + 1` である。 -/
 theorem ecdIndexEq_of_unit_third_twisted_pairs {r : ℕ} (hr : 1 ≤ r) (P : Fin r → ℕ × ℕ)
     (hinj : Function.Injective (fun x : Fin r × Bool => if x.2 then (P x.1).1 else (P x.1).2))
     (hJ : GoodJumps n (Finset.univ.image

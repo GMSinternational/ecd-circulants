@@ -3,206 +3,204 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24753742.svg)](https://doi.org/10.5281/zenodo.24753742)
 [![Lean build](https://github.com/GMSinternational/ecd-circulants/actions/workflows/lean.yml/badge.svg)](https://github.com/GMSinternational/ecd-circulants/actions/workflows/lean.yml)
 
-Lean 4 / Mathlib formalization of two infinite families of cases of **Conjecture 5** of
+English · [日本語](README.ja.md)
+
+This repository proves, in Lean 4 with Mathlib, several cases of **Conjecture 5** of
 
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,
 > [arXiv:2611.41240](https://arxiv.org/abs/2611.41240) (30 November 2026).
 
-> **Status (updated 5 December 2026).** The full `r = 1` (4-regular) case of Conjecture 5 was
-> proved in Lean, together with large-order results for `r ≥ 2`, by
-> [tomato414941/circulant-even-cycle-decompositions](https://github.com/tomato414941/circulant-even-cycle-decompositions)
-> (first published 1 December 2026, 15:47 UTC, about one hour before this repository; registered
-> with the Palomar registry). We found that work only after publishing. Our Corollary and Theorem 2
-> below are special cases of their `r = 1` theorem, so we claim no priority for them. Our possibly
-> new contributions are Theorem 1 and Theorem 3 for `r ≥ 2` outside the scope of their theorems,
-> and the Lean-checked exhaustive results for `r = 2`, `n ≤ 63` and `r = 3`, `n ≤ 43`; see
-> [Relation to other work](#relation-to-other-work).
+The results here establish some of the cases of Conjecture 5 for `r ≥ 2`.
 
-The results below are partial: they do **not** settle Conjecture 5 for `r ≥ 2`.
+The relation to other work published earlier is as follows (updated 20 December 2026).
+
+- **The whole 4-regular case (`r = 1`)** was proved in Lean by tomato414941 ([circulant-even-cycle-decompositions](https://github.com/tomato414941/circulant-even-cycle-decompositions), published 1 December 2026, 15:47 UTC), about one hour before this repository. Our Corollary and Theorem 2 are special cases of it.
+- **Theorems 4, 5 and 6** are contained in results that the same author later proved in [tomato414941/truth-mines](https://github.com/tomato414941/truth-mines) (pull requests #25 of 10 December and #235 of 12 December). We published Theorems 4 to 6 from 14 to 17 December without knowing them, and found the two pull requests on 20 December.
+- **Theorem 3** (published 2 December) and **Conjecture S** (stated 2 December), which says that a single 4-cycle suffices as the third class, were published before truth-mines #25. #25 extends Theorem 3 and proves Conjecture S.
+- Our search up to 20 December found no other work containing the following parts:
+  - Theorem 1 when `n ≤ 16(r − 1)`;
+  - the exhaustive Lean-checked results for `r = 2, n ≤ 63` and `r = 3, n ≤ 43`;
+  - Theorems 7 and 8 for the sets that truth-mines leaves open;
+  - the whole case `r = 2, n = 77`.
+
+Details are in the section [Relation to other work](#relation-to-other-work).
 
 ## Background
 
-An *even cycle decomposition* (ecd) of a graph partitions its edge set into cycles of even length.
-Colour the cycles so that two cycles sharing a vertex receive different colours; a graph *admits a
-k-ecd* if this is possible with k colours, and its *ecd index* is the least such k.
+An **even cycle decomposition** (ecd) of a graph partitions its edge set into cycles of even length. The cycles are coloured so that two cycles sharing a vertex receive different colours. If this is possible with `k` colours, the graph **admits a k-ecd**. The least such `k` is the **ecd index**.
 
-For a circulant `C_n(j_1, …, j_t)` (vertex set `ℤ/n`, `v` adjacent to `v ± j_i`) of odd order and
-degree `4r`, every ecd needs at least `2r + 1` colours (each colour class of a `2r`-ecd would be a
-spanning union of even cycles, impossible on an odd number of vertices).
+The circulant `C_n(j_1, …, j_t)` has vertex set `ℤ/n`, and `v` is adjacent to `v ± j_i`. For a circulant of odd order `n` and degree `4r`, every ecd needs at least `2r + 1` colours. With `2r` colours, each colour class would be a union of even cycles through all vertices, which is impossible on an odd number of vertices.
 
-**Conjecture 5 (Diko–Mazák).** For every `r ≥ 1`, every connected simple `4r`-regular circulant of
-odd order has ecd index `2r + 1`, with the exception of `K_5`, which has no ecd.
+**Conjecture 5 (Diko–Mazák).** For every `r ≥ 1`, every connected simple `4r`-regular circulant of odd order has ecd index `2r + 1`, with the exception of `K_5`, which has no ecd.
 
-Diko and Mazák prove it for many 4-regular circulants (their Theorem 19: `C_n(a, b)` with `a, b`
-invertible mod `n` and `b a⁻¹`, `a b⁻¹` of equal parity), for `C_n(1, 2)` and `C_n(1, 3)`
-(Theorem 20), for `C_n(1, 2, 3, 4)` (Theorem 22), for `K_{4n+1}` (Theorem 23), and for circulants
-whose jumps pair up into suitable 4-regular factors provided `n > 36(r − 1)` (Corollary 24).
+Diko and Mazák prove the conjecture in the following cases:
+
+- many 4-regular circulants (their Theorem 19 treats `C_n(a, b)` with `a`, `b` invertible mod `n` and `b a⁻¹`, `a b⁻¹` of equal parity);
+- `C_n(1, 2)` and `C_n(1, 3)` (Theorem 20);
+- `C_n(1, 2, 3, 4)` (Theorem 22);
+- `K_{4n+1}` (Theorem 23);
+- circulants whose jumps pair up into suitable 4-regular factors, provided `n > 36(r − 1)` (Corollary 24).
 
 ## Results
 
-All three statements are proved in Lean with no `sorry` and only the standard axioms.
+All statements below are proved in Lean and use only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-**Theorem 1** (`EcdCirculants.ecdIndexEq_of_hom`). Let `n` be odd and let `J` be a set of `2r ≥ 2`
-jumps with `0 < j < n/2`. If `2r + 1` divides `n` and there is a `u` coprime to `2r + 1` such that
-every jump is congruent to `u` or `−u` modulo `2r + 1`, then `C_n(J)` has ecd index `2r + 1`.
+**Theorem 1** (`EcdCirculants.ecdIndexEq_of_hom`). Let `n` be odd and let `J` be a set of `2r ≥ 2` jumps with `0 < j < n/2`. If `2r + 1` divides `n` and there is a `u` coprime to `2r + 1` such that every jump is congruent to `u` or `−u` modulo `2r + 1`, then `C_n(J)` has ecd index `2r + 1`.
 
-**Corollary** (`EcdCirculants.ecdIndexEq_four_regular_of_three_dvd`, the case `r = 1`). If `n` is
-odd, `3 | n`, `0 < a < b < n/2` and `3 ∤ a`, `3 ∤ b`, then `C_n(a, b)` has ecd index 3.
+**Corollary** (`EcdCirculants.ecdIndexEq_four_regular_of_three_dvd`, the case `r = 1`). If `n` is odd, `3 | n`, `0 < a < b < n/2` and `3 ∤ a`, `3 ∤ b`, then `C_n(a, b)` has ecd index 3.
 
-**Theorem 2** (`EcdCirculants.ecdIndexEq_three_mul`). For every odd `m ≥ 3`, the circulant
-`C_{3m}(1, m)` has ecd index 3.
+**Theorem 2** (`EcdCirculants.ecdIndexEq_three_mul`). For every odd `m ≥ 3`, the circulant `C_{3m}(1, m)` has ecd index 3.
 
-The hypotheses do not assume connectivity, so the statements also cover disconnected circulants.
+Theorem 1, the Corollary and Theorem 2 also hold for disconnected circulants.
 
-**Theorem 3** (`EcdCirculants.ecdIndexEq_of_t19_pairs`, added in v0.4.0). If the `2r` jumps of
-`C_n(J)` (`n` odd) split into `r` pairs `{a, b}` of units modulo `n` such that `b a⁻¹` and `a b⁻¹`
-(as residues in `[1, n − 1]`) have the same parity, and `n > 16(r − 1)`, then `C_n(J)` has ecd
-index `2r + 1`. The proof formalizes Theorem 19 of Diko–Mazák with its third class a single 4-cycle
-(`t19Colouring`), their rotation merging (Lemma 21, `ecdIndexEq_merge`) and a pigeonhole lemma for
-disjoint translates (`exists_disjoint_translates`). Diko–Mazák's Corollary 24 needs
-`n > 36(r − 1)` and tomato414941's theorem needs `n > 64(r − 1)`, so this gives new cases for
-`16(r − 1) < n ≤ 36(r − 1)`; example: `ecd(C_37(1, 2, 3, 4, 5, 6)) = 7`
-(`EcdCirculants.ecdIndexEq_C37_1_to_6`, pairs `(1,3)`, `(2,6)`, `(4,5)`).
+**Theorem 3** (`EcdCirculants.ecdIndexEq_of_t19_pairs`, v0.4.0, 2 December 2026). Suppose the `2r` jumps of `C_n(J)` (`n` odd) split into `r` pairs `{a, b}` of units modulo `n`, that in each pair `b a⁻¹` and `a b⁻¹` (as residues in `[1, n − 1]`) have the same parity, and that `n > 16(r − 1)`. Then `C_n(J)` has ecd index `2r + 1`.
 
-**Theorem 4** (`EcdCirculants.ecdIndexEq_of_unit_pairs`, unreleased). If the `2r` jumps of
-`C_n(J)` (`n` odd, `n ≥ 7`) split into `r` pairs `{a, b}` of units modulo `n` and `n > 16(r − 1)`,
-then `C_n(J)` has ecd index `2r + 1`. This removes the parity condition of Theorem 3. For a pair
-where `c = b a⁻¹` is even and `t = c⁻¹` is odd, the colouring of Theorem 19 is modified so that it
-passes straight through two vertices; its third class is still the single 4-cycle
-`{0, 1, 1 + c, c}` (after scaling `a = 1`). The two straight vertices and the paths joining them are
-given in five cases (`c = 2`; `4 ≤ c < n/2`; `c > n/2` with `t > n/2`, `n/3 < t < n/2`, `t < n/3`);
-the opposite parity reduces to this by swapping the pair (`PairColouring.swap`).
-For `r = 2` this case was already covered (our certificates for `n ≤ 63`, tomato414941 for
-`n > 64`); the new range is `r ≥ 3` with `16(r − 1) < n ≤ 64(r − 1)` and some pair of mixed parity.
-Example: `ecd(C_47(1, 2, 3, 4, 5, 9)) = 7` (`EcdCirculants.ecdIndexEq_C47_1_2_3_4_5_9`); none of the
-15 pairings of these jumps satisfies the parity condition of Theorem 3.
+- The proof formalizes three ingredients:
+  - Theorem 19 of Diko–Mazák with its third class a single 4-cycle (`t19Colouring`);
+  - rotation merging, Lemma 21 of the paper (`ecdIndexEq_merge`);
+  - a pigeonhole lemma choosing disjoint translates (`exists_disjoint_translates`).
+- When it was published, Diko–Mazák's Corollary 24 needed `n > 36(r − 1)` and tomato414941's theorem needed `n > 64(r − 1)`. So Theorem 3 gave new cases for `16(r − 1) < n ≤ 36(r − 1)`.
+- Later, truth-mines #25 (10 December) proved the same bound for all pairs of units, and more generally for pairs generating connected factors.
+- Example: `ecd(C_37(1, 2, 3, 4, 5, 6)) = 7` (`EcdCirculants.ecdIndexEq_C37_1_to_6`, pairs `(1,3)`, `(2,6)`, `(4,5)`).
 
-**Theorem 5** (`EcdCirculants.ecdIndexEq_of_unit_or_third_pairs`, unreleased). Let `n ≥ 15` be odd
-and `n > 16(r − 1)`. If the `2r` jumps split into `r` pairs, each either a pair of units modulo `n`
-or a pair `(a, n/3)` with `gcd(a, n/3) = 1` (and `n ≥ 39` when `3 | a`), then `C_n(J)` has ecd
-index `2r + 1`. The new ingredient is a 3-ecd of `C_{3d}(1, d)` (`sqColouring`, `d ≥ 5` odd) and of
-`C_{3d}(3, d)` (`c3Colouring`, `d ≥ 13` odd, `3 ∤ d`) whose third class is a single 4-cycle; other
-pairs `(a, n/3)` are reduced to these by multiplication by a unit (`PairColouring.scale`,
-`PairColouring.negFst`). Example: `ecd(C_69(1, 2, 4, 23)) = 5`
-(`EcdCirculants.ecdIndexEq_C69_1_2_4_23`), which, as far as we know, none of the results listed
-below covers: in each of the three pairings, `23 = 69/3` is paired with a unit, and such a pair
-has `n / gcd(n, 23) = 3 < 5`, outside vexpaer's condition. For pairs `(3e, n/3)` vexpaer already has a
-construction with support 8; what is new is support 4 for pairs `(unit, n/3)`.
+**Theorem 4** (`EcdCirculants.ecdIndexEq_of_unit_pairs`, 14 December 2026). If the `2r` jumps of `C_n(J)` (`n` odd, `n ≥ 7`) split into `r` pairs of units modulo `n` and `n > 16(r − 1)`, then the ecd index is `2r + 1`.
 
-**Theorem 6** (`EcdCirculants.ecdIndexEq_of_unit_third_twisted_pairs`, unreleased). Let `n ≥ 15` be
-odd and `n > 64(r − 1)`. If the `2r` jumps split into `r` pairs, each as in Theorem 5 or a
-twisted-torus pair `(a, b)` (`a` a unit, `n = dL` with `d ≥ 3` and `L ≥ 5` odd,
-`b ≡ a d w (mod n)` with `0 < w ≤ L` coprime to `L`), then `C_n(J)` has ecd index `2r + 1`. The
-twisted-torus pairs use our port of vexpaer's Case 2a colouring (support 8,
-`exists_pairColouring_twisted`). Pairs of units and twisted-torus pairs together are already
-covered by vexpaer's theorem (same bound `n > 64(r − 1)`); what is new is mixing them with pairs
-`(unit, n/3)` of Theorem 5. Example: `ecd(C_75(1, 2, 5, 25)) = 5`
-(`EcdCirculants.ecdIndexEq_C75_1_2_5_25`, pairs `(1, 25)` and `(2, 5)`); in each of the three
-pairings some pair has quotient 3 or is disconnected, so, as far as we know, none of the results
-listed below covers it. In our enumeration for `65 ≤ n ≤ 105`, this closes, beyond Theorem 5 and
-the known results, the jump sets with a pair `(unit, n/3)` whose partner pair is connected with
-`n / gcd ≥ 5` (e.g. 1,140 sets for `n = 75`, 4,212 for `n = 81`).
+- This is Theorem 3 without the parity condition.
+- For a pair where `c = b a⁻¹` is even and `t = c⁻¹` is odd, the colouring of Theorem 19 is changed so that it passes straight through two vertices. After scaling to `a = 1`, the third class is still the 4-cycle `{0, 1, 1 + c, c}`.
+- The two straight vertices and the paths joining them are given in five cases: `c = 2`, `4 ≤ c < n/2`, and `c > n/2` with `t > n/2`, `n/3 < t < n/2` or `t < n/3`.
+- A pair of the opposite parity reduces to this case by swapping its two jumps (`PairColouring.swap`).
+- Theorem 4 is contained in truth-mines #25 (10 December, theorem `circulant_4r_invertible_16_ecdIndex`). We published it on 14 December without knowing #25. We keep it as an independent proof with a different construction.
+- Example: `ecd(C_47(1, 2, 3, 4, 5, 9)) = 7` (`EcdCirculants.ecdIndexEq_C47_1_2_3_4_5_9`). None of the 15 pairings of these six jumps satisfies the parity condition of Theorem 3. This example is also contained in truth-mines #25.
 
-**Disconnected pairs** (`EcdCirculants.ecdIndexEq_two_of_lift`, unreleased). Let `n = g m`. If the
-pair `(a, b)` has a local 3-colouring with class 2 in `S₀`, `C_m(a', b')` has one with class 2 in
-`S₁`, and every residue class mod `g` meets `S₀` in fewer than `m / |S₁|` points, then
-`C_n(a, b, g a', g b')` has ecd index 5: the `g` copies of `C_m(a', b')` are translated separately
-so that their class 2 avoids `S₀`. Example: `ecd(C_65(1, 5, 10, 15)) = 5`
-(`EcdCirculants.ecdIndexEq_C65_1_5_10_15`, pairs `(1, 5)` as a twisted torus with `d = 5`, at most 3
-points of class 2 per residue class mod 5, and `(10, 15) = 5 · (2, 3)`, `3 · 4 < 13`). Every pairing
-of these jumps contains a disconnected pair, so, as far as we know, no earlier result covers it.
-**Theorem 7** (`EcdCirculants.ecdIndexEq_of_pair_and_disconnected_units`, unreleased, `r = 2`).
-Let `n = g m` be odd, `m ≥ 7`. If the jumps are a pair `(a, b)` and a pair `(g a', g b')` with `a'`,
-`b'` units mod `m`, where `(a, b)` is as in Theorem 5 and `m > 16`, or a twisted-torus pair and
-`m > 32`, then `C_n(J)` has ecd index 5. Example: `ecd(C_99(1, 3, 6, 9)) = 5`
-(`EcdCirculants.ecdIndexEq_C99_1_3_6_9`). In our enumeration, beyond the known results and
-Theorems 5 and 6, Theorem 7 closes 165 jump sets for `n = 69`, 120 for `n = 75`, 972 for `n = 81`,
-11,700 for `n = 99` and 13,120 for `n = 105`, none for `n = 65, 77, 85, 91, 95`.
+**Theorem 5** (`EcdCirculants.ecdIndexEq_of_unit_or_third_pairs`, 15 December 2026). Let `n ≥ 15` be odd with `n > 16(r − 1)`. If the `2r` jumps split into `r` pairs, each of which is one of the following, then `C_n(J)` has ecd index `2r + 1`:
 
-**Theorem 8** (`EcdCirculants.ecdIndexEq_of_twisted_and_disconnected_units`, unreleased, `r = 2`).
-Let `n = d L` with `d ≥ 3` odd and `L ≥ 13` odd. If the jumps are a twisted-torus pair `(a, b)`
-(`a` a unit, `b ≡ a d w`) and a pair `(d a', d b')` with `a'`, `b'` units mod `L`, then `C_n(J)` has
-ecd index 5. The twisted-torus colouring, multiplied by `a`, has at most 3 vertices of class 2 in
-each residue class mod `d` (`ttColouring_mul_col_card`), and `3 · 4 < L`. Example:
-`ecd(C_69(1, 3, 6, 9)) = 5` (`EcdCirculants.ecdIndexEq_C69_1_3_6_9`). In our enumeration,
-Theorems 7 and 8 together close, of the jump sets left after the known results and Theorems 5 and
-6: 480 of 520 for `n = 65`, all 3,795 for `n = 69`, 2,400 of 6,300 for `n = 75`, 3,240 of 7,722
-for `n = 81`, 1,792 of 1,904 for `n = 85`, all for `n = 87` and `n = 93`, 720 of 822 for `n = 91`,
-3,024 of 3,192 for `n = 95`, 11,700 of 20,010 for `n = 99`, 13,696 of 30,277 for `n = 105`, and
-none of the 365 for `n = 77` (`computations/conjS/liftcount.py`).
+- a pair of units modulo `n`;
+- a pair `(a, n/3)` with `gcd(a, n/3) = 1`, with `n ≥ 39` when `3 | a`.
 
-Counting is not always needed: `ecdIndexEq_two_of_lift_exact` only asks that in each copy some
-translate of the class 2 of `C_m(a', b')` misses the class 2 of the first pair. With this,
-`ecd(C_77(1, 7, 14, 21)) = 5` (`EcdCirculants.ecdIndexEq_C77_1_7_14_21`, twisted torus `d = 7`,
-`L = 11`, where `3 · 4 < 11` fails; checked copy by copy with `decide`). Two more examples where
-the twisted torus has `d` different from the gcd `g` of the disconnected pair (so Theorem 8 does not
-apply and `8 · 4 < m` fails): `ecd(C_75(1, 3, 6, 15)) = 5` (`d = 15`, `L = 5`; three copies of
-`C_25(1, 2)`) and `ecd(C_105(1, 3, 15, 30)) = 5` (`d = 3`, `L = 35`; fifteen copies of `C_7(1, 2)`)
-(`EcdCirculants.ecdIndexEq_C75_1_3_6_15`, `EcdCirculants.ecdIndexEq_C105_1_3_15_30`).
+The proof gives, by explicit tables, 3-ecds of `C_{3d}(1, d)` (`sqColouring`, `d ≥ 5` odd) and of `C_{3d}(3, d)` (`c3Colouring`, `d ≥ 13` odd, `3 ∤ d`) whose third class is a single 4-cycle. Other pairs `(a, n/3)` are reduced to these two by multiplication by a unit (`PairColouring.scale`, `PairColouring.negFst`).
 
-How far the exact form reaches is so far only a Python count, not a Lean theorem: each jump set
-needs its own `decide` check. Checking the hypothesis of `ecdIndexEq_two_of_lift_exact` with a
-twisted-torus or unit pair as the first pair and the 4-cycle of `C_m(a', b')` as the second
-(`computations/conjS/liftexact.py`), the sets left after the known results and Theorems 5 and 6
-that would be closed by this or by the counts above are: 300 of the 365 for `n = 77`, 4,440 of
-6,300 for `n = 75`, 6,885 of 7,722 for `n = 81`, 15,000 of 20,010 for `n = 99`, 16,480 of 30,277
-for `n = 105`; for the other `n` the numbers do not change. Only the examples above are proved.
+Example: `ecd(C_69(1, 2, 4, 23)) = 5` (`EcdCirculants.ecdIndexEq_C69_1_2_4_23`).
+
+A pair `(a, n/3)` with `gcd(a, n/3) = 1` generates a connected factor. truth-mines #25 gives a colouring with third class supported on 4 vertices for every connected 4-regular circulant of odd order. So Theorem 5 and this example are contained in #25.
+
+**Theorem 6** (`EcdCirculants.ecdIndexEq_of_unit_third_twisted_pairs`, 17 December 2026). Let `n ≥ 15` be odd with `n > 64(r − 1)`. If the `2r` jumps split into `r` pairs, each as in Theorem 5 or a pair `(a, b)` with the following properties, then `C_n(J)` has ecd index `2r + 1`:
+
+- `a` is a unit;
+- `n = dL` with `d ≥ 3` and `L ≥ 5` odd;
+- `b ≡ a d w (mod n)` with `0 < w ≤ L` coprime to `L`.
+
+For the latter pairs we use a Lean port of vexpaer's Case 2a colouring (support 8, `exists_pairColouring_twisted`). Every pair in Theorem 6 generates a connected factor. So Theorem 6 and its example `ecd(C_75(1, 2, 5, 25)) = 5` (`EcdCirculants.ecdIndexEq_C75_1_2_5_25`) are contained in truth-mines #25, with the weaker bound `n > 16(r − 1)`.
+
+**Disconnected pairs** (`EcdCirculants.ecdIndexEq_two_of_lift`, 17 December 2026). Let `n = g m`. If the following hold, then `C_n(a, b, g a', g b')` has ecd index 5:
+
+- the pair `(a, b)` has a local 3-colouring with class 2 in `S₀`;
+- `C_m(a', b')` has one with class 2 in `S₁`;
+- every residue class mod `g` meets `S₀` in fewer than `m / |S₁|` points.
+
+The proof translates the `g` copies of `C_m(a', b')` separately so that their class 2 avoids `S₀`.
+
+Example: `ecd(C_65(1, 5, 10, 15)) = 5` (`EcdCirculants.ecdIndexEq_C65_1_5_10_15`):
+
+- with the pair `(1, 5)` taken with `d = 5`, class 2 has at most 3 points in each residue class mod 5;
+- `(10, 15) = 5 · (2, 3)`, and `3 · 4 < 13`.
+
+Every pairing of these jumps contains a disconnected pair, and only one jump has additive order greater than 32. Our search of 20 December found no result containing this example, including truth-mines #25 and #235.
+
+**Theorem 7** (`EcdCirculants.ecdIndexEq_of_pair_and_disconnected_units`, 17 December 2026, `r = 2`). Let `n = g m` be odd with `m ≥ 7`. Suppose the jumps are a pair `(a, b)` and a pair `(g a', g b')` with `a'`, `b'` units modulo `m`. If one of the following holds, then `C_n(J)` has ecd index 5:
+
+- `(a, b)` is a pair as in Theorem 5 and `m > 16`;
+- `(a, b)` is a pair of the latter type in Theorem 6 and `m > 32`.
+
+Example: `ecd(C_99(1, 3, 6, 9)) = 5` (`EcdCirculants.ecdIndexEq_C99_1_3_6_9`). This example is also contained in truth-mines #235, since three of its jumps have additive order greater than 32.
+
+**Theorem 8** (`EcdCirculants.ecdIndexEq_of_twisted_and_disconnected_units`, 17 December 2026, `r = 2`). Let `n = d L` with `d ≥ 3` and `L ≥ 13` odd. If the jumps are a pair `(a, b)` of the latter type in Theorem 6 (`b ≡ a d w`) and a pair `(d a', d b')` with `a'`, `b'` units modulo `L`, then `C_n(J)` has ecd index 5.
+
+This colouring, also after multiplication by `a`, has at most 3 vertices of class 2 in each residue class mod `d` (`ttColouring_mul_col_card`), and `3 · 4 < L`.
+
+Example: `ecd(C_69(1, 3, 6, 9)) = 5` (`EcdCirculants.ecdIndexEq_C69_1_3_6_9`). This example is also contained in truth-mines #235, since all its jumps have additive order greater than 16.
+
+**Sets closed by Theorems 7 and 8.** For `r = 2` and `65 ≤ n ≤ 105`, we counted the connected jump sets that truth-mines #25 and #235 leave open, and how many of them Theorems 7 and 8 close. The count uses `computations/conjS/liftcount.py` with the truth-mines conditions added.
+
+| `n` | left by truth-mines | closed by Theorems 7 and 8 |
+|---|---|---|
+| 65 | 520 | 480 |
+| 69 | 165 | 165 |
+| 75 | 4,100 | 200 |
+| 77 | 365 | 0 |
+| 81 | 5,454 | 972 |
+| 85 | 112 | 0 |
+| 87 | 364 | 364 |
+| 91 | 822 | 720 |
+| 93 | 455 | 455 |
+| 95 | 168 | 0 |
+| 99 | 1,290 | 0 |
+| 105 | 7,291 | 636 |
+
+**Copy-by-copy form** (`ecdIndexEq_two_of_lift_exact`). In each copy, it suffices that some translate of the class 2 of `C_m(a', b')` misses the class 2 of the first pair. With this form we proved the following examples, checking each copy with `decide`:
+
+- `ecd(C_77(1, 7, 14, 21)) = 5` (`EcdCirculants.ecdIndexEq_C77_1_7_14_21`), with `d = 7`, `L = 11`, where `3 · 4 < 11` fails;
+- `ecd(C_75(1, 3, 6, 15)) = 5` (`EcdCirculants.ecdIndexEq_C75_1_3_6_15`), with `d = 15`, `L = 5` and three copies of `C_25(1, 2)`;
+- `ecd(C_105(1, 3, 15, 30)) = 5` (`EcdCirculants.ecdIndexEq_C105_1_3_15_30`), with `d = 3`, `L = 35` and fifteen copies of `C_7(1, 2)`. This example is also contained in truth-mines #235.
+
+We found no result containing the first two examples, including truth-mines. How far this form reaches was counted in Python (`computations/conjS/liftexact.py`). Each jump set needs its own `decide` check, so in Lean we proved the examples above one by one.
+
+**The whole case `r = 2`, `n = 77`** (19 December 2026).
+
+- The known results (including truth-mines #25 and #235) leave 365 connected sets. Under multiplication by units they fall into 14 classes.
+- A representative of each class is proved in Lean:
+  - `C_77(1, 7, 14, 21)` by the copy-by-copy form;
+  - the other 13 classes by direct certificates (`Instances/Cert77Example.lean`, `Instances/Cert77Classes.lean`). The certificates were found by CP-SAT, with the colourings of the two pairs free and only the requirement that their class-2 vertex sets be disjoint (`computations/conjS/certs77.py`).
+- That every set lies in one of the 14 classes is checked in Python (`computations/conjS/cover77.py`), in the same way as for the certificates of v0.5.0.
+
+So Conjecture 5 holds for connected circulants with `n = 77`, `r = 2`. For the other sets it relies on the known results listed above; of vexpaer's results, only Case 2a has been ported to Lean. The certificates are individual proofs for `n = 77`.
 
 ### Relation to other work
 
-* **Diko–Mazák** prove Conjecture 5 for many 4-regular circulants (Theorems 19, 20), for
-  `C_n(1, 2, 3, 4)` and `K_{4n+1}`, and for `4r`-regular circulants whose jumps pair up into suitable
-  4-regular factors when `n > 36(r − 1)` (Corollary 24).
-* **tomato414941/circulant-even-cycle-decompositions** proves, in Lean, the whole `r = 1` case
-  (every connected simple 4-regular circulant of odd order other than `K_5` has ecd index 3), and
-  for `r ≥ 2` the cases where all `2r` jumps are coprime to `n` and `n > 64(r − 1)`, or `n` is prime
-  with `n > 64(r − 1)`. Our Corollary and Theorem 2 are contained in their `r = 1` theorem.
-* **Theorem 1 for `r ≥ 2`** gives, as far as we know, new cases where neither of the above applies:
-  small orders such as `C_25(1, 4, 6, 9)` (`r = 2`, `n = 25 ≤ 36`, all jumps `≡ ±1 mod 5`), and
-  jumps that are not coprime to `n` such as `C_35(1, 4, 6, 14)` (`r = 2`, `gcd(14, 35) = 7`).
-* **vexpaer/justsomepaper, `papers/diko-mazak-circulant-ecd`** (Ximing Wang, 2 December 2026, Lean,
-  AI-assisted; we found it only on 15 December 2026) proves Conjecture 5 for `n > 64(r − 1)` when
-  each pair `(p1 < p2)` has `gcd(n, p1, p2) = 1` and is either a pair of units or satisfies
-  `gcd(n, p2) ≥ 3` and `n / gcd(n, p2) ≥ 5`, with a support-8 construction ("twisted torus") for
-  pairs that are not coprime to `n`. We have not rebuilt it ourselves.
-* **the-omega-institute/trureturing, issue #39947** (ElonSG, 4 December 2026, an automated
-  research agent, no human review) gives a paper proof of the `r = 1` case via 3-edge-colourings
-  of an associated cubic graph, an upper bound of `3r` classes in general, the exact value
-  `2r + 1` for odd-order Cartesian products, and reports Python certificate replays for all
-  11,506 connected circulants of degree at least 8 and order at most 35, and for 392 connected
-  4-regular circulants of order at most 73 with a canonical 4-cycle as one class. Our `r = 2`
-  (`n ≤ 63`) and `r = 3` (`n ≤ 43`) results overlap with their range `n ≤ 35`; ours are checked in
-  Lean. Their 4-regular data supports Conjecture S below beyond our range.
-  See https://github.com/the-omega-institute/trureturing/issues/39947
-* For the record, the SAT check mentioned in the Theorem 2 proof sketch: for `C_21(1,7)`,
-  `C_27(1,9)`, `C_33(1,11)`, `C_39(1,13)`, `C_45(1,15)` there is no 3-ecd in which one colour class
-  consists of 4-cycles `(x, x+a, x+a+b, x+b)` and the other two classes alternate between the two
-  jumps at every vertex.
+- **Diko–Mazák** prove Conjecture 5 for many 4-regular circulants (Theorems 19, 20), for `C_n(1, 2, 3, 4)` and `K_{4n+1}`, and for `4r`-regular circulants whose jumps pair up into suitable 4-regular factors when `n > 36(r − 1)` (Corollary 24).
+- **tomato414941** proved the whole `r = 1` case in Lean (circulant-even-cycle-decompositions, 1 December). Our Corollary and Theorem 2 are contained in it. Later, in tomato414941/truth-mines, they proved the following in Lean with the standard axioms:
+  - pull request #25 (10 December) shows two things:
+    - every connected 4-regular circulant of odd order `n ≥ 7` has a 3-ecd whose third class is supported on exactly 4 vertices, which settles our Conjecture S below in the form "support 4";
+    - if the jumps pair up into pairs generating connected factors, Conjecture 5 holds for `n ≥ 7` and `n > 16(r − 1)`;
+  - pull request #235 (12 December) shows that Conjecture 5 holds if every jump has additive order greater than `16(r − 1)`, or at least `r` jumps have additive order greater than `32(r − 1)`, including disconnected cases;
+  - these contain our Theorems 4, 5 and 6 and extend Theorem 3 (2 December). We checked the statements by reading their source (`Questions.lean`, `LargeStepOrders.lean`).
+- **Theorem 1 for `r ≥ 2`**, when published (1 December), gave new cases such as `C_25(1, 4, 6, 9)` and `C_35(1, 4, 6, 14)`. These are now also contained in truth-mines #235. For `n ≤ 16(r − 1)` none of the results above applies, and Theorem 1 still gives new cases there.
+- **vexpaer/justsomepaper** (`papers/diko-mazak-circulant-ecd`, Ximing Wang, 2 December, Lean, AI-assisted) proves Conjecture 5 for `n > 64(r − 1)` when each pair `(p1 < p2)` has `gcd(n, p1, p2) = 1` and is either a pair of units or satisfies `gcd(n, p2) ≥ 3` and `n / gcd(n, p2) ≥ 5`. For pairs not coprime to `n` it gives a construction with support 8 (a twisted torus). We found it on 15 December.
+- **the-omega-institute/trureturing, issue #39947** (ElonSG, 4 December) is a report by an automated research agent. It states the following. Note that the report has not been reviewed by experts.
+  - A paper proof of the `r = 1` case via 3-edge-colourings of an associated cubic graph.
+  - An upper bound of `3r` colours in general, and the exact value `2r + 1` for Cartesian products of odd order.
+  - Python certificate replays for all 11,506 connected circulants of degree at least 8 and order at most 35, and for 392 connected 4-regular circulants of order at most 73, in the latter with a canonical 4-cycle as one class.
+
+  Our results for `r = 2` (`n ≤ 63`) and `r = 3` (`n ≤ 43`) overlap with their range `n ≤ 35`; ours are checked in Lean. https://github.com/the-omega-institute/trureturing/issues/39947
+- **lean4human** registered Conjecture 5 of Diko–Mazák (11 December) and their Question 2 as open problems for Lean proofs. As of 20 December we found no submitted proof.
+- **The SAT check mentioned in the proof sketch of Theorem 2**: we checked that `C_21(1,7)`, `C_27(1,9)`, `C_33(1,11)`, `C_39(1,13)` and `C_45(1,15)` have no 3-ecd with the following properties:
+  - one colour class consists of 4-cycles `(x, x+a, x+a+b, x+b)`;
+  - the other two classes alternate between the two jumps at every vertex.
 
 ## Proofs in brief
 
-**Lower bound** (`EcdCirculants.le_of_hasKEcd`). In a `2d`-regular graph every cycle through `v`
-uses two of the `2d` edges at `v`, so `v` lies on exactly `d` cycles of any ecd, all of different
-colours. With only `d` colours, every colour class is a spanning union of even cycles, so the
-order is even.
+**Lower bound** (`EcdCirculants.le_of_hasKEcd`). In a `2d`-regular graph every cycle through `v` uses two of the `2d` edges at `v`. So `v` lies on exactly `d` cycles of any ecd, all of different colours. With only `d` colours, every colour class is a union of even cycles through all vertices, so the order is even.
 
-**From local colourings to ecds** (`EcdCirculants.LocalColouring.hasKEcd`). Give each edge a class
-in `{1, …, k}` and a bit, such that at every vertex each class is met by zero or by exactly two
-edges, carrying different bits (Proposition 2 of Diko–Mazák). Each class then spans a graph of
-maximum degree 2 whose components are cycles; the bit alternates along each cycle, so the edges
-with bit 1 form a perfect matching of the cycle, which therefore has even length.
+**From local colourings to ecds** (`EcdCirculants.LocalColouring.hasKEcd`). Give each edge a class in `{1, …, k}` and a bit, so that at every vertex the following hold (Proposition 2 of Diko–Mazák):
 
-**Theorem 1.** Let `φ(v) = u⁻¹ v mod (2r + 1)`, well defined because `2r + 1 | n`; then
-`φ(j) = ±1` for every jump. Number the jumps `j_0 < … < j_{2r−1}` and pair `j_{2p}` with
-`j_{2p+1}`. Give the edge `{v, v + j_i}` the class `φ(v) + 2⌊i/2⌋ + [φ(j_i) = 1]` and the bit
-`i mod 2`. At a vertex `v`, the forward and backward edges of `j_i` then lie in the classes
-`φ(v) + 2⌊i/2⌋` and `φ(v) + 2⌊i/2⌋ + 1`, one each. So the two jumps of pair `p` put exactly one edge
-of each bit into each of these two classes, and the class `φ(v) + 2r` is not used at `v`.
+- each class is met by zero or by exactly two edges;
+- when there are two, their bits differ.
+
+Then each class spans a graph of maximum degree 2, whose components are cycles. The bit alternates along each cycle, so the edges with bit 1 form a perfect matching of the cycle, which therefore has even length.
+
+**Theorem 1.** Let `φ(v) = u⁻¹ v mod (2r + 1)`. This is well defined because `2r + 1 | n`, and `φ(j) = ±1` for every jump.
+
+- Number the jumps `j_0 < … < j_{2r−1}` and pair `j_{2p}` with `j_{2p+1}`.
+- Give the edge `{v, v + j_i}` the class `φ(v) + 2⌊i/2⌋ + [φ(j_i) = 1]` and the bit `i mod 2`.
+- At a vertex `v`, the forward and backward edges of `j_i` then lie in the classes `φ(v) + 2⌊i/2⌋` and `φ(v) + 2⌊i/2⌋ + 1`, one each.
+- So the two jumps of pair `p` put exactly one edge of each bit into each of these two classes. The class `φ(v) + 2r` is unused at `v`.
 
 **Theorem 2.** Write the vertices of `C_{3m}(1, m)` as `x + m t` with `0 ≤ x < m`, `t ∈ {0, 1, 2}`.
-The `m`-jumps form triangles `{x, x + m, x + 2m}`, and the 1-jumps join column `x` to column `x + 1`
-(and column `m − 1` to column `0` one level up). A colour `c ∈ {0, …, 5}` stands for class `⌊c/2⌋`
-and bit `c mod 2`. The forward edges at `x + m t` get the colours
+
+- The `m`-jumps form triangles `{x, x + m, x + 2m}`.
+- The 1-jumps join column `x` to column `x + 1`; column `m − 1` is joined to column `0` one level up.
+- A colour `c ∈ {0, …, 5}` stands for class `⌊c/2⌋` and bit `c mod 2`.
+
+The forward edges at `x + m t` get the colours
 
 | column type | `x` | 1-jump, `t = 0, 1, 2` | `m`-jump, `t = 0, 1, 2` |
 |---|---|---|---|
@@ -212,11 +210,9 @@ and bit `c mod 2`. The forward edges at `x + m t` get the colours
 | 5 | `m − 2` | 2, 4, 1 | 3, 2, 0 |
 | 6 | `m − 1` | 1, 2, 4 | 3, 5, 0 |
 
-The local condition at a vertex depends only on the types of its column and of the previous column
-and on `t`; there are seven possible pairs of types, and each of the 21 cases is checked by
-`decide`. The table comes from a SAT-solver colouring of `C_21(1, 7)` that is periodic of period
-two in its middle columns, so that the middle columns can be repeated (the strip-insertion method
-of Diko–Mazák's Theorem 20, here made explicit).
+The local condition at a vertex depends only on the types of its column and of the previous column and on `t`. There are seven possible pairs of types, and each of the 21 cases is checked by `decide`.
+
+The table comes from a SAT-solver colouring of `C_21(1, 7)` that has period two in its middle columns, so that the middle columns can be repeated. This makes the strip-insertion method of Diko–Mazák's Theorem 20 explicit.
 
 ## Formal verification
 
@@ -228,11 +224,13 @@ of Diko–Mazák's Theorem 20, here made explicit).
 | Axioms | `lake env lean scripts_axioms.lean`: `propext`, `Classical.choice`, `Quot.sound` only |
 | CI | GitHub Actions (`.github/workflows/lean.yml`): build and axiom audit on every push |
 
-The ecd index is formalized as in the paper (`EcdCirculants/Defs.lean`): a `k`-ecd is a finite
-family of closed walks that are cycles (`SimpleGraph.Walk.IsCycle`) of even length, such that every
-edge lies on exactly one of them, together with a colouring by `Fin k` in which cycles of the same
-colour share no vertex. `EcdIndexEq G k` states that `G` admits a `k`-ecd and that every `k'`-ecd
-has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n`.
+The ecd index is formalized as in the paper (`EcdCirculants/Defs.lean`).
+
+- A `k`-ecd is a finite family of closed walks together with a colouring by `Fin k`:
+  - each walk is a cycle (`SimpleGraph.Walk.IsCycle`) of even length, and every edge lies on exactly one walk;
+  - cycles of the same colour share no vertex.
+- `EcdIndexEq G k` states that `G` admits a `k`-ecd and that every `k'`-ecd has `k ≤ k'`.
+- Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n`.
 
 | File | Content |
 |---|---|
@@ -248,176 +246,169 @@ has `k ≤ k'`. Circulants are Mathlib's `SimpleGraph.circulantGraph` on `ZMod n
 | `Iso.lean` | isomorphism invariance; unit multiplication of circulants |
 | `Merge.lean` | rotation merging; disjoint translates |
 | `Theorem19.lean` | Theorem 19 of Diko–Mazák as a single-square pair colouring; Theorem 3 |
-| `Straight.lean` | Straight-through pair colourings: general construction from local conditions |
-| `StraightCases.lean`, `StraightA.lean`, `StraightC.lean` | The five cases of Theorem 4 (generated) |
-| `StraightHyps.lean` | Exclusion lemmas from `s t ≡ 1 (mod n)` and parity |
-| `StraightMain.lean` | Case split, parity swap, Theorem 4 |
-| `PairMap.lean` | Transport of pair colourings; multiplication by a unit; sign change |
-| `ThreeSquare.lean` | `C_{3d}(1, d)` with a single-square third class |
-| `ThreeSquareB.lean`, `ThreeSquareBColour.lean` | `C_{3d}(3, d)` with a single-square third class (generated table) |
-| `ThreePair.lean`, `ThreePairB.lean` | Pairs `(a, n/3)` reduced to the two cases above |
+| `Straight.lean` | pair colourings passing straight through vertices: general construction from local conditions |
+| `StraightCases.lean`, `StraightA.lean`, `StraightC.lean` | the five cases of Theorem 4 (generated) |
+| `StraightHyps.lean` | lemmas excluding cases from `s t ≡ 1 (mod n)` and parity |
+| `StraightMain.lean` | case split, parity swap, Theorem 4 |
+| `PairMap.lean` | transport of pair colourings; multiplication by a unit; sign change |
+| `ThreeSquare.lean` | `C_{3d}(1, d)` with a single 4-cycle as third class |
+| `ThreeSquareB.lean`, `ThreeSquareBColour.lean` | `C_{3d}(3, d)` with a single 4-cycle as third class (generated table) |
+| `ThreePair.lean`, `ThreePairB.lean` | pairs `(a, n/3)` reduced to the two cases above |
 | `ThreeMain.lean` | Theorem 5 |
-| `Lift.lean` | Translation of pair colourings; disconnected pairs as `g` copies, each copy translated separately (`exists_lift_avoid`); groundwork, no new ecd result yet |
-| `TwistedTorus.lean` | Port of vexpaer's Case 2a colouring (twisted torus, X. Wang) to `C_{dL}(1, d w)`: local condition (`ttColouring`) |
-| `TwistedTorusSupport.lean` | Its class 2 lies on at most 8 vertices (`ttColouring_support_card`) |
-| `TwistedPair.lean` | Twisted-torus pairs `(a, b)` with `a` a unit, by multiplication by `a` |
+| `Lift.lean` | translation of pair colourings; a disconnected pair as `g` copies, each translated separately (`exists_lift_avoid`) |
+| `TwistedTorus.lean` | port of vexpaer's Case 2a colouring (twisted torus, X. Wang) to `C_{dL}(1, d w)`: local condition (`ttColouring`) |
+| `TwistedTorusSupport.lean` | its class 2 lies on at most 8 vertices (`ttColouring_support_card`) |
+| `TwistedPair.lean` | pairs `(a, b)` with `a` a unit, by multiplication by `a` |
 | `TwistedMain.lean` | Theorem 6 |
-| `LiftMain.lean` | One pair and one disconnected pair (`ecdIndexEq_two_of_lift`); Theorem 7 |
-| `TwistedColumn.lean` | Class 2 of the twisted torus: at most 3 vertices per residue class mod `d`, also after multiplication by a unit |
+| `LiftMain.lean` | one pair and one disconnected pair (`ecdIndexEq_two_of_lift`); Theorem 7 |
+| `TwistedColumn.lean` | class 2 of the twisted torus: at most 3 vertices per residue class mod `d`, also after multiplication by a unit |
 | `LiftTwisted.lean` | Theorem 8 |
 
 ## Computational evidence for the 4-regular case
 
-`computations/` contains the Python scripts (OR-Tools CP-SAT) used during the research. They are
-not part of the formal proof.
+`computations/` contains the Python scripts (OR-Tools CP-SAT) used during the research. They provide computational evidence; the proofs are in the Lean files.
 
-* `ecd3.py`: a SAT model of Proposition 2 (k-ecd colourings). For `7 ≤ n ≤ 31`, every connected
-  4-regular circulant of odd order not covered by Theorems 19–20 of Diko–Mazák has a 3-ecd
-  (`census_uncovered_n7_31.txt`, 206 graphs).
-* `parity.py`, `residual.py`: for `33 ≤ n ≤ 99`, every connected 4-regular circulant `C_n(a, b)`
-  of odd order is covered by Theorem 19 of Diko–Mazák (6590 graphs), by Theorem 1 (1659), by
-  Theorem 2 (87), by the 4-cycle construction described below (9787), or has a 3-ecd found by the
-  SAT model (78, all of the form `C_{3m}(3c, m)`) (`coverage_n33_99.txt`).
-* `verify.py`, `strip.py`, `base7.json`: independent numerical checks of the colourings of
-  Theorems 1 and 2, and the computation of the base colouring of `C_21(1, 7)`.
+- `ecd3.py` is a SAT model of Proposition 2 (k-ecd colourings). For `7 ≤ n ≤ 31`, every connected 4-regular circulant of odd order outside Theorems 19 and 20 of Diko–Mazák has a 3-ecd (`census_uncovered_n7_31.txt`, 206 graphs).
+- `parity.py` and `residual.py` treat the connected 4-regular circulants `C_n(a, b)` of odd order with `33 ≤ n ≤ 99`. Each of them falls under one of the following (`coverage_n33_99.txt`):
+  - Theorem 19 of Diko–Mazák (6590 graphs);
+  - Theorem 1 (1659);
+  - Theorem 2 (87);
+  - the 4-cycle construction described below (9787);
+  - a 3-ecd found by the SAT model (78, all of the form `C_{3m}(3c, m)`).
+- `verify.py`, `strip.py` and `base7.json` are independent numerical checks of the colourings of Theorems 1 and 2, and the computation of the base colouring of `C_21(1, 7)`.
 
-Together: **every connected 4-regular circulant of odd order `n` with `7 ≤ n ≤ 99` has ecd
-index 3.** This part is computational evidence only; it is not formally verified.
+So every connected 4-regular circulant of odd order `n` with `7 ≤ n ≤ 99` has ecd index 3. This part is computational evidence.
 
 ## Certificates for individual circulants
 
-`EcdCirculants/Cert.lean` turns a colouring found by a SAT solver into a Lean proof. A certificate
-gives, for each jump, the colour (`0 … 2|J|+1`) of every forward edge, packed four bits per vertex
-into one natural number. `checkAll` verifies the local condition of Proposition 2 with natural-number
-bit operations only, so `decide +kernel` checks it in about a second for `n = 63` (no
-`native_decide`), and `ecdIndexEq_of_check` proves that a successful check gives ecd index
-`|J| + 1`. Example: `EcdCirculants.ecdIndexEq_C63_1_2_4_8` (`ecd(C_63(1, 2, 4, 8)) = 5`).
+`EcdCirculants/Cert.lean` turns a colouring found by a SAT solver into a Lean proof.
+
+- A certificate gives, for each jump, the colour (`0 … 2|J|+1`) of every forward edge, packed four bits per vertex into one natural number.
+- `checkAll` checks the local condition of Proposition 2 with natural-number bit operations only. So `decide +kernel` checks it in about a second even for `n = 63`.
+- `ecdIndexEq_of_check` proves that a successful check gives ecd index `|J| + 1`.
+
+Example: `EcdCirculants.ecdIndexEq_C63_1_2_4_8` (`ecd(C_63(1, 2, 4, 8)) = 5`).
 
 ## All 8-regular circulants of odd order at most 63 (v0.5.0)
 
-`EcdCirculants/Instances/R2/` contains 10,309 Lean theorems `EcdCirculants.R2.c<n>_<a>_<b>_<c>_<d>`,
-one for every isomorphism class (under multiplication by units) of connected 8-regular circulants
-`C_n(a, b, c, d)` with `n` odd and `9 ≤ n ≤ 63`, each stating `ecd(C_n(a, b, c, d)) = 5` and proved
-by a kernel-checked certificate (`decide +kernel`, no `native_decide`).
+`EcdCirculants/Instances/R2/` contains 10,309 Lean theorems `EcdCirculants.R2.c<n>_<a>_<b>_<c>_<d>`.
 
-* `computations/certs/r2_n9_63.jsonl`: the certificates (found with CP-SAT).
-* `computations/coverage_r2.py`: re-checks every certificate independently of Lean and checks that
-  every connected 4-set of jumps with `n ≤ 63` is a unit multiple of a certified one; its output
-  is `computations/certs/r2_coverage_check.txt` (0 failures, 0 uncovered sets). Transport along
-  unit multiplication is proved in Lean (`circulantIsoMul`, `ecdIndexEq_of_iso`); the coverage
-  itself is checked in Python, not in Lean.
+- There is one theorem for each isomorphism class (under multiplication by units) of connected 8-regular circulants `C_n(a, b, c, d)` with `n` odd and `9 ≤ n ≤ 63`.
+- Each states `ecd(C_n(a, b, c, d)) = 5` and is proved by a kernel-checked certificate, using `decide +kernel`.
 
-Consequently **Conjecture 5 holds for `r = 2` and all odd `n ≤ 63`**. Together with the
-theorem of tomato414941 for invertible jumps and `n > 64`, the remaining open `r = 2` cases are
-`n ≥ 65` with a jump not coprime to `n` (minus the cases covered by Theorems 1 and 3).
+The related files are as follows.
 
-The pipeline (generation, Lean files, batched build, coverage) is driven by the idempotent
-scripts `computations/watchdog.ps1`, `computations/pipeline_build.sh` and
-`computations/build_r2.sh`; building in batches avoids running out of memory.
+- `computations/certs/r2_n9_63.jsonl` contains the certificates, found with CP-SAT.
+- `computations/coverage_r2.py` re-checks every certificate independently of Lean, and checks that every connected 4-set of jumps with `n ≤ 63` is a unit multiple of a certified one. Its output is `computations/certs/r2_coverage_check.txt` (0 failures, 0 uncovered sets).
+- Transport along unit multiplication is proved in Lean (`circulantIsoMul`, `ecdIndexEq_of_iso`). That no set is missed is checked in Python.
+
+So **Conjecture 5 holds for `r = 2` and all odd `n ≤ 63`**.
+
+Generation, Lean files, batched build and coverage are driven by the scripts `computations/watchdog.ps1`, `computations/pipeline_build.sh` and `computations/build_r2.sh`, which give the same result when run again. Building in batches avoids running out of memory.
 
 ## All 12-regular circulants of odd order at most 43 (v0.6.0)
 
-`EcdCirculants/Instances/R3/` contains 10,699 Lean theorems `EcdCirculants.R3.c<n>_<j1>_..._<j6>`,
-one for every isomorphism class (under multiplication by units) of connected 12-regular circulants
-`C_n(j_1, …, j_6)` with `n` odd and `13 ≤ n ≤ 43`, each stating `ecd(C_n(j_1, …, j_6)) = 7` and
-proved by a kernel-checked certificate (`decide +kernel`, no `native_decide`).
+`EcdCirculants/Instances/R3/` contains 10,699 Lean theorems `EcdCirculants.R3.c<n>_<j1>_..._<j6>`.
 
-* `computations/certs/r3_n13_43.jsonl`: the certificates (found with CP-SAT).
-* `computations/coverage.py 3 43 computations/certs/r3_n13_43.jsonl`: independent re-check and
-  coverage, output `computations/certs/r3_coverage_check.txt` (0 failures, 0 uncovered sets). As
-  for `r = 2`, the coverage step is checked in Python, not in Lean.
+- There is one theorem for each isomorphism class (under multiplication by units) of connected 12-regular circulants `C_n(j_1, …, j_6)` with `n` odd and `13 ≤ n ≤ 43`.
+- Each states `ecd(C_n(j_1, …, j_6)) = 7` and is proved by a kernel-checked certificate, using `decide +kernel`.
 
-Consequently **Conjecture 5 holds for `r = 3` and all odd `n ≤ 43`**. The large-order theorems of
-tomato414941 apply for `r = 3` only when `n > 128`, and Theorem 3 above only when `n > 32` and the
-jumps pair up suitably, so most of these cases were not covered before.
+The related files are as follows.
 
-The generic pipeline is `computations/watchdog_r.ps1 -R 3 -NMAX 43` (generation with
-`gencerts.py`, Lean files with `mklean.py 3 …`, batched build with `pipeline_build_r.sh 3`,
-then `coverage.py`).
+- `computations/certs/r3_n13_43.jsonl` contains the certificates, found with CP-SAT.
+- `computations/coverage.py 3 43 computations/certs/r3_n13_43.jsonl` re-checks them independently and checks coverage. Its output is `computations/certs/r3_coverage_check.txt` (0 failures, 0 uncovered sets). As for `r = 2`, that no set is missed is checked in Python.
+
+So **Conjecture 5 holds for `r = 3` and all odd `n ≤ 43`**. The truth-mines results apply for `n > 32`. Our search up to 20 December found no other Lean result for `n ≤ 32`.
+
+The whole procedure is run by `computations/watchdog_r.ps1 -R 3 -NMAX 43`, in the following order:
+
+1. generate certificates with `gencerts.py`;
+2. write the Lean files with `mklean.py 3 …`;
+3. build in batches with `pipeline_build_r.sh 3`;
+4. check coverage with `coverage.py`.
 
 ## Independent check of related work
 
-On 2 December 2026 we rebuilt tomato414941/circulant-even-cycle-decompositions at commit
-`16e001d` with Lean 4.35.0 (`lake build Challenge Solution`). The build succeeded, and
-`circulantFour_odd_complete_classification`, `circulant_four_r_invertible_large_ecdIndex`,
-`circulant_four_r_prime_large_ecdIndex` and `circulant_odd_four_r_ecdIndex_ge` depend only on
-`propext`, `Classical.choice` and `Quot.sound`.
+On 2 December 2026 we rebuilt tomato414941/circulant-even-cycle-decompositions at commit `16e001d` with Lean 4.35.0 (`lake build Challenge Solution`). The build succeeded, and `circulantFour_odd_complete_classification`, `circulant_four_r_invertible_large_ecdIndex`, `circulant_four_r_prime_large_ecdIndex` and `circulant_odd_four_r_ecdIndex_ge` depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
-## Work in progress: a single 4-cycle suffices
+## A single 4-cycle suffices as the third class (Conjecture S, proved by truth-mines #25)
 
-tomato414941 ask whether the third colour class of a 3-ecd of a 4-regular circulant can always be
-supported on a bounded number of vertices, including non-invertible jumps. Our computations suggest
-the strongest possible answer:
+On 2 December (v0.3.0) we stated the following conjecture.
 
-**Conjecture S.** Every connected 4-regular circulant `C_n(a, b)` of odd order `n ≥ 7` has a 3-ecd
-whose third class is the single 4-cycle `(0, a, a + b, b)`.
+**Conjecture S.** Every connected 4-regular circulant `C_n(a, b)` of odd order `n ≥ 7` has a 3-ecd whose third class is the single 4-cycle `(0, a, a + b, b)`.
 
-* `minsupp_all.py`: verified for every connected `C_n(a, b)` with `7 ≤ n ≤ 41` (up to multiplier
-  isomorphism) by minimising the support of the third class with CP-SAT
-  (`single_square_third_class_n7_41.txt`).
-* `minnonalt.py`: when `a, b` are invertible and Theorem 19 of Diko–Mazák does not apply, only two
-  vertices need to break the alternation of the two other classes in the examples computed
-  (`min_nonalternating.txt`); for `C_{3m}(1, m)` the number grows with `m`.
+truth-mines #25 (10 December) proved that every connected 4-regular circulant of odd order at least 7 has a 3-ecd whose third class is supported on exactly 4 vertices. A class supported on 4 vertices is a single 4-cycle. We will check whether the 4-cycle of #25 is always `(0, a, a + b, b)`.
 
-ElonSG (trureturing issue #39947, see above) independently report 392 connected 4-regular circulants
-of order at most 73, each with a canonical 4-cycle as one class, which extends this evidence.
+The computational evidence at the time the conjecture was stated was as follows.
 
-Conjecture S together with Diko–Mazák's rotation merging (Lemma 21) would give Conjecture 5 whenever
-`n > 16(r − 1)` and the jumps can be paired into pairs `{a, b}` with `gcd(a, b, n) = 1`.
+- `minsupp_all.py` checked every connected `C_n(a, b)` with `7 ≤ n ≤ 41` (up to multiplier isomorphism) by minimising the support of the third class with CP-SAT (`single_square_third_class_n7_41.txt`).
+- `minnonalt.py` treats the case where `a`, `b` are invertible and Theorem 19 of Diko–Mazák does not apply. In the computed examples, two vertices where the other two classes do not alternate were enough (`min_nonalternating.txt`). For `C_{3m}(1, m)` this number grows with `m`.
+- ElonSG (trureturing issue #39947) independently report 392 connected 4-regular circulants of order at most 73 with a colouring that has a canonical 4-cycle as one class.
 
-## What remains open
+Together with Diko–Mazák's rotation merging (Lemma 21), this gives Conjecture 5 when the jumps split into pairs `{a, b}` with `gcd(a, b, n) = 1` and `n > 16(r − 1)`. truth-mines #25 proves it in this form.
 
-The `r = 1` case is settled by tomato414941 (see above). For `r ≥ 2`, Conjecture 5 remains open
-for circulants of order `n ≤ 64(r − 1)` or with jumps not coprime to `n`, except for the cases
-covered by Theorems 1, 3, 4, 5, 6, 7 and 8, Corollary 24 of Diko–Mazák and their other results, the results
-of tomato414941 and vexpaer, and the exhaustive results for `r = 2`, `n ≤ 63` and `r = 3`,
-`n ≤ 43` above. For `r = 2` and `n ≥ 65`, our enumeration for `65 ≤ n ≤ 105` (allowing the two
-jumps of a pair to be swapped in vexpaer's condition) leaves two types: a pair containing `n/3`
-whose partner pair is not a pair of units, and jump sets for which every pairing contains a
-disconnected pair (e.g. `C_65(1, 5, 10, 15)`). Theorem 6 closes the first type when the partner
-pair is connected with `n / gcd ≥ 5`, and Theorems 7 and 8 close many sets of the second type (see
-the counts after Theorem 8). Still open for `65 ≤ n ≤ 105` in our enumeration (`n = 77` is now
-closed, see below): sets where the disconnected pair is not a multiple of a pair of units, or the copies are too small for the bounds `3 · 4 < m`, `4 · 4 < m`,
-`8 · 4 < m` used here.
+## Open cases and their numbers
 
-**`n = 77` (2026-12-19).** The 365 sets for `n = 77` left after the known results and Theorems 5
-and 6 fall into 14 classes under multiplication by units. Each class has a representative proved in
-Lean: `C_77(1, 7, 14, 21)` by the exact lift, and 13 by direct certificates
-(`Instances/Cert77Example.lean`, `Instances/Cert77Classes.lean`), found by CP-SAT with the
-colourings of two pairs free and their class-2 vertex sets disjoint
-(`computations/conjS/certs77.py`). That every set lies in one of the 14 classes is checked in
-Python (`computations/conjS/cover77.py`), as for the certificates of v0.5.0. So for `n = 77`, `r = 2`
-and connected circulants, Conjecture 5 holds, relying for the other sets on the known results listed
-above (including vexpaer's, which is not formalized here except Case 2a). Certificates cover one
-`n` at a time; they are not a general construction.
+The `r = 1` case is settled by tomato414941. For `r ≥ 2` Conjecture 5 is open, except for the following cases:
+
+- the cases covered by the results of Diko–Mazák, tomato414941 (including truth-mines #25 and #235) and vexpaer;
+- the cases covered by Theorem 1 and Theorems 3 to 8 above;
+- the cases covered by the exhaustive results for `r = 2, n ≤ 63` and `r = 3, n ≤ 43`;
+- the case `r = 2, n = 77`.
+
+By truth-mines #235, every open case has a jump of additive order at most `16(r − 1)`. For `r = 2` and `65 ≤ n ≤ 105`, the numbers of connected jump sets still open after all of the above are as follows.
+
+| `n` | open sets |
+|---|---|
+| 65 | 40 |
+| 69 | 0 |
+| 75 | 3,900 |
+| 77 | 0 |
+| 81 | 4,482 |
+| 85 | 112 |
+| 87 | 0 |
+| 91 | 102 |
+| 93 | 0 |
+| 95 | 168 |
+| 99 | 1,290 |
+| 105 | 6,619 |
+
+These numbers were counted in Python. The examples proved individually above (such as `C_75(1, 3, 6, 15)`) are still included in them.
 
 ## Progress log
 
-Work since v0.6.0 is recorded day by day, including the plans, dead ends, corrections and the time
-and usage spent, in [`docs/progress/`](docs/progress/) (in Japanese). The scripts used there are in
-`computations/conjS/`.
+Since v0.6.0 the work has been recorded day by day in [`docs/progress/`](docs/progress/) (in Japanese), including the plans, dead ends, corrections, and the time and usage spent. The scripts used there are in `computations/conjS/`.
 
 ## Literature search
 
-We searched arXiv, the web, GitHub code search, `google-deepmind/formal-conjectures` and the
-Left to Solve problem board on 1 December 2026 (repeated on 5 December 2026, which found the
-trureturing issue above, and on 15 December 2026, which found vexpaer/justsomepaper) for earlier work on ecds of circulants and found
-none beyond Diko–Mazák; the work of tomato414941 appeared the same day and was found on
-2 December 2026. Some related papers (e.g. on `H`-colourings of 4-regular graphs by
-Malnegro, Ozeki and others, and a PhD thesis of Molinari) could not be read in full. Please open an
-issue if these results are already known.
+We searched for earlier and parallel work on 1, 5, 15 and 20 December 2026.
+
+- The search covered arXiv, the web, GitHub (repositories, code, issues and pull requests), `google-deepmind/formal-conjectures`, the Left to Solve problem board and lean4human.
+- It found the following:
+  - 2 December: tomato414941's `r = 1` result (published the same day);
+  - 5 December: trureturing issue #39947;
+  - 15 December: vexpaer/justsomepaper;
+  - 20 December: pull requests #25 and #235 of tomato414941/truth-mines, the lean4human registrations, and further trureturing issues.
+- Checks before 20 December looked only at the updates of tomato414941/circulant-even-cycle-decompositions and missed the truth-mines pull requests.
+- Note that the full texts of some related papers (such as those on `H`-colourings of 4-regular graphs by Malnegro, Ozeki and others, and a PhD thesis of Molinari) could not be obtained.
+
+The search does not guarantee completeness. Please open an issue if a result here is already known.
 
 ## How this was produced
 
-The mathematics, the computations and the Lean code were produced by an AI system (Claude, by
-Anthropic) working under the direction of the repository owner. The Lean kernel has checked every
-proof, but the informal text has not been reviewed by a human expert in the area. The faithfulness
-of the formal definitions to the paper is discussed above; please report any discrepancy.
+**Who did what**
+
+- The repository owner (gamishi) chose the problem, set the scope and the schedule, and approved each publication and release.
+- An AI system (Claude, by Anthropic) produced the mathematics, the computations, the Lean code and the text, and carried out the literature searches.
+
+**What has been checked**
+
+- Every proof is checked by the Lean kernel. Note that the work has not been reviewed by experts.
+- The faithfulness of the formal definitions to the paper is discussed in the section "Formal verification". Please report any discrepancy.
 
 ## References
 
-* A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*, arXiv:2611.41240,
-  and the references therein.
+- A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*, arXiv:2611.41240, and the references therein.
 
 ## License
 

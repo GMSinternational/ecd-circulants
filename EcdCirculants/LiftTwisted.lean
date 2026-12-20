@@ -11,7 +11,13 @@ mod `L`, class `2` on a 4-cycle) can then be placed separately as soon as `3 · 
 
 namespace EcdCirculants
 
-/-- **Theorem 8 (`r = 2`).** -/
+/-- **Theorem 8 (`r = 2`).** Let `n = d L` with odd `d ≥ 3` and odd `L ≥ 13`. A twisted-torus pair
+`(a, b)` (`b ≡ a d w`) together with a pair `(d a', d b')`, where `a'` and `b'` are units mod `L`,
+gives ecd index 5.
+
+**定理8（`r = 2`）。** `n = d L` とし、`d ≥ 3` と `L ≥ 13` は奇数とする。ねじれた円環の対
+`(a, b)`（`b ≡ a d w`）と、`L` を法として可逆な `a'`、`b'` による対 `(d a', d b')` からなる
+巡回グラフの ecd 指数は5である。 -/
 theorem ecdIndexEq_of_twisted_and_disconnected_units {d L a b w a' b' : ℕ} [NeZero L]
     [NeZero (d * L)] (hd : 3 ≤ d) (hdo : d % 2 = 1) (hL : 13 ≤ L) (hLo : L % 2 = 1)
     (hw0 : 0 < w) (hw : w ≤ L) (hwL : Nat.Coprime w L) (hcop : Nat.Coprime a (d * L))

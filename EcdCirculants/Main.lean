@@ -19,7 +19,10 @@ ecd index `2r + 1`, except `K_5`.
 namespace EcdCirculants
 
 /-- **Corollary (r = 1).** If `n` is odd, `3 ∣ n`, `0 < a < b < n/2` and `3 ∤ a`, `3 ∤ b`, then
-the 4-regular circulant `C_n(a, b)` has ecd index `3`. -/
+the 4-regular circulant `C_n(a, b)` has ecd index `3`.
+
+**系（`r = 1`）。** `n` が奇数で `3` が `n` を割り、`0 < a < b < n/2` で `a` と `b` が3で割り
+切れないなら、4正則の巡回グラフ `C_n(a, b)` の ecd 指数は3である。 -/
 theorem ecdIndexEq_four_regular_of_three_dvd {n a b : ℕ} (hn : Odd n) (h3 : 3 ∣ n)
     (ha : 0 < a) (hab : a < b) (hb : 2 * b < n) (ha3 : ¬ 3 ∣ a) (hb3 : ¬ 3 ∣ b) :
     EcdIndexEq (C n {a, b}) 3 := by

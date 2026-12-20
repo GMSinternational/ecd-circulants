@@ -31,6 +31,14 @@ lemma natCast_add_inj {x : ZMod K} {a b : ℕ} (ha : a < K) (hb : b < K)
 
 end
 
+/-- **Theorem 1.** Let `n` be odd and `J` a set of `2r ≥ 2` jumps with `0 < j < n/2`. If
+`2r + 1` divides `n` and there is `u` coprime to `2r + 1` such that every jump is congruent to `u`
+or `-u` modulo `2r + 1`, then `C_n(J)` has ecd index `2r + 1`. This also holds for disconnected
+circulants.
+
+**定理1。** `n` を奇数とし、`J` を `0 < j < n/2` を満たす `2r ≥ 2` 個のジャンプの集合とする。
+`2r + 1` が `n` を割り、`2r + 1` と互いに素な `u` があって、どのジャンプも `2r + 1` を法として
+`u` か `-u` に合同なら、`C_n(J)` の ecd 指数は `2r + 1` である。連結でない巡回グラフにも成り立つ。 -/
 theorem ecdIndexEq_of_hom {n r : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hcard : J.card = 2 * r)
     (hr : 1 ≤ r) (hk : 2 * r + 1 ∣ n) {u : ℕ} (hu : Nat.Coprime u (2 * r + 1))
     (hJu : ∀ j ∈ J, (j : ZMod (2 * r + 1)) = u ∨ (j : ZMod (2 * r + 1)) = -u) :

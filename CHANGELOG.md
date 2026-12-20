@@ -1,6 +1,29 @@
 # Changelog
 
-## Unreleased
+## [0.7.0] - 2026-12-20
+
+### Added
+- Theorems 4 to 8, the disconnected-pair lift (`ecdIndexEq_two_of_lift`, `ecdIndexEq_two_of_lift_exact`),
+  the examples listed in the README, and the whole case `r = 2, n = 77` (details in the dated entries below).
+- `README.ja.md`, a Japanese README. The Japanese version is the source and `README.md` is its translation.
+- Japanese text in the docstrings of the main theorems (Theorems 1 to 8, the Corollary and the two lift theorems).
+- Abstract in `CITATION.cff` (English and Japanese); `version` and `date-released`.
+- Progress log in `docs/progress/` and scripts in `computations/conjS/`.
+
+### Changed
+- Author in `CITATION.cff` and `.zenodo.json` changed from an organization name to a person (gamishi).
+- README rewritten as a translation of the Japanese version; sentences listing what was not done were
+  replaced by what was done and found.
+
+### Fixed
+- Novelty claims in the README. Pull requests #25 (10 December 2026) and #235 (12 December 2026) of
+  tomato414941/truth-mines contain our Theorems 4, 5 and 6 and several examples, which we had
+  published from 14 to 17 December without knowing them. We found them on 20 December 2026, because
+  our earlier checks looked only at tomato414941/circulant-even-cycle-decompositions. The README now
+  states which results are contained in theirs, that Theorem 3 and Conjecture S (2 December) came
+  first, and the counts of sets still open after their results.
+
+### Dated entries
 - 2026-12-19: examples `ecd(C_75(1, 3, 6, 15)) = 5` and `ecd(C_105(1, 3, 15, 30)) = 5` by
   `ecdIndexEq_two_of_lift_exact` (`Instances/LiftExactExample.lean`; twisted torus with `d` not equal
   to the gcd of the disconnected pair). Python count of the exact form

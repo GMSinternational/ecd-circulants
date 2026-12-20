@@ -1,12 +1,23 @@
 cff-version: 1.2.0
 message: "If you use this formalization, please cite it as below, together with Diko and Mazák (arXiv:2611.41240)."
 title: "Even cycle decompositions of odd circulants: Lean-verified partial results on the Diko–Mazák conjecture"
+abstract: >-
+  Lean 4 + Mathlib proofs of partial results on Conjecture 5 of Diko and Mazák
+  (arXiv:2611.41240), which states that every connected simple 4r-regular circulant of odd
+  order other than K_5 has ecd index 2r + 1. It contains general theorems for jumps that pair
+  up into suitable 4-regular factors, kernel-checked certificates for all cases with r = 2,
+  n <= 63 and r = 3, n <= 43, and the case r = 2, n = 77. Several of the general theorems are
+  contained in later or parallel work, as explained in the README.
+
+  Diko と Mazák の予想5は、K_5 を除く連結で単純な 4r 正則の奇数位数の巡回グラフの ecd 指数が 2r + 1 であると述べる。このリポジトリは、その部分的な結果を Lean 4 と Mathlib で証明したものである。ジャンプが適当な4正則の因子の対に分かれる場合の一般の定理、r = 2, n <= 63 と r = 3, n <= 43 の全部の場合のカーネルで確かめた証明書、r = 2, n = 77 の場合を含む。一般の定理のいくつかは、後の、または並行する取り組みに含まれる。その関係は README に書いた。
 authors:
-  - name: "GMSinternational"
+  - name: "gamishi"
+type: software
 doi: "10.5281/zenodo.24753742"
 repository-code: "https://github.com/GMSinternational/ecd-circulants"
 license: Apache-2.0
-date-released: 2026-12-05
+version: "0.7.0"
+date-released: "2026-12-20"
 keywords:
   - even cycle decomposition
   - circulant graph

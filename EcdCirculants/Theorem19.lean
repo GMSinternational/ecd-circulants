@@ -295,7 +295,11 @@ lemma pos_range {a b : ℕ} (ua : (ZMod n)ˣ) (hua : (ua : ZMod n) = a) (ha : 0 
 
 /-- **Corollary (Theorem 19 + rotation merging).** If the `2r` jumps of `C_n(J)` split into `r`
 pairs `{a, b}` of units modulo `n` with `b a⁻¹ ≡ a b⁻¹ (mod 2)` (as residues in `[1, n - 1]`),
-and `n > 16 (r - 1)`, then `C_n(J)` has ecd index `2r + 1`. -/
+and `n > 16 (r - 1)`, then `C_n(J)` has ecd index `2r + 1`. This is Theorem 3 of the README.
+
+**定理3（定理19と回転による合併）。** `C_n(J)` の `2r` 個のジャンプが、`n` を法として可逆な数の
+対 `{a, b}` に `r` 組に分かれ、各対で `b a⁻¹` と `a b⁻¹`（`[1, n - 1]` の剰余として見る）の偶奇が
+等しく、`n > 16 (r - 1)` なら、`C_n(J)` の ecd 指数は `2r + 1` である。 -/
 theorem ecdIndexEq_of_t19_pairs {r : ℕ} (hr : 1 ≤ r) (P : Fin r → ℕ × ℕ)
     (hinj : Function.Injective (fun x : Fin r × Bool => if x.2 then (P x.1).1 else (P x.1).2))
     (hJ : GoodJumps n (Finset.univ.image

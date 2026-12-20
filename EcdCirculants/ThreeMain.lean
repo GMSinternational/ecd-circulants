@@ -53,7 +53,13 @@ lemma exists_pairColouring_unit_or_third (p : ℕ × ℕ) (hab : p.1 ≠ p.2)
           (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3a))
         exact exists_pairColouring_third (by lia) hdo ha.2 (Nat.Coprime.mul_right h13 hcop)
 
-/-- **Units and thirds.** -/
+/-- **Theorem 5 (units and thirds).** Let `n ≥ 15` be odd with `16 (r - 1) < n`. If the `2r` jumps
+split into `r` pairs, each either a pair of units modulo `n` or a pair `(a, n/3)` with
+`gcd(a, n/3) = 1` (and `n ≥ 39` when `3 ∣ a`), then `C_n(J)` has ecd index `2r + 1`.
+
+**定理5（可逆な数の対と、`n/3` を含む対）。** `n` を15以上の奇数とし、`16 (r - 1) < n` とする。
+`2r` 個のジャンプが `r` 組の対に分かれ、各対が `n` を法として可逆な数の対か、`gcd(a, n/3) = 1` を
+満たす対 `(a, n/3)`（`3` が `a` を割るときは `n ≥ 39`）なら、`C_n(J)` の ecd 指数は `2r + 1` である。 -/
 theorem ecdIndexEq_of_unit_or_third_pairs {r : ℕ} (hr : 1 ≤ r) (P : Fin r → ℕ × ℕ)
     (hinj : Function.Injective (fun x : Fin r × Bool => if x.2 then (P x.1).1 else (P x.1).2))
     (hJ : GoodJumps n (Finset.univ.image
