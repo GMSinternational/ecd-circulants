@@ -5,6 +5,8 @@
 
 [English](README.md) · 日本語
 
+上の DOI は常に最新の版を指す。版 0.7.0 の DOI は [10.5281/zenodo.25437712](https://doi.org/10.5281/zenodo.25437712) である。
+
 このリポジトリは、次の論文の **予想5** について、いくつかの場合を Lean 4 と Mathlib で証明したものである。
 
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,

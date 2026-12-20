@@ -5,6 +5,8 @@
 
 English · [日本語](README.ja.md)
 
+The DOI above always points to the latest version. Version 0.7.0 has the DOI [10.5281/zenodo.25437712](https://doi.org/10.5281/zenodo.25437712).
+
 This repository proves, in Lean 4 with Mathlib, several cases of **Conjecture 5** of
 
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,
