@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- `computations/general/`: scripts that reduce the 942 shapes to 161 small bases, a partial table search with a
+  separate checker, and a layer construction for the special values of `n` (numerical work in progress, not a proof).
+
+### Fixed
+- Progress log: the count of 20 December missed sets at special `n` whose column shape is not in the list of 942.
+
 ## [0.7.0] - 2026-12-20
 
 ### Added
