@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+- DOI in the README and `CITATION.cff`: `10.5281/zenodo.24753742` belongs to v0.5.1. The DOI that always points to the latest
+  version is `10.5281/zenodo.24753741`.
+
+### Added
+- DOI of version 0.8.0 (`10.5281/zenodo.25559231`).
+
 ## [0.8.0] - 2026-12-23
 
 ### Added

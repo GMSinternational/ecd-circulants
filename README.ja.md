@@ -1,11 +1,11 @@
 # 奇数位数の巡回グラフの偶閉路分解
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24753742.svg)](https://doi.org/10.5281/zenodo.24753742)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24753741.svg)](https://doi.org/10.5281/zenodo.24753741)
 [![Lean build](https://github.com/GMSinternational/ecd-circulants/actions/workflows/lean.yml/badge.svg)](https://github.com/GMSinternational/ecd-circulants/actions/workflows/lean.yml)
 
 [English](README.md) · 日本語
 
-上の DOI は常に最新の版を指す。版 0.7.0 の DOI は [10.5281/zenodo.25437712](https://doi.org/10.5281/zenodo.25437712) である。
+上の DOI は常に最新の版を指す。版 0.8.0 の DOI は [10.5281/zenodo.25559231](https://doi.org/10.5281/zenodo.25559231) である。
 
 このリポジトリは、次の論文の **予想5** について、いくつかの場合を Lean 4 と Mathlib で証明したものである。
 

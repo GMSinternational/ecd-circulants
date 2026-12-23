@@ -13,11 +13,11 @@ abstract: >-
 authors:
   - name: "gamishi"
 type: software
-doi: "10.5281/zenodo.24753742"
+doi: "10.5281/zenodo.24753741"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25437712"
-    description: "DOI of version 0.7.0"
+    value: "10.5281/zenodo.25559231"
+    description: "DOI of version 0.8.0"
 repository-code: "https://github.com/GMSinternational/ecd-circulants"
 license: Apache-2.0
 version: "0.8.0"
