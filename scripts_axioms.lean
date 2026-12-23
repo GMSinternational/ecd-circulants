@@ -71,3 +71,4 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_two_of_placement
 #print axioms EcdCirculants.ecdIndexEq_of_mod_75
 #print axioms EcdCirculants.ecdIndexEq_C75_1_5_10_25
+#print axioms EcdCirculants.ecdIndexEq_two_of_card

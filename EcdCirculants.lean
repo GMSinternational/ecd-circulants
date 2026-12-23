@@ -34,3 +34,4 @@ import EcdCirculants.Instances.Cert77Classes
 import EcdCirculants.Quotient
 import EcdCirculants.Placement
 import EcdCirculants.Instances.PlacementExample
+import EcdCirculants.Counting
