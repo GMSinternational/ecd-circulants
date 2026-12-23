@@ -4,10 +4,13 @@
 
 ### Added
 - `docs/r2/`: a computer-assisted proof of Conjecture 5 for `r = 2` and all odd `n >= 9` (Japanese source and English
-  translation), with its tables, search scripts and a separate checker in `computations/squares/`. It relies on
-  truth-mines #25 and #235 and on the `n <= 63` results; it is not yet verified in Lean.
+  translation), with its tables and checks in `computations/squares/`. It relies on truth-mines #25 and on the
+  `n <= 63` results; it is not yet verified in Lean. (The first version of the same day used truth-mines #235 and much
+  larger tables; a counting lemma and a case analysis of the orders replaced them.)
 - `EcdCirculants/Quotient.lean`: `PairColouring.pullback` and `ecdIndexEq_two_of_quotient`, the first step of the Lean
   version of that proof (pull two pair colourings back from `ZMod d` to `ZMod n`, `d ∣ n`, and merge them).
+- `EcdCirculants/Placement.lean`: `ecdIndexEq_two_of_placement`, Lemma 2 of `docs/r2/` with the colourings of the
+  components as assumptions; the application `ecdIndexEq_of_mod_75` and the example `ecdIndexEq_C75_1_5_10_25`.
 - `computations/general/`: scripts that reduce the 942 shapes to 161 small bases, a partial table search with a
   separate checker, and a layer construction for the special values of `n` (numerical work in progress, not a proof).
 

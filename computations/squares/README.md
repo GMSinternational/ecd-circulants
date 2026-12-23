@@ -1,11 +1,13 @@
-# Tables and scripts for `docs/r2/`
+# Tables and checks for `docs/r2/`
 
-Files used by the computer-assisted proof for degree 8 ([docs/r2/README.md](../../docs/r2/README.md)). Run the scripts in this directory (Python 3, NumPy, OR-Tools).
+Files used by the computer-assisted proof for degree 8 ([docs/r2/README.md](../../docs/r2/README.md)). Run the scripts in this directory.
 
-- Tables: `shapes_all.json`, `square_columns.jsonl`, `special_cases.txt.gz`, `special_squares.jsonl.gz`, `c13.json`, `seven.json`.
-  A line `n x1 x2 x3 a d p q s t` of `special_cases.txt.gz` says that the set `{x1, x2, x3, a}` modulo `d` is, up to a unit, the pairs `{p, q}` and `{s, t}`.
-  A line `[d, p, q, s, t, V, W]` of `special_squares.jsonl.gz` lists the corners `v` and `w` of the squares.
-- Checks: `check_squares.py` (`shapes`, `columns`, `special PART NPARTS`, `c13`, `seven`), `crosscheck.py N ...`, `endtoend.py SEED COUNT`.
-- Search: `shapes_all.py`, `square_columns.py`, `square_special.py`, `special_n.py`, `tm_cover.py`, `c13.py`.
-  `square_columns.py PART NPARTS` and `square_special.py PART NPARTS` write one file per part; the published tables are these parts joined.
-  `seven.json` was found with `computations/general/gen_base_tables.py`.
+- `columns.json`: the table of Lemma 5. `S` lists the `(c, y)`, `T` the `w_0, w_1, w_2`.
+- `seven.json`: the tables for `m = 7`, found with `computations/general/gen_base_tables.py`. For column `c` and row `y`, the
+  characters `4(7c + y) + i`, `i = 0, 1, 2, 3`, are the digits `2 * class + side` of the edges of the jumps `q, 2q, 3q, a` starting there.
+- `c13.json`: the tables for `C_k(1, 3)`, found with `c13.py`.
+- `check.py`: checks all tables and the case analysis (Python 3 only, a few seconds).
+- `endtoend.py SEED COUNT`: builds and checks colourings for random jump sets (needs OR-Tools).
+
+The first version of this directory (commit of 23 December 2026) proved the same statement with truth-mines #235, a list of 942
+shapes and tables for 502,350 further sets. Lemmas 3 and 4 replaced them.
