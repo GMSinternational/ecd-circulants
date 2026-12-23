@@ -40,3 +40,6 @@ import EcdCirculants.SquarePair
 import EcdCirculants.Columns
 import EcdCirculants.Instances.ColumnTables
 import EcdCirculants.EightRegular
+import EcdCirculants.Instances.SmallCerts
+import EcdCirculants.Instances.SmallCheck
+import EcdCirculants.Instances.SmallEight

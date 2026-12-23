@@ -12,7 +12,7 @@ This repository proves, in Lean 4 with Mathlib, several cases of **Conjecture 5*
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,
 > [arXiv:2611.41240](https://arxiv.org/abs/2611.41240) (30 November 2026).
 
-The main result is Conjecture 5 for `r = 2`. The case `n ≥ 65` is proved in Lean, and the case `n ≤ 63` is confirmed by Lean certificates and an enumeration in Python. For `r ≥ 3` we establish some of the cases.
+The main result is a proof of Conjecture 5 for `r = 2` (Theorem 10). For `r ≥ 3` we establish some of the cases.
 
 The relation to other work published earlier is as follows (updated 23 December 2026).
 
@@ -20,7 +20,7 @@ The relation to other work published earlier is as follows (updated 23 December 
 - **Theorems 4, 5 and 6** are contained in results that the same author later proved in [tomato414941/truth-mines](https://github.com/tomato414941/truth-mines) (pull requests #25 of 10 December and #235 of 12 December). We published Theorems 4 to 6 from 14 to 17 December without knowing them, and found the two pull requests on 20 December.
 - **Theorem 3** (published 2 December) and **Conjecture S** (stated 2 December), which says that a single 4-cycle suffices as the third class, were published before truth-mines #25. #25 extends Theorem 3 and proves Conjecture S.
 - Our search up to 23 December found no other work containing the following parts:
-  - the whole case `r = 2, n ≥ 65` (Theorem 10);
+  - the whole case `r = 2` (Theorem 10);
   - Theorem 1 when `n ≤ 16(r − 1)`;
   - the exhaustive Lean-checked results for `r = 2, n ≤ 63` and `r = 3, n ≤ 43`;
   - Theorems 7 and 8 for the sets that truth-mines leaves open;
@@ -152,11 +152,12 @@ We found no result containing the first two examples, including truth-mines. How
 - In the form "the support has 4 vertices" this was proved earlier by truth-mines #25 (10 December). The proof of Theorem 9 is independent of it.
 - Theorem 9 proves Conjecture S (section below) in its original form.
 
-**Theorem 10** (`EcdCirculants.ecdIndexEq_eight_regular`, 23 December 2026, `r = 2`). Let `n ≥ 65` be odd. Every connected 8-regular circulant `C_n(J)` has ecd index 5.
+**Theorem 10** (`EcdCirculants.ecdIndexEq_eight_regular`, 23 December 2026, `r = 2`). Every connected 8-regular circulant `C_n(J)` of odd order has ecd index 5.
 
 - If the four jumps split into two pairs that generate subgroups of order greater than 16, the 4-cycles of Theorem 9 are placed so that they do not meet (`ecdIndexEq_of_large_pairs`).
-- Otherwise three jumps generate a subgroup of order 7, 9, 11, 13 or 15. In this case we use colourings with 5 colours given by 70 tables (`ecdIndexEq_of_columnTable`).
-- For connected graphs with `n ≥ 65`, Theorem 10 contains Theorems 7 and 8 and the result for `n = 77`.
+- Otherwise, if `n ≥ 65`, three jumps generate a subgroup of order 7, 9, 11, 13 or 15. In this case we use colourings with 5 colours given by 70 tables (`ecdIndexEq_of_columnTable`).
+- For `n ≤ 63`, neither of the two applies to 994 sets, with `n = 9, 11, 13, 15, 21, 27, 33, 39, 45`. We checked 104 representatives under multiplication by units with certificates. That all sets are covered is also checked by the Lean kernel (`allCovered`).
+- For connected graphs, Theorem 10 contains Theorems 7 and 8, the result for `n = 77` and the results of v0.5.0 for `n ≤ 63`.
 
 **The whole case `r = 2`, `n = 77`** (19 December 2026, now contained in Theorem 10).
 
@@ -363,12 +364,7 @@ Together with Diko–Mazák's rotation merging (Lemma 21), this gives Conjecture
 
 ## Degree 8 (`r = 2`)
 
-For `r = 2`, Conjecture 5 holds for all odd `n ≥ 9` by the following two parts together.
-
-- The case `n ≥ 65` is proved in Lean as Theorem 10.
-- For `n ≤ 63`, representatives of the isomorphism classes are proved in Lean (v0.5.0), and a Python check confirms that they exhaust all sets.
-
-The text of the proof is in [`docs/r2/README.md`](docs/r2/README.md), and the tables and checking scripts are in [`computations/squares/`](computations/squares/). Note that it has not been peer reviewed by experts.
+By Theorem 10, Conjecture 5 holds for `r = 2`. The text of the proof is in [`docs/r2/README.md`](docs/r2/README.md), and the scripts that check the tables in the text are in [`computations/squares/`](computations/squares/). Note that it has not been peer reviewed by experts.
 
 ## Open cases
 
@@ -409,7 +405,7 @@ The search does not guarantee completeness. Please open an issue if a result her
 
 **What has been checked**
 
-- Every theorem in the section "Results" is checked by the Lean kernel. For `n ≤ 63` and `n = 77`, that the representatives exhaust all sets was checked in Python. Note that the work has not been reviewed by experts.
+- Every theorem in the section "Results" is checked by the Lean kernel. For the results of v0.5.0 and v0.6.0 and the result for `n = 77`, that the representatives exhaust all sets was checked in Python. Theorem 10 does not rely on this check. Note that the work has not been reviewed by experts.
 - The faithfulness of the formal definitions to the paper is discussed in the section "Formal verification". Please report any discrepancy.
 
 ## References

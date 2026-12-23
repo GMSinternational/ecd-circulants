@@ -4,8 +4,7 @@ English · [日本語](README.ja.md)
 
 This is the version of 23 December 2026.
 
-This document proves the proposition below. The case `n ≥ 65` is verified in Lean as a whole (`EcdCirculants.ecdIndexEq_eight_regular`, standard three axioms).
-The case `n ≤ 63` consists of Lean theorems for representatives of the isomorphism classes and a Python check that the representatives exhaust all sets. Note that the proof has not been peer reviewed by experts.
+This document proves the proposition below. The whole proof is verified in Lean (`EcdCirculants.ecdIndexEq_eight_regular`, standard three axioms). Note that the proof has not been peer reviewed by experts.
 
 **Proposition.** Let `n ≥ 9` be odd and let `J` be a set of four jumps with `0 < j < n/2`. If `C_n(J)` is connected, its ecd index is 5.
 
@@ -13,7 +12,7 @@ The case `n ≤ 63` consists of Lean theorems for representatives of the isomorp
 
 Write `o(x) = n / gcd(n, x)` for the additive order.
 
-- **(A)** The proposition holds for `n ≤ 63`. Lean theorems of this repository (v0.5.0) treat representatives of the isomorphism classes, and a Python check shows that the representatives exhaust all sets.
+- **(A)** The proposition holds for `n ≤ 63`. This is a finite check. Section 6 describes how it is done.
 - **(B)** Every ecd of an 8-regular graph of odd order needs at least 5 colours.
 
 A local `k`-class colouring gives each edge a class `0, …, k − 1` and a side (0 or 1) so that at every vertex the edges of each class are either none, or one of side 0 and one of side 1. Each class is then a union of even cycles along which the sides alternate. Hence a local `k`-class colouring gives a `k`-ecd.
@@ -148,7 +147,7 @@ The tables and checking scripts are in [`computations/squares/`](../../computati
 
 ## 6. Verification in Lean
 
-The case `n ≥ 65` is verified by the following theorems.
+The text corresponds to the Lean theorems as follows.
 
 | Text | Lean theorem | File |
 |---|---|---|
@@ -157,8 +156,9 @@ The case `n ≥ 65` is verified by the following theorems.
 | Lemma 3 | `ecdIndexEq_of_large_pairs` | `Counting.lean`, `EightRegular.lean` |
 | Lemma 4 | `no_star`, `triangle_case` | `EightRegular.lean` |
 | Tables for the remaining cases | `ecdIndexEq_of_columnTable` | `Columns.lean`, `Instances/ColumnTables.lean` |
-| Whole proof | `ecdIndexEq_eight_regular` | `EightRegular.lean` |
+| (A) | `ecdIndexEq_of_smallOrders` | `Instances/SmallCheck.lean`, `Instances/SmallEight.lean` |
+| Whole proof | `ecdIndexEq_eight_regular` | `Instances/SmallEight.lean` |
 
 For the remaining cases the Lean proof does not use Lemma 5. For the five values of `m` it gives each of the 70 triples `x_1 < x_2 < x_3 < m/2` that generate `ℤ/m` a table of 5 classes of the same form as in the case `m = 7`, and checks them with `decide +kernel`.
 
-The case `n ≤ 63` relies on the Lean theorems for the representatives (v0.5.0) and on the Python program that enumerated the isomorphism classes.
+For `n ≤ 63`, the sets to which Lemma 3 or the 70 tables apply are settled in the same way. By the case analysis of Lemma 4, `n` is one of 9, 11, 13, 15, 21, 27, 33, 39, 45 for the remaining sets (`ecdIndexEq_eight_regular_or`). For these nine values of `n` the kernel runs through all sets of four jumps (`allCovered`). There are 994 remaining sets, and multiplication by units reduces them to 104 representatives. For the representatives we use the certificates of v0.5.0.

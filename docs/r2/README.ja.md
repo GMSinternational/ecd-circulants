@@ -4,8 +4,7 @@
 
 2026年12月23日の版である。
 
-この文書は、次の命題の証明を述べる。`n ≥ 65` の場合は、全体を Lean で検証した（`EcdCirculants.ecdIndexEq_eight_regular`、公理は標準の3つ）。
-`n ≤ 63` の場合は、同型類の代表についての Lean の定理と、代表がすべての組を尽くすことの Python での確認からなる。なお、専門家による査読は経ていない。
+この文書は、次の命題の証明を述べる。全体を Lean で検証した（`EcdCirculants.ecdIndexEq_eight_regular`、公理は標準の3つ）。なお、専門家による査読は経ていない。
 
 **命題**：`n` を9以上の奇数とし、`J` を `0 < j < n/2` を満たす4つのジャンプの集合とする。`C_n(J)` が連結なら、その ecd 指数は5である。
 
@@ -13,7 +12,7 @@
 
 加法的位数を `o(x) = n / gcd(n, x)` と書く。
 
-- **(A)** `n ≤ 63` では命題が成り立つ。同型類の代表をこのリポジトリの Lean の定理（v0.5.0）が扱い、代表がすべての組を尽くすことは Python で確かめてある。
+- **(A)** `n ≤ 63` では命題が成り立つ。これは有限個の確認である。確認の方法は第6節で述べる。
 - **(B)** 奇数位数の8正則のグラフの ecd は5色以上を要する。
 
 局所的な `k` 色の彩色とは、各辺に類 `0, …, k − 1` と側（0 か 1）を与え、どの頂点でも、各類の辺が「なし」か「側0が1本と側1が1本」のどちらかになるものである。各類は、側が交互に並ぶ偶閉路の和になる。したがって、局所的な `k` 色の彩色があれば `k`-ecd がある。
@@ -148,7 +147,7 @@
 
 ## 6. Lean での検証
 
-`n ≥ 65` の場合は、次の定理で検証した。
+文章と Lean の定理は、次のように対応する。
 
 | 文章 | Lean の定理 | ファイル |
 |---|---|---|
@@ -157,8 +156,9 @@
 | 補題3 | `ecdIndexEq_of_large_pairs` | `Counting.lean`、`EightRegular.lean` |
 | 補題4 | `no_star`、`triangle_case` | `EightRegular.lean` |
 | 残る場合の表 | `ecdIndexEq_of_columnTable` | `Columns.lean`、`Instances/ColumnTables.lean` |
-| 全体 | `ecdIndexEq_eight_regular` | `EightRegular.lean` |
+| (A) | `ecdIndexEq_of_smallOrders` | `Instances/SmallCheck.lean`、`Instances/SmallEight.lean` |
+| 全体 | `ecdIndexEq_eight_regular` | `Instances/SmallEight.lean` |
 
 残る場合は、Lean では補題5を使わない。5つの `m` について、`ℤ/m` を生成する `x_1 < x_2 < x_3 < m/2` の70組のそれぞれに、`m = 7` の場合と同じ形の5色の表を与え、`decide +kernel` で確かめた。
 
-`n ≤ 63` の場合に頼るものは、代表の Lean の定理（v0.5.0）と、同型類を数え上げた Python のプログラムである。
+`n ≤ 63` の場合も、補題3と70組の表が使える組は同じように済む。補題4の場合分けにより、残る組の `n` は 9, 11, 13, 15, 21, 27, 33, 39, 45 のどれかである（`ecdIndexEq_eight_regular_or`）。この9つの `n` では、カーネルがすべての4つ組を調べる（`allCovered`）。残る組は994あり、可逆な数を掛ける操作で104個の代表に帰着する。代表には、v0.5.0 の証明書を使う。

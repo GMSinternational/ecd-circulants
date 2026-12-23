@@ -3,8 +3,9 @@
 ## [Unreleased]
 
 ### Added
-- **Theorem 10** (`ecdIndexEq_eight_regular`, `EightRegular.lean`): for odd `n >= 65`, every connected 8-regular circulant
-  has ecd index 5. With the `n <= 63` results of v0.5.0 this gives Conjecture 5 for `r = 2`.
+- **Theorem 10** (`ecdIndexEq_eight_regular`, `EightRegular.lean`, `Instances/SmallEight.lean`): every connected 8-regular
+  circulant of odd order has ecd index 5, that is, Conjecture 5 for `r = 2`. The coverage of the small orders is checked
+  by the kernel (`Instances/SmallCheck.lean`), not only in Python.
 - **Theorem 9** (`exists_squareColouring`, `SingleSquare.lean`, `SquarePair.lean`): Conjecture S in its original form, with a
   proof independent of truth-mines #25.
 - `Columns.lean`, `Instances/ColumnTables.lean`: colourings with five classes that repeat along columns.

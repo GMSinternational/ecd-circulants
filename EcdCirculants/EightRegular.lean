@@ -3,10 +3,13 @@ import EcdCirculants.Counting
 import EcdCirculants.Instances.ColumnTables
 
 /-!
-# Conjecture 5 of Diko–Mazák for 8-regular circulants of odd order at least 65
+# Conjecture 5 of Diko–Mazák for 8-regular circulants
 
-`ecdIndexEq_eight_regular`: for odd `n ≥ 65`, every connected 8-regular circulant `C_n(J)` has ecd
-index 5.  The proof follows `docs/r2/`.
+`ecdIndexEq_eight_regular_or`: every connected 8-regular circulant `C_n(J)` of odd order has ecd
+index 5, unless `n` is one of nine small orders.  The proof follows `docs/r2/`.
+
+The only orders left open here are the nine numbers `n ≤ 45` in `smallOrders`; certificates settle
+them in `Instances/SmallEight.lean`.
 
 * If `J` splits into two pairs that both generate subgroups of order `> 16`, the third classes of
   the colourings of the components (`exists_squareColouring`) are placed by counting
@@ -110,7 +113,7 @@ lemma columnTables_complete : ∀ m ∈ [7, 9, 11, 13, 15], ∀ x₀ ∈ List.ra
   decide +kernel
 
 /-- Three jumps `x < y < z` that generate a subgroup of order 7, 9, 11, 13 or 15. -/
-theorem ecdIndexEq_of_small_triple_sorted {n x y z a q m : ℕ} (hn : 65 ≤ n)
+theorem ecdIndexEq_of_small_triple_sorted {n x y z a q m : ℕ} (hq5 : 5 ≤ q)
     (hJ : GoodJumps n {x, y, z, a}) (hxy : x < y) (hyz : y < z) (hax : a ≠ x) (hay : a ≠ y)
     (haz : a ≠ z) (hq : q = Nat.gcd (Nat.gcd (Nat.gcd n x) y) z) (hnm : n = q * m)
     (hm : m ∈ [7, 9, 11, 13, 15]) (hcon : Nat.gcd a q = 1) :
@@ -119,10 +122,6 @@ theorem ecdIndexEq_of_small_triple_sorted {n x y z a q m : ℕ} (hn : 65 ≤ n)
   have : NeZero n := ⟨by lia⟩
   have hm15 : m ≤ 15 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; lia
-  have hq5 : 5 ≤ q := by
-    by_contra h
-    have : q * m ≤ 4 * 15 := Nat.mul_le_mul (by lia) hm15
-    lia
   have hqo : q % 2 = 1 := by
     rw [hnm, Nat.mul_mod] at hno
     rcases Nat.mod_two_eq_zero_or_one q with h | h
@@ -163,7 +162,8 @@ theorem ecdIndexEq_of_small_triple_sorted {n x y z a q m : ℕ} (hn : 65 ≤ n)
   rwa [himg] at this
 
 /-- Three distinct jumps, in any order, that generate a subgroup of order 7, 9, 11, 13 or 15. -/
-theorem ecdIndexEq_of_small_triple {n x y z a : ℕ} (hn : 65 ≤ n)
+theorem ecdIndexEq_of_small_triple {n x y z a : ℕ}
+    (hq5 : 5 ≤ Nat.gcd (Nat.gcd (Nat.gcd n x) y) z)
     (hJ : GoodJumps n {x, y, z, a}) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) (hax : a ≠ x)
     (hay : a ≠ y) (haz : a ≠ z)
     (hm : n / Nat.gcd (Nat.gcd (Nat.gcd n x) y) z ∈ [7, 9, 11, 13, 15])
@@ -177,7 +177,7 @@ theorem ecdIndexEq_of_small_triple {n x y z a : ℕ} (hn : 65 ≤ n)
     have hdvd : Nat.gcd (Nat.gcd (Nat.gcd n x) y) z ∣ n :=
       ((Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_left _ _)).trans (Nat.gcd_dvd_left _ _)
     rw [← hset]
-    exact ecdIndexEq_of_small_triple_sorted hn (hset ▸ hJ) huv hvw h1 h2 h3 hgcd.symm
+    exact ecdIndexEq_of_small_triple_sorted hq5 (hset ▸ hJ) huv hvw h1 h2 h3 hgcd.symm
       (Nat.mul_div_cancel' hdvd).symm hm (by rw [Nat.gcd_comm]; exact hcon)
   have hs : ∀ u v w : ℕ, (∀ t, t = u ∨ t = v ∨ t = w ↔ t = x ∨ t = y ∨ t = z) →
       ({u, v, w, a} : Finset ℕ) = {x, y, z, a} := by
@@ -268,7 +268,7 @@ lemma mem_oddOrders {o n : ℕ} (hn : n % 2 = 1) (ho : o ∣ n) (h1 : o ≠ 1) (
 
 lemma star_orders : ∀ x ∈ oddOrders, ∀ a ∈ oddOrders, ∀ b ∈ oddOrders, ∀ c ∈ oddOrders,
     Nat.lcm x a ≤ 16 → Nat.lcm x b ≤ 16 → Nat.lcm x c ≤ 16 →
-      Nat.lcm (Nat.lcm (Nat.lcm x a) b) c < 65 := by
+      Nat.lcm (Nat.lcm (Nat.lcm x a) b) c ∈ 45 :: oddOrders := by
   decide +kernel
 
 lemma triangle_orders : ∀ x ∈ oddOrders, ∀ y ∈ oddOrders, ∀ z ∈ oddOrders,
@@ -305,14 +305,17 @@ lemma order_mem {n x y : ℕ} (hno : n % 2 = 1) (hx : 0 < x) (hxn : 2 * x < n)
   have h3 := Nat.le_of_dvd hx (h2 ▸ Nat.gcd_dvd_right n x)
   lia
 
-/-- No jump `x` forms small subgroups with all three other jumps. -/
-lemma no_star {n x a b c : ℕ} (hn : 65 ≤ n) (hno : n % 2 = 1)
+/-- The orders `n ≤ 45` that need separate certificates. -/
+def smallOrders : List ℕ := [9, 11, 13, 15, 21, 27, 33, 39, 45]
+
+/-- If a jump `x` forms small subgroups with all three other jumps, then `n` is small. -/
+lemma star_case {n x a b c : ℕ} (hn : 9 ≤ n) (hno : n % 2 = 1)
     (hx : 0 < x ∧ 2 * x < n) (ha : 0 < a ∧ 2 * a < n) (hb : 0 < b ∧ 2 * b < n)
     (hc : 0 < c ∧ 2 * c < n)
     (hcon : ∀ t, t ∣ n → t ∣ x → t ∣ a → t ∣ b → t ∣ c → t = 1)
     (h1 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n a) ≤ 16)
     (h2 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n b) ≤ 16)
-    (h3 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n c) ≤ 16) : False := by
+    (h3 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n c) ≤ 16) : n ∈ smallOrders := by
   have hn0 : 0 < n := by lia
   have key := star_orders _ (order_mem hno hx.1 hx.2 h1)
     _ (order_mem hno ha.1 ha.2 (by rw [Nat.lcm_comm]; exact h1))
@@ -328,16 +331,19 @@ lemma no_star {n x a b c : ℕ} (hn : 65 ≤ n) (hno : n % 2 = 1)
     exact hcon _ (e3.trans (Nat.gcd_dvd_left _ _)) (e3.trans (Nat.gcd_dvd_right _ _))
       (e2.trans (Nat.gcd_dvd_right _ _)) (e1.trans (Nat.gcd_dvd_right _ _)) (Nat.gcd_dvd_right _ _)
   rw [h, Nat.div_one] at key
+  unfold oddOrders at key
+  unfold smallOrders
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at key ⊢
   lia
 
 /-- Three jumps that pairwise generate small subgroups. -/
-lemma triangle_case {n x y z a : ℕ} (hn : 65 ≤ n) (hJ : GoodJumps n {x, y, z, a}) (hxy : x ≠ y)
+lemma triangle_case {n x y z a : ℕ} (hn : 9 ≤ n) (hJ : GoodJumps n {x, y, z, a}) (hxy : x ≠ y)
     (hxz : x ≠ z) (hyz : y ≠ z) (hax : a ≠ x) (hay : a ≠ y) (haz : a ≠ z)
     (hcon : ∀ t, t ∣ n → t ∣ x → t ∣ y → t ∣ z → t ∣ a → t = 1)
     (h1 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n y) ≤ 16)
     (h2 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n z) ≤ 16)
     (h3 : Nat.lcm (n / Nat.gcd n y) (n / Nat.gcd n z) ≤ 16) :
-    EcdIndexEq (C n {x, y, z, a}) 5 := by
+    EcdIndexEq (C n {x, y, z, a}) 5 ∨ n ∈ smallOrders := by
   have hno : n % 2 = 1 := Nat.odd_iff.mp hJ.odd
   have hn0 : 0 < n := by lia
   have px : 0 < x ∧ 2 * x < n := ⟨hJ.pos _ (by simp), hJ.lt _ (by simp)⟩
@@ -348,8 +354,8 @@ lemma triangle_case {n x y z a : ℕ} (hn : 65 ≤ n) (hJ : GoodJumps n {x, y, z
   have d1 : Nat.gcd (Nat.gcd n x) y ∣ n := (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_left _ _)
   rw [← pair_order hn0, ← next_order hn0 d1] at key
   have dg : Nat.gcd (Nat.gcd (Nat.gcd n x) y) z ∣ n := (Nat.gcd_dvd_left _ _).trans d1
-  refine ecdIndexEq_of_small_triple hn hJ hxy hxz hyz hax hay haz ?_ ?_
-  · -- the order is not 3 or 5, because there are three jumps
+  have hm7 : n / Nat.gcd (Nat.gcd (Nat.gcd n x) y) z ∈ [7, 9, 11, 13, 15] := by
+    -- the order is not 3 or 5, because there are three jumps
     have hz' : Nat.gcd (Nat.gcd (Nat.gcd n x) y) z ∣ z := Nat.gcd_dvd_right _ _
     have hy' : Nat.gcd (Nat.gcd (Nat.gcd n x) y) z ∣ y :=
       (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_right _ _)
@@ -376,11 +382,29 @@ lemma triangle_case {n x y z a : ℕ} (hn : 65 ≤ n) (hJ : GoodJumps n {x, y, z
     unfold oddOrders at key
     simp only [List.mem_cons, List.not_mem_nil, or_false] at key ⊢
     lia
-  · have e1 := Nat.gcd_dvd_left (Nat.gcd (Nat.gcd (Nat.gcd n x) y) z) a
+  by_cases hq5 : 5 ≤ Nat.gcd (Nat.gcd (Nat.gcd n x) y) z
+  · refine Or.inl (ecdIndexEq_of_small_triple hq5 hJ hxy hxz hyz hax hay haz hm7 ?_)
+    have e1 := Nat.gcd_dvd_left (Nat.gcd (Nat.gcd (Nat.gcd n x) y) z) a
     have e2 := e1.trans (Nat.gcd_dvd_left _ _)
     have e3 := e2.trans (Nat.gcd_dvd_left _ _)
     exact hcon _ (e3.trans (Nat.gcd_dvd_left _ _)) (e3.trans (Nat.gcd_dvd_right _ _))
       (e2.trans (Nat.gcd_dvd_right _ _)) (e1.trans (Nat.gcd_dvd_right _ _)) (Nat.gcd_dvd_right _ _)
+
+  · -- `n = q m` with `q = 1` or `q = 3`
+    right
+    have hm := (Nat.mul_div_cancel' dg).symm
+    generalize Nat.gcd (Nat.gcd (Nat.gcd n x) y) z = q at hm7 hm hq5
+    generalize n / q = m at hm7 hm
+    have hqo : q = 1 ∨ q = 3 := by
+      have : q % 2 = 1 := by
+        rw [hm, Nat.mul_mod] at hno
+        rcases Nat.mod_two_eq_zero_or_one q with h | h
+        · simp [h] at hno
+        · exact h
+      lia
+    unfold smallOrders
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm7 ⊢
+    rcases hqo with rfl | rfl <;> lia
 
 /-- In a connected circulant, `1` is the only common divisor of `n` and the jumps. -/
 lemma eq_one_of_connected {n t : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
@@ -402,13 +426,22 @@ lemma eq_one_of_connected {n t : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
   have : ((1 : ℕ) : ZMod t) = 0 := by rw [Nat.cast_one]; exact h
   exact Nat.dvd_one.mp ((ZMod.natCast_eq_zero_iff 1 t).mp this)
 
-/-- **Conjecture 5 of Diko and Mazák for `r = 2` and `n ≥ 65`.** For odd `n ≥ 65`, every connected
-8-regular circulant `C_n(J)` has ecd index 5.
+/-- Four distinct jumps require `n ≥ 9`. -/
+lemma nine_le {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hcard : J.card = 4) : 9 ≤ n := by
+  by_contra h
+  have : J ⊆ Finset.Icc 1 3 := fun j hj => by
+    have h1 := hJ.pos j hj
+    have h2 := hJ.lt j hj
+    exact Finset.mem_Icc.mpr ⟨h1, by lia⟩
+  have := Finset.card_le_card this
+  simp [hcard] at this
 
-**Diko–Mazák の予想5の `r = 2`、`n ≥ 65` の場合。** `n` を65以上の奇数とする。連結な8正則の
-巡回グラフ `C_n(J)` の ecd 指数は、すべて5である。 -/
-theorem ecdIndexEq_eight_regular {n : ℕ} {J : Finset ℕ} (hn : 65 ≤ n) (hJ : GoodJumps n J)
-    (hcard : J.card = 4) (hconn : (C n J).Connected) : EcdIndexEq (C n J) 5 := by
+/-- Every connected 8-regular circulant of odd order has ecd index 5, except possibly when `n` is
+one of the nine orders in `smallOrders` (which are treated in `Instances/SmallEight.lean`). -/
+theorem ecdIndexEq_eight_regular_or {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
+    (hcard : J.card = 4) (hconn : (C n J).Connected) :
+    EcdIndexEq (C n J) 5 ∨ n ∈ smallOrders := by
+  have hn := nine_le hJ hcard
   have hno : n % 2 = 1 := Nat.odd_iff.mp hJ.odd
   have hn0 : 0 < n := by lia
   have hcon := fun t (ht : t ∣ n) (h : ∀ j ∈ J, t ∣ j) => eq_one_of_connected hJ hconn ht h
@@ -435,32 +468,32 @@ theorem ecdIndexEq_eight_regular {n : ℕ} {J : Finset ℕ} (hn : 65 ≤ n) (hJ 
   have hsym : ∀ x y, Nat.lcm (o x) (o y) ≤ 16 → Nat.lcm (o y) (o x) ≤ 16 := fun x y h => by
     rwa [Nat.lcm_comm]
   by_cases h1 : 16 < Nat.lcm (o a) (o b) ∧ 16 < Nat.lcm (o c) (o e)
-  · exact ecdIndexEq_of_large_pairs hJ hab hac hae hbc hbe hce (by rw [pair_order hn0]; exact h1.1)
+  · refine Or.inl <| ecdIndexEq_of_large_pairs hJ hab hac hae hbc hbe hce (by rw [pair_order hn0]; exact h1.1)
       (by rw [pair_order hn0]; exact h1.2)
   by_cases h2 : 16 < Nat.lcm (o a) (o c) ∧ 16 < Nat.lcm (o b) (o e)
   · rw [s1] at hJ ⊢
-    exact ecdIndexEq_of_large_pairs hJ hac hab hae hbc.symm hce hbe
+    refine Or.inl <| ecdIndexEq_of_large_pairs hJ hac hab hae hbc.symm hce hbe
       (by rw [pair_order hn0]; exact h2.1) (by rw [pair_order hn0]; exact h2.2)
   by_cases h3 : 16 < Nat.lcm (o a) (o e) ∧ 16 < Nat.lcm (o b) (o c)
   · rw [s2] at hJ ⊢
-    exact ecdIndexEq_of_large_pairs hJ hae hab hac hbe.symm hce.symm hbc
+    refine Or.inl <| ecdIndexEq_of_large_pairs hJ hae hab hac hbe.symm hce.symm hbc
       (by rw [pair_order hn0]; exact h3.1) (by rw [pair_order hn0]; exact h3.2)
   rw [not_and_or, not_lt, not_lt] at h1 h2 h3
   rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3
-  · exact (no_star hn hno pa pb pc pe hcon' h1 h2 h3).elim
+  · exact Or.inr (star_case hn hno pa pb pc pe hcon' h1 h2 h3)
   · exact triangle_case hn hJ hab hac hbc hae.symm hbe.symm hce.symm hcon' h1 h2 h3
   · rw [s3] at hJ ⊢
     exact triangle_case hn hJ hab hae hbe hac.symm hbc.symm hce
       (fun t h0 ha hb he hc => hcon' t h0 ha hb hc he) h1 h3 h2
-  · exact (no_star hn hno pb pa pc pe (fun t h0 hb ha hc he => hcon' t h0 ha hb hc he)
-      (hsym _ _ h1) h3 h2).elim
+  · exact Or.inr (star_case hn hno pb pa pc pe (fun t h0 hb ha hc he => hcon' t h0 ha hb hc he)
+      (hsym _ _ h1) h3 h2)
   · rw [s4] at hJ ⊢
     exact triangle_case hn hJ hac hae hce hab.symm hbc hbe
       (fun t h0 ha hc he hb => hcon' t h0 ha hb hc he) h2 h3 h1
-  · exact (no_star hn hno pc pa pb pe (fun t h0 hc ha hb he => hcon' t h0 ha hb hc he)
-      (hsym _ _ h2) (hsym _ _ h3) h1).elim
-  · exact (no_star hn hno pe pa pb pc (fun t h0 he ha hb hc => hcon' t h0 ha hb hc he)
-      (hsym _ _ h3) (hsym _ _ h2) (hsym _ _ h1)).elim
+  · exact Or.inr (star_case hn hno pc pa pb pe (fun t h0 hc ha hb he => hcon' t h0 ha hb hc he)
+      (hsym _ _ h2) (hsym _ _ h3) h1)
+  · exact Or.inr (star_case hn hno pe pa pb pc (fun t h0 he ha hb hc => hcon' t h0 ha hb hc he)
+      (hsym _ _ h3) (hsym _ _ h2) (hsym _ _ h1))
   · rw [s5] at hJ ⊢
     exact triangle_case hn hJ hbc hbe hce hab hac hae
       (fun t h0 hb hc he ha => hcon' t h0 ha hb hc he) h3 h2 h1

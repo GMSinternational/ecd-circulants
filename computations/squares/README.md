@@ -6,6 +6,7 @@ Files used by the proof for degree 8 ([docs/r2/README.md](../../docs/r2/README.m
 - `seven.json`: the tables for `m = 7`, found with `computations/general/gen_base_tables.py`. For column `c` and row `y`, the
   characters `4(7c + y) + i`, `i = 0, 1, 2, 3`, are the digits `2 * class + side` of the edges of the jumps `q, 2q, 3q, a` starting there.
 - `column_tables.py`: the search for the 70 tables of `EcdCirculants/Instances/ColumnTables.lean` (needs OR-Tools).
+- `small_certs.py`: selects the 104 certificates of `EcdCirculants/Instances/SmallCerts.lean`.
 - `check.py`: checks all tables and the case analysis (Python 3 only, a few seconds).
 - `endtoend.py SEED COUNT`: builds and checks colourings for random jump sets (needs OR-Tools).
 

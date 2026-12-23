@@ -75,4 +75,5 @@ import EcdCirculants
 #print axioms EcdCirculants.exists_squareColouring
 #print axioms EcdCirculants.ecdIndexEq_of_large_pairs
 #print axioms EcdCirculants.ecdIndexEq_of_columnTable
+#print axioms EcdCirculants.ecdIndexEq_eight_regular_or
 #print axioms EcdCirculants.ecdIndexEq_eight_regular
