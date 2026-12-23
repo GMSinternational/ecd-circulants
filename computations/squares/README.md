@@ -1,11 +1,11 @@
 # Tables and checks for `docs/r2/`
 
-Files used by the computer-assisted proof for degree 8 ([docs/r2/README.md](../../docs/r2/README.md)). Run the scripts in this directory.
+Files used by the proof for degree 8 ([docs/r2/README.md](../../docs/r2/README.md)). Run the scripts in this directory.
 
 - `columns.json`: the table of Lemma 5. `S` lists the `(c, y)`, `T` the `w_0, w_1, w_2`.
 - `seven.json`: the tables for `m = 7`, found with `computations/general/gen_base_tables.py`. For column `c` and row `y`, the
   characters `4(7c + y) + i`, `i = 0, 1, 2, 3`, are the digits `2 * class + side` of the edges of the jumps `q, 2q, 3q, a` starting there.
-- `c13.json`: the tables for `C_k(1, 3)`, found with `c13.py`.
+- `column_tables.py`: the search for the 70 tables of `EcdCirculants/Instances/ColumnTables.lean` (needs OR-Tools).
 - `check.py`: checks all tables and the case analysis (Python 3 only, a few seconds).
 - `endtoend.py SEED COUNT`: builds and checks colourings for random jump sets (needs OR-Tools).
 

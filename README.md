@@ -12,14 +12,15 @@ This repository proves, in Lean 4 with Mathlib, several cases of **Conjecture 5*
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,
 > [arXiv:2611.41240](https://arxiv.org/abs/2611.41240) (30 November 2026).
 
-The results here establish some of the cases of Conjecture 5 for `r ≥ 2`.
+The main result is Conjecture 5 for `r = 2`. The case `n ≥ 65` is proved in Lean, and the case `n ≤ 63` is confirmed by Lean certificates and an enumeration in Python. For `r ≥ 3` we establish some of the cases.
 
-The relation to other work published earlier is as follows (updated 20 December 2026).
+The relation to other work published earlier is as follows (updated 23 December 2026).
 
 - **The whole 4-regular case (`r = 1`)** was proved in Lean by tomato414941 ([circulant-even-cycle-decompositions](https://github.com/tomato414941/circulant-even-cycle-decompositions), published 1 December 2026, 15:47 UTC), about one hour before this repository. Our Corollary and Theorem 2 are special cases of it.
 - **Theorems 4, 5 and 6** are contained in results that the same author later proved in [tomato414941/truth-mines](https://github.com/tomato414941/truth-mines) (pull requests #25 of 10 December and #235 of 12 December). We published Theorems 4 to 6 from 14 to 17 December without knowing them, and found the two pull requests on 20 December.
 - **Theorem 3** (published 2 December) and **Conjecture S** (stated 2 December), which says that a single 4-cycle suffices as the third class, were published before truth-mines #25. #25 extends Theorem 3 and proves Conjecture S.
-- Our search up to 20 December found no other work containing the following parts:
+- Our search up to 23 December found no other work containing the following parts:
+  - the whole case `r = 2, n ≥ 65` (Theorem 10);
   - Theorem 1 when `n ≤ 16(r − 1)`;
   - the exhaustive Lean-checked results for `r = 2, n ≤ 63` and `r = 3, n ≤ 43`;
   - Theorems 7 and 8 for the sets that truth-mines leaves open;
@@ -146,7 +147,18 @@ Example: `ecd(C_69(1, 3, 6, 9)) = 5` (`EcdCirculants.ecdIndexEq_C69_1_3_6_9`). T
 
 We found no result containing the first two examples, including truth-mines. How far this form reaches was counted in Python (`computations/conjS/liftexact.py`). Each jump set needs its own `decide` check, so in Lean we proved the examples above one by one.
 
-**The whole case `r = 2`, `n = 77`** (19 December 2026).
+**Theorem 9** (`EcdCirculants.exists_squareColouring`, 23 December 2026). Let `k ≥ 7` be odd and let `C_k(a, b)` be a connected 4-regular circulant. Then there is a local 3-colouring whose class 2 is the 4-cycle `(0, a, a + b, b)`.
+
+- In the form "the support has 4 vertices" this was proved earlier by truth-mines #25 (10 December). The proof of Theorem 9 is independent of it.
+- Theorem 9 proves Conjecture S (section below) in its original form.
+
+**Theorem 10** (`EcdCirculants.ecdIndexEq_eight_regular`, 23 December 2026, `r = 2`). Let `n ≥ 65` be odd. Every connected 8-regular circulant `C_n(J)` has ecd index 5.
+
+- If the four jumps split into two pairs that generate subgroups of order greater than 16, the 4-cycles of Theorem 9 are placed so that they do not meet (`ecdIndexEq_of_large_pairs`).
+- Otherwise three jumps generate a subgroup of order 7, 9, 11, 13 or 15. In this case we use colourings with 5 colours given by 70 tables (`ecdIndexEq_of_columnTable`).
+- For connected graphs with `n ≥ 65`, Theorem 10 contains Theorems 7 and 8 and the result for `n = 77`.
+
+**The whole case `r = 2`, `n = 77`** (19 December 2026, now contained in Theorem 10).
 
 - The known results (including truth-mines #25 and #235) leave 365 connected sets. Under multiplication by units they fall into 14 classes.
 - A representative of each class is proved in Lean:
@@ -339,7 +351,7 @@ On 2 December (v0.3.0) we stated the following conjecture.
 
 **Conjecture S.** Every connected 4-regular circulant `C_n(a, b)` of odd order `n ≥ 7` has a 3-ecd whose third class is the single 4-cycle `(0, a, a + b, b)`.
 
-truth-mines #25 (10 December) proved that every connected 4-regular circulant of odd order at least 7 has a 3-ecd whose third class is supported on exactly 4 vertices. A class supported on 4 vertices is a single 4-cycle. We will check whether the 4-cycle of #25 is always `(0, a, a + b, b)`.
+truth-mines #25 (10 December) proved that every connected 4-regular circulant of odd order at least 7 has a 3-ecd whose third class is supported on exactly 4 vertices. A class supported on 4 vertices is a single 4-cycle. The form that includes the 4-cycle `(0, a, a + b, b)` is proved in Theorem 9.
 
 The computational evidence at the time the conjecture was stated was as follows.
 
@@ -349,47 +361,24 @@ The computational evidence at the time the conjecture was stated was as follows.
 
 Together with Diko–Mazák's rotation merging (Lemma 21), this gives Conjecture 5 when the jumps split into pairs `{a, b}` with `gcd(a, b, n) = 1` and `n > 16(r − 1)`. truth-mines #25 proves it in this form.
 
-## A computer-assisted proof for degree 8 (`r = 2`)
+## Degree 8 (`r = 2`)
 
-On 23 December 2026 we wrote a computer-assisted proof of Conjecture 5 for `r = 2`, covering every odd `n ≥ 9`. The text is in [`docs/r2/README.md`](docs/r2/README.md), and the tables and checking scripts are in [`computations/squares/`](computations/squares/).
+For `r = 2`, Conjecture 5 holds for all odd `n ≥ 9` by the following two parts together.
 
-- This is separate from the Lean results above. Its verification in Lean is still to come. Note that it has not been peer reviewed by experts.
-- The proof consists of the theorem of truth-mines #25, the results of this repository for `n ≤ 63`, written lemmas, and small tables.
-- The four jumps are split into two pairs, and each component of the factor generated by a pair gets a colouring whose third class is a single 4-cycle. If the 4-cycles can be chosen so that no two of them meet, a colouring with 5 colours results.
-- If some split makes the orders of the subgroups generated by the two pairs both greater than 16, counting gives such a choice. For `n ≥ 65` the only remaining case is that three jumps generate a subgroup of order 7, 9, 11, 13 or 15, which is treated by tables for 20 cases up to multiplication by units.
-- In Lean we have proved the general theorem corresponding to Lemma 2 of the text, with the colourings of the components as assumptions (`EcdCirculants.ecdIndexEq_two_of_placement`). It translates the colouring of each component over `ℤ/d` to place the third classes, and pulls the result back to `ℤ/n` (`d ∣ n`).
-- We have also proved the counting argument of Lemma 3 of the text, again with the colourings of the components as assumptions (`EcdCirculants.ecdIndexEq_two_of_card`).
-- As an application of the theorem for Lemma 2 we proved in Lean that the ecd index is 5 if `75 ∣ n` and the four jumps are congruent to `1, 25, 5, 10` modulo 75 (`EcdCirculants.ecdIndexEq_of_mod_75`). An example is `ecd(C_75(1, 5, 10, 25)) = 5`. This example does not satisfy the conditions of truth-mines #25 and #235 and is not contained in Theorems 1 to 8.
+- The case `n ≥ 65` is proved in Lean as Theorem 10.
+- For `n ≤ 63`, representatives of the isomorphism classes are proved in Lean (v0.5.0), and a Python check confirms that they exhaust all sets.
 
-## Open cases and their numbers
+The text of the proof is in [`docs/r2/README.md`](docs/r2/README.md), and the tables and checking scripts are in [`computations/squares/`](computations/squares/). Note that it has not been peer reviewed by experts.
 
-This section counts only from the results verified in Lean.
+## Open cases
 
-The `r = 1` case is settled by tomato414941. For `r ≥ 2` Conjecture 5 is open, except for the following cases:
+The `r = 1` case is settled by tomato414941. For `r ≥ 3` Conjecture 5 is open, except for the following cases:
 
 - the cases covered by the results of Diko–Mazák, tomato414941 (including truth-mines #25 and #235) and vexpaer;
-- the cases covered by Theorem 1 and Theorems 3 to 8 above;
-- the cases covered by the exhaustive results for `r = 2, n ≤ 63` and `r = 3, n ≤ 43`;
-- the case `r = 2, n = 77`.
+- the cases covered by Theorem 1 and Theorems 3 to 6 above;
+- the cases covered by the exhaustive results for `r = 3, n ≤ 43`.
 
-By truth-mines #235, every open case has a jump of additive order at most `16(r − 1)`. For `r = 2` and `65 ≤ n ≤ 105`, the numbers of connected jump sets still open after all of the above are as follows.
-
-| `n` | open sets |
-|---|---|
-| 65 | 40 |
-| 69 | 0 |
-| 75 | 3,900 |
-| 77 | 0 |
-| 81 | 4,482 |
-| 85 | 112 |
-| 87 | 0 |
-| 91 | 102 |
-| 93 | 0 |
-| 95 | 168 |
-| 99 | 1,290 |
-| 105 | 6,619 |
-
-These numbers were counted in Python. The examples proved individually above (such as `C_75(1, 3, 6, 15)`) are still included in them.
+By truth-mines #235, every open case with `r ≥ 3` has a jump of additive order at most `16(r − 1)`.
 
 ## Progress log
 
@@ -405,7 +394,7 @@ We searched for earlier and parallel work on 1, 5, 15, 20 and 23 December 2026.
   - 5 December: trureturing issue #39947;
   - 15 December: vexpaer/justsomepaper;
   - 20 December: pull requests #25 and #235 of tomato414941/truth-mines, the lean4human registrations, and further trureturing issues.
-- The search of 23 December found no new result on the remaining `r = 2` cases.
+- The search of 23 December found no other result on the remaining `r = 2` cases.
 - Checks before 20 December looked only at the updates of tomato414941/circulant-even-cycle-decompositions and missed the truth-mines pull requests.
 - Note that the full texts of some related papers (such as those on `H`-colourings of 4-regular graphs by Malnegro, Ozeki and others, and a PhD thesis of Molinari) could not be obtained.
 
@@ -420,7 +409,7 @@ The search does not guarantee completeness. Please open an issue if a result her
 
 **What has been checked**
 
-- Every proof in the section "Results" is checked by the Lean kernel. The computer-assisted proof for degree 8 is still to be verified in Lean. Note that the work has not been reviewed by experts.
+- Every theorem in the section "Results" is checked by the Lean kernel. For `n ≤ 63` and `n = 77`, that the representatives exhaust all sets was checked in Python. Note that the work has not been reviewed by experts.
 - The faithfulness of the formal definitions to the paper is discussed in the section "Formal verification". Please report any discrepancy.
 
 ## References

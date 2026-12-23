@@ -1,11 +1,11 @@
-# A computer-assisted proof for degree 8 (`r = 2`)
+# A proof for degree 8 (`r = 2`)
 
 English · [日本語](README.ja.md)
 
 This is the version of 23 December 2026.
 
-This document proves the proposition below. The proof consists of a written argument, Lean theorems of truth-mines, and checks of finitely many tables.
-The verification of the whole proof in Lean is still to come. Note that it has not been peer reviewed by experts.
+This document proves the proposition below. The case `n ≥ 65` is verified in Lean as a whole (`EcdCirculants.ecdIndexEq_eight_regular`, standard three axioms).
+The case `n ≤ 63` consists of Lean theorems for representatives of the isomorphism classes and a Python check that the representatives exhaust all sets. Note that the proof has not been peer reviewed by experts.
 
 **Proposition.** Let `n ≥ 9` be odd and let `J` be a set of four jumps with `0 < j < n/2`. If `C_n(J)` is connected, its ecd index is 5.
 
@@ -14,26 +14,43 @@ The verification of the whole proof in Lean is still to come. Note that it has n
 Write `o(x) = n / gcd(n, x)` for the additive order.
 
 - **(A)** The proposition holds for `n ≤ 63`. Lean theorems of this repository (v0.5.0) treat representatives of the isomorphism classes, and a Python check shows that the representatives exhaust all sets.
-- **(B)** A connected 4-regular circulant `C_k(p, q)` (`k ≥ 7` odd) has a local 3-class colouring in which one class has support of exactly 4 vertices (tomato414941/truth-mines #25, Lean).
-- **(C)** Every ecd of an 8-regular graph of odd order needs at least 5 colours.
+- **(B)** Every ecd of an 8-regular graph of odd order needs at least 5 colours.
 
 A local `k`-class colouring gives each edge a class `0, …, k − 1` and a side (0 or 1) so that at every vertex the edges of each class are either none, or one of side 0 and one of side 1. Each class is then a union of even cycles along which the sides alternate. Hence a local `k`-class colouring gives a `k`-ecd.
 
-By (C) it suffices to construct a local 5-class colouring for `n ≥ 65`.
+By (B) it suffices to construct a local 5-class colouring for `n ≥ 65`.
 
 ## 2. Lemmas that make one class a square
 
 **Lemma 1.** Let `k ≥ 7` be odd and let `C_k(p, q)` be connected and 4-regular. Then there is a local 3-class colouring in which the support of class 2 is exactly `{0, p, q, p + q}`. By translation the support can be made any `{v, v + p, v + q, v + p + q}`.
 
 Proof.
-Take the colouring of (B) and let class 2 be the class with support of 4 vertices. Class 2 is a union of even cycles on 4 vertices, so it is a single 4-cycle. A 4-cycle is a closed walk of four steps `±p`, `±q` with sum 0 in which no step cancels the previous one. Since `k` is odd, `p ≠ ±q` and `p, q ≠ 0`, the steps can only be of the following two kinds.
+If `p` and `q` are both coprime to `k`, this colouring was given in the proof of Theorem 4 of the README (`colourPair` in Lean).
 
-- The form `p, q, −p, −q` (up to signs and order). The four vertices then have the form `{v, v + p, v + q, v + p + q}`.
-- The form `3p ± q = 0` or `p ± 3q = 0`.
+Otherwise we may exchange `p` and `q` and assume `d = gcd(k, q) ≥ 3`. Put `L = k/d`. Both `d` and `L` are odd and at least 3. By connectedness `gcd(p, d) = 1`, and every element of `ℤ/k` can be written in exactly one way as `xp + yq` with `0 ≤ x < d` and `y ∈ ℤ/L`. There is an `s` with `0 ≤ s < L` and `dp = sq`. Replacing `p` by `−p` changes `s > 0` into `L − s` and only translates the square. Since `L` is odd, we may assume that `s` is even.
 
-If `q ≠ ±3p` and `p ≠ ±3q`, only the first kind occurs.
+Regard the element `xp + yq` as the point in column `x` and row `y`. The edges of `p` (horizontal edges) go from `(x, y)` to `(x + 1, y)`, and to `(0, y + s)` if `x = d − 1`. The edges of `q` (vertical edges) go from `(x, y)` to `(x, y + 1)`. The following table gives the colours of the edges that start at `(x, y)`. The colour `2i + b` stands for class `i` and side `b`.
 
-There remains the case `q = ±3p` (or the same with `p` and `q` exchanged). By connectedness `p` is invertible, and multiplication by `p⁻¹` leads to `C_k(1, 3)`. A difference in sign becomes a translation of the support. For `C_k(1, 3)`, colourings with support `{0, 1, 3, 4}` are given by tables for `k = 7, 9, 11, 13, 15, 17` (`c13.json`). In the tables for `k = 15, 17`, the states of three consecutive rows equal those of the three rows four rows later. The local condition of `C_k(1, 3)` depends only on four consecutive rows, so these four rows can be inserted any number of times. This gives a colouring for every odd `k ≥ 7`. ∎
+- The horizontal edges in column `x = 0`, in column `x = 1` and in the columns with even `x ≥ 2` have the three colours under `h`, in this order. The columns with odd `x ≥ 3` have the same colour as `x = 1`.
+- The vertical edges in column `x = 0`, in column `x = 1` and in the columns `x ≥ 2` have the three colours under `v`, in this order.
+
+| Row | `h` | `v` |
+|---|---|---|
+| `s > 0`, `y = 0` | 5, 0, 3 | 4, 4, 1 |
+| `s > 0`, `y = 1` | 5, 2, 0 | 0, 3, 3 |
+| `2 ≤ y < s`, `y` even | 2, 0, 1 | 3, 1, 2 |
+| `2 ≤ y < s`, `y` odd | 2, 0, 1 | 0, 3, 3 |
+| `y = s > 0` | 2, 0, 1 | 1, 1, 2 |
+| `y > s > 0`, `y` odd | 2, 3, 1 | 3, 0, 0 |
+| `y > s > 0`, `y` even | 2, 3, 1 | 0, 1, 2 |
+| `s = 0`, `y = 0` | 5, 1, 2 | 4, 4, 0 |
+| `s = 0`, `y = 1` | 5, 2, 3 | 2, 3, 1 |
+| `s = 0`, `y ≥ 2`, `y` even | 1, 2, 0 | 3, 0, 3 |
+| `s = 0`, `y ≥ 2`, `y` odd | 1, 2, 0 | 2, 3, 1 |
+
+The colours of the four edges at a point depend only on the kinds of the row and the column. There are finitely many combinations of neighbouring kinds, and the local condition holds for all of them. Class 2 (colours 4 and 5) occurs only at the four points in columns 0, 1 and rows 0, 1. ∎
+
+(This lemma is the statement of truth-mines #25, which settled Conjecture S, including the fact that the support is a square. The proof is independent of #25.)
 
 **Lemma 2.** Let `d ≥ 7` be odd and let `p, q, s, t` be nonzero elements of `ℤ/d`. Suppose that `p ≠ ±q` and `s ≠ ±t`, and that the subgroups `⟨p, q⟩` and `⟨s, t⟩` both have order at least 7. We say that "the squares of `{p, q}` and `{s, t}` can be placed" if the following squares can be chosen so that no two of them meet:
 
@@ -123,14 +140,25 @@ The tables and checking scripts are in [`computations/squares/`](../../computati
 - The 20 sets `X` exhaust all cases for the five values of `m`, up to units and signs.
 - The table of Lemma 5 is correct. Moreover, it gives squares as in Lemma 2 in the 11,822 graphs with `q = 5, 7, …, 15` and all `a`.
 - The table for `m = 7` is correct. The local condition was checked directly on the 658 graphs with `q = 3, 5, …, 21` and all `a`.
-- The tables for `C_k(1, 3)` are correct. The colourings after insertion were checked for `7 ≤ k ≤ 301`.
+- The table of Lemma 1 is correct. The local condition and the position of class 2 were checked for `d ≤ 9`, `L ≤ 23` and all even `s`.
 - The case analysis of Lemma 4 is correct for all quadruples of orders with `65 ≤ n ≤ 1501`.
 - The choice in Lemma 3 is correct in 4,800 examples.
 
 `endtoend.py` builds the 5-class colouring as in the proof above for randomly chosen sets with `65 ≤ n ≤ 99`. For 38 of 40 sets it checked the local condition at every vertex of `C_n(J)`. The other 2 sets belong to the table for `m = 7`, which `check.py` verifies.
 
-## 6. What this proof relies on
+## 6. Verification in Lean
 
-- The statement (B) of truth-mines #25, verified in Lean. (B) says "the support has 4 vertices"; that the support is a square is derived in Lemma 1.
-- The case `n ≤ 63` (A), which consists of Lean theorems for representatives and a Python program that enumerated the isomorphism classes.
-- The written argument above and three tables (`C_k(1, 3)`, Lemma 5 and `m = 7`).
+The case `n ≥ 65` is verified by the following theorems.
+
+| Text | Lean theorem | File |
+|---|---|---|
+| Lemma 1 | `exists_squareColouring` | `SingleSquare.lean`, `SquarePair.lean` |
+| Lemma 2 | `ecdIndexEq_two_of_placement` | `Quotient.lean`, `Placement.lean` |
+| Lemma 3 | `ecdIndexEq_of_large_pairs` | `Counting.lean`, `EightRegular.lean` |
+| Lemma 4 | `no_star`, `triangle_case` | `EightRegular.lean` |
+| Tables for the remaining cases | `ecdIndexEq_of_columnTable` | `Columns.lean`, `Instances/ColumnTables.lean` |
+| Whole proof | `ecdIndexEq_eight_regular` | `EightRegular.lean` |
+
+For the remaining cases the Lean proof does not use Lemma 5. For the five values of `m` it gives each of the 70 triples `x_1 < x_2 < x_3 < m/2` that generate `ℤ/m` a table of 5 classes of the same form as in the case `m = 7`, and checks them with `decide +kernel`.
+
+The case `n ≤ 63` relies on the Lean theorems for the representatives (v0.5.0) and on the Python program that enumerated the isomorphism classes.

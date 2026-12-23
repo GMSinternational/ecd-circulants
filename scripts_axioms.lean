@@ -72,3 +72,7 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_of_mod_75
 #print axioms EcdCirculants.ecdIndexEq_C75_1_5_10_25
 #print axioms EcdCirculants.ecdIndexEq_two_of_card
+#print axioms EcdCirculants.exists_squareColouring
+#print axioms EcdCirculants.ecdIndexEq_of_large_pairs
+#print axioms EcdCirculants.ecdIndexEq_of_columnTable
+#print axioms EcdCirculants.ecdIndexEq_eight_regular

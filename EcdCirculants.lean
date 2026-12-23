@@ -35,3 +35,8 @@ import EcdCirculants.Quotient
 import EcdCirculants.Placement
 import EcdCirculants.Instances.PlacementExample
 import EcdCirculants.Counting
+import EcdCirculants.SingleSquare
+import EcdCirculants.SquarePair
+import EcdCirculants.Columns
+import EcdCirculants.Instances.ColumnTables
+import EcdCirculants.EightRegular

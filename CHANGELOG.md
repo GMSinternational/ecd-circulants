@@ -3,10 +3,14 @@
 ## [Unreleased]
 
 ### Added
-- `docs/r2/`: a computer-assisted proof of Conjecture 5 for `r = 2` and all odd `n >= 9` (Japanese source and English
-  translation), with its tables and checks in `computations/squares/`. It relies on truth-mines #25 and on the
-  `n <= 63` results; it is not yet verified in Lean. (The first version of the same day used truth-mines #235 and much
-  larger tables; a counting lemma and a case analysis of the orders replaced them.)
+- **Theorem 10** (`ecdIndexEq_eight_regular`, `EightRegular.lean`): for odd `n >= 65`, every connected 8-regular circulant
+  has ecd index 5. With the `n <= 63` results of v0.5.0 this gives Conjecture 5 for `r = 2`.
+- **Theorem 9** (`exists_squareColouring`, `SingleSquare.lean`, `SquarePair.lean`): Conjecture S in its original form, with a
+  proof independent of truth-mines #25.
+- `Columns.lean`, `Instances/ColumnTables.lean`: colourings with five classes that repeat along columns.
+- `docs/r2/`: the text of the proof for `r = 2` and all odd `n >= 9` (Japanese source and English translation), with
+  tables and checks in `computations/squares/`. (The first versions of the same day used truth-mines #25 and #235 and
+  much larger tables.)
 - `EcdCirculants/Quotient.lean`: `PairColouring.pullback` and `ecdIndexEq_two_of_quotient`, the first step of the Lean
   version of that proof (pull two pair colourings back from `ZMod d` to `ZMod n`, `d ∣ n`, and merge them).
 - `EcdCirculants/Placement.lean`: `ecdIndexEq_two_of_placement`, Lemma 2 of `docs/r2/` with the colourings of the

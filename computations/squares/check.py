@@ -2,7 +2,7 @@
 list    : up to units and signs there are 20 triples generating Z_m for m = 7, 9, 11, 13, 15: those of columns.json and (7, {1,2,3}).
 columns : the tables of columns.json satisfy the assumptions of Lemma 4, and give squares as in Lemma 2 in Z_{mq} for q = 5, 7, ..., 15, all a.
 seven   : the tables for (7, {1,2,3}): the local condition on C_{7q}(a, q, 2q, 3q) for q = 3, 5, ..., 21, all a with gcd(a, q) = 1.
-c13     : the tables for C_k(1, 3), and the repetition for odd 7 <= k <= 301.
+square  : the table of Lemma 1 for d <= 9, L <= 23 and all even s.
 orders  : the case analysis of Section 4, by orders, for odd 65 <= n <= 1501.
 counting: Lemma 3 for all jumps with both orders > 16, n = 45, 51, 57, 63, 75, 81 (all pairs of subgroups, random jumps)."""
 import json,random
@@ -66,16 +66,21 @@ def seven():
                     for i,j in enumerate((q,2*q,3*q,a)): at[v].append(col[c][4*y+i]); at[(v+j)%n].append(col[c][4*y+i])
             assert all(len(E)==8 and all(E.count(str(2*c))==E.count(str(2*c+1))<=1 for c in range(5)) for E in at); done+=1
     print('seven: correct,',done,'graphs')
-def c13():
-    T=json.load(open('c13.json'))
-    for k in range(7,302,2):
-        r=next(o for o in T if o['k']==k or (o['w'] and k>o['k'] and (k-o['k'])%o['w']==0)); d=r['d']
-        if k>r['k']: t,w=r['t'],r['w']; assert d[t:t+3]==d[t+w:t+w+3]; d=d[:t]+d[t:t+w]*((k-r['k'])//w)+d[t:]
-        assert len(d)==k
-        for v in range(k):
-            E=[d[v][0],d[v-1][0],d[v][1],d[v-3][1]]
-            assert all(E.count(2*c)==E.count(2*c+1)<=1 for c in range(3)) and (4 in E)==(v in (0,1,3,4))
-    print('c13: correct for odd k = 7..301')
+def square():
+    P=['503441','520033','201312','201033','201112','231300','231012']; Z=['512440','523231','120303','120231']; k=0
+    def row(s,y):
+        if s==0: return Z[y if y<2 else 2+y%2]
+        return P[y] if y<2 else P[2+y%2] if y<s else P[4] if y==s else P[5] if y%2 else P[6]
+    for d in (3,5,7,9):
+        for L in range(3,24,2):
+            for s in range(0,L,2):
+                h=lambda x,y:int(row(s,y%L)[x if x<2 else 1 if x%2 else 2]); v=lambda x,y:int(row(s,y%L)[3+min(x,2)])
+                for x in range(d):
+                    for y in range(L):
+                        E=[h(x,y),h(x-1,y) if x else h(d-1,y-s),v(x,y),v(x,y-1)]
+                        assert all(E.count(2*c)==E.count(2*c+1)<=1 for c in range(3)) and (4 in E)==(x<2 and y<2)
+                k+=1
+    print('square: correct for',k,'triples (d, L, s)')
 def orders():
     cnt=0
     for n in range(65,1502,2):
@@ -101,4 +106,4 @@ def counting():
                     assert squares_ok(n,[(p,q,list(range(g))),(s,t,W)]); k+=1
     print('counting: correct in',k,'examples')
 if __name__=="__main__":
-    list_(); columns(); seven(); c13(); orders(); counting()
+    list_(); columns(); seven(); square(); orders(); counting()
