@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-23
+
 ### Added
 - **Theorem 10** (`ecdIndexEq_eight_regular`, `EightRegular.lean`, `Instances/SmallEight.lean`): every connected 8-regular
   circulant of odd order has ecd index 5, that is, Conjecture 5 for `r = 2`. The coverage of the small orders is checked
