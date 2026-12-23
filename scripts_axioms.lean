@@ -67,3 +67,4 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_C77_7_11_14_21
 #print axioms EcdCirculants.ecdIndexEq_C77_7_11_14_28
 #print axioms EcdCirculants.ecdIndexEq_C77_7_11_22_33
+#print axioms EcdCirculants.ecdIndexEq_two_of_quotient

@@ -31,3 +31,4 @@ import EcdCirculants.Instances.LiftTwistedExample
 import EcdCirculants.Instances.LiftExactExample
 import EcdCirculants.Instances.Cert77Example
 import EcdCirculants.Instances.Cert77Classes
+import EcdCirculants.Quotient
