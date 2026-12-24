@@ -42,4 +42,5 @@ def main(maxm,n):
         if any(L[p]==n and 17<=rest(p)<=min(maxm,n-1) for p in PAIRS): tot['conn']+=w; continue
         tot['left']+=w; types[O]+=w
     print(n,dict(tot),'left types',len(types),types.most_common(4),flush=True)
-for n in map(int,sys.argv[2:]): main(int(sys.argv[1]),n)
+if __name__=='__main__':
+    for n in map(int,sys.argv[2:]): main(int(sys.argv[1]),n)
