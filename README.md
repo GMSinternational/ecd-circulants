@@ -12,15 +12,19 @@ This repository proves, in Lean 4 with Mathlib, several cases of **Conjecture 5*
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,
 > [arXiv:2611.41240](https://arxiv.org/abs/2611.41240) (30 November 2026).
 
-The main result is a proof of Conjecture 5 for `r = 2` (Theorem 10). For `r ≥ 3` we establish some of the cases.
+The main results are proofs of Conjecture 5 for `r = 2` (Theorem 10) and for `r = 3`, `n > 3360` (Theorem 13). For the other cases with `r ≥ 3` we establish some of them.
 
-The relation to other work published earlier is as follows (updated 23 December 2026).
+The relation to other work published earlier is as follows (updated 24 December 2026).
 
 - **The whole 4-regular case (`r = 1`)** was proved in Lean by tomato414941 ([circulant-even-cycle-decompositions](https://github.com/tomato414941/circulant-even-cycle-decompositions), published 1 December 2026, 15:47 UTC), about one hour before this repository. Our Corollary and Theorem 2 are special cases of it.
 - **Theorems 4, 5 and 6** are contained in results that the same author later proved in [tomato414941/truth-mines](https://github.com/tomato414941/truth-mines) (pull requests #25 of 10 December and #235 of 12 December). We published Theorems 4 to 6 from 14 to 17 December without knowing them, and found the two pull requests on 20 December.
 - **Theorem 3** (published 2 December) and **Conjecture S** (stated 2 December), which says that a single 4-cycle suffices as the third class, were published before truth-mines #25. #25 extends Theorem 3 and proves Conjecture S.
-- Our search up to 23 December found no other work containing the following parts:
-  - the whole case `r = 2` (Theorem 10);
+- **The whole case `r = 2`** was proved in writing by chronoai-shining, published on 21 December ([issue #2 at lean4human](https://github.com/lean4human/L4H-20261211-101748-3AA1-OddOrderCirculantEvenCycleDecompositionIndex/issues/2)), two days before Theorem 10 (23 December).
+  - That proof uses the colourings of truth-mines #25 and the certificates of this repository for `n ≤ 63`. Some of its lemmas, such as the case distinction on the orders, are checked in Lean.
+  - We obtained Theorem 10 independently of that proof, and found it on 24 December. The README of 23 December and v0.8.0 stated that no other work containing the whole case `r = 2` had been found; this was an error caused by an oversight in our search.
+- Our search up to 24 December found no other work containing the following parts:
+  - a Lean proof of the whole case `r = 2` (Theorem 10);
+  - the whole case `r = 3`, `n > 3360` (Theorem 13), and Theorems 11 and 12, which use blocks of more than two jumps;
   - Theorem 1 when `n ≤ 16(r − 1)`;
   - the exhaustive Lean-checked results for `r = 2, n ≤ 63` and `r = 3, n ≤ 43`;
   - Theorems 7 and 8 for the sets that truth-mines leaves open;
@@ -159,6 +163,29 @@ We found no result containing the first two examples, including truth-mines. How
 - For `n ≤ 63`, neither of the two applies to 994 sets, with `n = 9, 11, 13, 15, 21, 27, 33, 39, 45`. We checked 104 representatives under multiplication by units with certificates. That all sets are covered is also checked by the Lean kernel (`allCovered`).
 - For connected graphs, Theorem 10 contains Theorems 7 and 8, the result for `n = 77` and the results of v0.5.0 for `n ≤ 63`.
 
+**Theorem 11** (24 December 2026, general `r`). Let the jumps of `C_n(J)` (`n` odd) be the disjoint union of `p` blocks. Suppose that the `i`-th block generates a subgroup of order `m_i`, and has on that subgroup a local colouring with "as many classes as the block has jumps" and "a last class on at most 4 vertices". If every `m_i` is greater than `16(p − 1)`, and all but one are greater than `32(p − 2)`, then the ecd index is `|J| + 1` (`EcdCirculants.ecdIndexEq_of_block_orders`).
+
+- The condition depends on the number `p` of blocks and not on `r`. The blocks may have any size.
+- If every block is a pair (two jumps), the colourings always exist by Theorem 9. Then `p = r` (`EcdCirculants.ecdIndexEq_of_pair_orders`). For `r = 3` the condition is that every pair generates a subgroup of order greater than 32.
+- The case of pairs is mostly contained in the theorem `circulant_4r_paired_blocks_ecdIndex` of truth-mines #235. #235 covers the case where the orders of all pairs are greater than `32(r − 1)`, and the case where the indices of the pairs have a common multiple `G` that divides `n` and satisfies `16(r − 1)G < n`. What Theorem 11 extends is the constant in that condition.
+- Example: let `q` be odd and `n = 17q`. If `a`, `b` are different from `q, 2q, 3q, 4q` and generate a subgroup of order greater than 16, then `C_n(q, 2q, 3q, 4q, a, b)` has ecd index 7 (`EcdCirculants.ecdIndexEq_of_seventeen`). In every splitting of these six jumps, some pair lies in the subgroup of order 17, so the conditions that use only pairs do not apply.
+
+**Theorem 12** (24 December 2026, general `r`). Let `n = q m` be odd with `q > 1` and `m ≥ 9`. Suppose that `C_m(L)` has a local colouring with `|L|` classes and a last class on at most 4 vertices. For the other two jumps `a`, `b` put `h = gcd(n, a, b)`. If `h` is coprime to `q` and `q > 16(h − 1)`, then `C_n(qL ∪ {a, b})` has ecd index `|L| + 3` (`EcdCirculants.ecdIndexEq_of_block_and_index_pair`).
+
+- In particular, if `a` and `b` generate everything (`h = 1`), `q > 1` is enough (`EcdCirculants.ecdIndexEq_of_block_and_connected_pair`).
+- The 4-cycles of the pair have at most two vertices in every coset of the subgroup of order `m`. Hence, if `2 · 4 < m`, the 4-cycle of the block can be placed coset by coset. For `h = 1`, the bound "at most two vertices" also appears in the proof of chronoai-shining for `r = 2` mentioned above.
+- Example: `ecd(C_65(1, 2, 5, 10, 15, 20)) = 7` (`EcdCirculants.ecdIndexEq_C65_1_2_5_10_15_20`).
+
+**Theorem 13** (`EcdCirculants.ecdIndexEq_twelve_regular_large`, 24 December 2026, `r = 3`). Every connected 12-regular circulant of odd order `n > 3360` has ecd index 7.
+
+- Classifying the orders of the six jumps shows that for `n > 3360` one of the following holds. The orders reduce to finitely many combinations, which are checked by the kernel (`sextCheck`).
+  - The jumps split into three pairs that generate subgroups of order greater than 32. In this case we use Theorem 11.
+  - Four jumps generate a subgroup of order at most 31. In this case we use Theorems 11 and 12.
+- For the latter, we give a colouring whose last class is a single 4-cycle for every connected 8-regular circulant of odd order `9 ≤ m ≤ 31` (`exists_quadColouring_le`).
+  - For `m ≤ 15` we use 56 tables. For `17 ≤ m ≤ 31` we give tables for 391 representatives under multiplication by units. The tables were found by CP-SAT.
+  - Both the correctness of the tables and that they cover all sets are checked by the Lean kernel.
+- For `43 < n ≤ 3360` some sets remain. The case `n ≤ 43` is settled by the results of v0.6.0.
+
 **The whole case `r = 2`, `n = 77`** (19 December 2026, now contained in Theorem 10).
 
 - The known results (including truth-mines #25 and #235) leave 365 connected sets. Under multiplication by units they fall into 14 classes.
@@ -180,13 +207,18 @@ So Conjecture 5 holds for connected circulants with `n = 77`, `r = 2`. For the o
   - these contain our Theorems 4, 5 and 6 and extend Theorem 3 (2 December). We checked the statements by reading their source (`Questions.lean`, `LargeStepOrders.lean`).
 - **Theorem 1 for `r ≥ 2`**, when published (1 December), gave new cases such as `C_25(1, 4, 6, 9)` and `C_35(1, 4, 6, 14)`. These are now also contained in truth-mines #235. For `n ≤ 16(r − 1)` none of the results above applies, and Theorem 1 still gives new cases there.
 - **vexpaer/justsomepaper** (`papers/diko-mazak-circulant-ecd`, Ximing Wang, 2 December, Lean, AI-assisted) proves Conjecture 5 for `n > 64(r − 1)` when each pair `(p1 < p2)` has `gcd(n, p1, p2) = 1` and is either a pair of units or satisfies `gcd(n, p2) ≥ 3` and `n / gcd(n, p2) ≥ 5`. For pairs not coprime to `n` it gives a construction with support 8 (a twisted torus). We found it on 15 December.
+- **chronoai-shining** ([issue #2 of the lean4human repository for Conjecture 5](https://github.com/lean4human/L4H-20261211-101748-3AA1-OddOrderCirculantEvenCycleDecompositionIndex/issues/2), 21 December, AI-assisted) proves the whole of Conjecture 5 for `r = 2` in writing.
+  - It starts from order 65 and extends the argument to all odd orders on the same day. For `n ≥ 77` it places the 4-cycles of two pairs coset by coset so that they do not meet. This approach is shared with the first half of the proof of Theorem 10.
+  - The last case is treated differently. When three jumps lie in a small subgroup, Theorem 10 uses column tables with 5 colours, while chronoai-shining places the 4-cycles split into two vertices each.
+  - It uses truth-mines #25 for the colourings of the 4-regular factors and the certificates of this repository for `n ≤ 63`. The lemmas on the case distinction and the placement are checked in Lean, and the assembly of the colouring is in writing.
+  - As of 24 December it contains no results for `r ≥ 3`.
 - **the-omega-institute/trureturing, issue #39947** (ElonSG, 4 December) is a report by an automated research agent. It states the following. Note that the report has not been reviewed by experts.
   - A paper proof of the `r = 1` case via 3-edge-colourings of an associated cubic graph.
   - An upper bound of `3r` colours in general, and the exact value `2r + 1` for Cartesian products of odd order.
   - Python certificate replays for all 11,506 connected circulants of degree at least 8 and order at most 35, and for 392 connected 4-regular circulants of order at most 73, in the latter with a canonical 4-cycle as one class.
 
   Our results for `r = 2` (`n ≤ 63`) and `r = 3` (`n ≤ 43`) overlap with their range `n ≤ 35`; ours are checked in Lean. https://github.com/the-omega-institute/trureturing/issues/39947
-- **lean4human** registered Conjecture 5 of Diko–Mazák (11 December) and their Question 2 as open problems for Lean proofs. As of 20 December we found no submitted proof.
+- **lean4human** registered Conjecture 5 of Diko–Mazák (11 December) and their Question 2 as open problems for Lean proofs. The repository for Conjecture 5 has the issue #2 of chronoai-shining mentioned above. As of 24 December we found no proof for general `r`.
 - **The SAT check mentioned in the proof sketch of Theorem 2**: we checked that `C_21(1,7)`, `C_27(1,9)`, `C_33(1,11)`, `C_39(1,13)` and `C_45(1,15)` have no 3-ecd with the following properties:
   - one colour class consists of 4-cycles `(x, x+a, x+a+b, x+b)`;
   - the other two classes alternate between the two jumps at every vertex.
@@ -278,6 +310,13 @@ The ecd index is formalized as in the paper (`EcdCirculants/Defs.lean`).
 | `LiftMain.lean` | one pair and one disconnected pair (`ecdIndexEq_two_of_lift`); Theorem 7 |
 | `TwistedColumn.lean` | class 2 of the twisted torus: at most 3 vertices per residue class mod `d`, also after multiplication by a unit |
 | `LiftTwisted.lean` | Theorem 8 |
+| `Blocks.lean`, `BlockShifts.lean`, `BlockMain.lean` | merging blocks of any size, placement by counting, Theorem 11 |
+| `BlockExample.lean` | one block and one pair; the infinite family with a subgroup of order 17 |
+| `BlockSmall.lean`, `BlockPair.lean` | Theorem 12 |
+| `BlockRows.lean`, `BlockQuad.lean` | tables for the orders 9, 11, 13, 15 and their check |
+| `BlockTransport.lean`, `BlockCert.lean`, `BlockCover.lean`, `QuadMain.lean` | tables for the orders 17 to 31, transfer by multiplication by units, and the check that all sets are covered |
+| `SextOrders.lean`, `SextCases.lean` | classification of the orders of six jumps |
+| `TwelvePairs.lean`, `TwelveQuad.lean`, `LargeTwelve.lean` | Theorem 13 |
 
 ## Computational evidence for the 4-regular case
 
@@ -371,18 +410,19 @@ By Theorem 10, Conjecture 5 holds for `r = 2`. The text of the proof is in [`doc
 The `r = 1` case is settled by tomato414941. For `r ≥ 3` Conjecture 5 is open, except for the following cases:
 
 - the cases covered by the results of Diko–Mazák, tomato414941 (including truth-mines #25 and #235) and vexpaer;
-- the cases covered by Theorem 1 and Theorems 3 to 6 above;
+- the cases covered by Theorem 1, Theorems 3 to 6 and Theorems 11 and 12 above;
+- the case `r = 3, n > 3360` (Theorem 13);
 - the cases covered by the exhaustive results for `r = 3, n ≤ 43`.
 
 By truth-mines #235, every open case with `r ≥ 3` has a jump of additive order at most `16(r − 1)`.
 
 ## Progress log
 
-Since v0.6.0 the work has been recorded day by day in [`docs/progress/`](docs/progress/) (in Japanese), including the plans, dead ends, corrections, and the time and usage spent. The scripts used there are in `computations/conjS/`, `computations/general/` and `computations/squares/`.
+Since v0.6.0 the work has been recorded day by day in [`docs/progress/`](docs/progress/) (in Japanese), including the plans, dead ends, corrections, and the time and usage spent. The scripts used there are in `computations/conjS/`, `computations/general/`, `computations/squares/` and `computations/general_r/`.
 
 ## Literature search
 
-We searched for earlier and parallel work on 1, 5, 15, 20 and 23 December 2026.
+We searched for earlier and parallel work on 1, 5, 15, 20, 23 and 24 December 2026.
 
 - The search covered arXiv, the web, GitHub (repositories, code, issues and pull requests), `google-deepmind/formal-conjectures`, the Left to Solve problem board and lean4human.
 - It found the following:
@@ -390,7 +430,9 @@ We searched for earlier and parallel work on 1, 5, 15, 20 and 23 December 2026.
   - 5 December: trureturing issue #39947;
   - 15 December: vexpaer/justsomepaper;
   - 20 December: pull requests #25 and #235 of tomato414941/truth-mines, the lean4human registrations, and further trureturing issues.
-- The search of 23 December found no other result on the remaining `r = 2` cases.
+  - 24 December: the written proof for `r = 2` by chronoai-shining (published 21 December).
+- For the search of 23 December we stated that no other result on the remaining `r = 2` cases was found. That search looked only at the main lean4human repository and missed the issue in the separate repository for Conjecture 5.
+- The search of 24 December found no result for `r ≥ 3` that contains Theorem 13.
 - Checks before 20 December looked only at the updates of tomato414941/circulant-even-cycle-decompositions and missed the truth-mines pull requests.
 - Note that the full texts of some related papers (such as those on `H`-colourings of 4-regular graphs by Malnegro, Ozeki and others, and a PhD thesis of Molinari) could not be obtained.
 
@@ -405,7 +447,7 @@ The search does not guarantee completeness. Please open an issue if a result her
 
 **What has been checked**
 
-- Every theorem in the section "Results" is checked by the Lean kernel. For the results of v0.5.0 and v0.6.0 and the result for `n = 77`, that the representatives exhaust all sets was checked in Python. Theorem 10 does not rely on this check. Note that the work has not been reviewed by experts.
+- Every theorem in the section "Results" is checked by the Lean kernel. For the results of v0.5.0 and v0.6.0 and the result for `n = 77`, that the representatives exhaust all sets was checked in Python. Theorems 10 and 13 do not rely on this check. Note that the work has not been reviewed by experts.
 - The faithfulness of the formal definitions to the paper is discussed in the section "Formal verification". Please report any discrepancy.
 
 ## References

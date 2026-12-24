@@ -1,0 +1,11 @@
+# Computations for general `r`
+
+- `placement_r.py`: numerical test of the placement of 4-cycles for `r` pairs.
+- `block_square.py`: CP-SAT search for colourings of `C_m(J)`, `|J| = 2s`, whose last class is one 4-cycle. Every solution is rechecked.
+- `mk_small_blocks.py`: writes `EcdCirculants/Instances/BlockTables.lean` (orders 9, 11, 13, 15, all 56 sets of 4 jumps).
+- `quad_certs.py`, `quad_certs.jsonl`: one colouring for each of the 391 classes of connected 4-sets, orders 17 to 31.
+- `mk_quad.py`: writes `EcdCirculants/Instances/Quad17.lean` to `Quad31.lean` from `quad_certs.jsonl`.
+- `residual_r3.py`: number of connected 6-sets left by the theorems, for given `n`.
+- `large_r3.py`: the orders of six jumps for which the theorems leave something, for all `n`. It led to the bound 3360.
+
+The Lean files check the tables and the coverage again in the kernel. The scripts are not part of the proof.
