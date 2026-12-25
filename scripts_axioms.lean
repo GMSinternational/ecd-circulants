@@ -93,3 +93,8 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_of_small_quadruple_index
 #print axioms EcdCirculants.sm4_lcm
 #print axioms EcdCirculants.ecdIndexEq_twelve_regular_large
+#print axioms EcdCirculants.exists_sparse_shifts
+#print axioms EcdCirculants.ecdIndexEq_of_pack
+#print axioms EcdCirculants.ecdIndexEq_of_pack3
+#print axioms EcdCirculants.ecdIndexEq_of_orderCheck
+#print axioms EcdCirculants.ecdIndexEq_twelve_regular

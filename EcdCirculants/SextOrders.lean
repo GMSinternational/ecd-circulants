@@ -8,7 +8,7 @@ Orders up to 31 are odd numbers from 3 to 31, and `33` stands for any larger ord
 orders in nondecreasing order, at most one of them equal to 3, one of the following holds:
 three disjoint pairs have least common multiples greater than 32 (`pm6`); four of the orders have
 pairwise least common multiples at most 32 (`quad6`); no order is large and the least common multiple
-of all six is at most 3360.
+of all six is at most 465 or equal to 945.
 -/
 
 namespace EcdCirculants
@@ -49,9 +49,10 @@ def quad6 (a b c d e f : ℕ) : Bool :=
     sm4 b d e f ||
     sm4 c d e f
 
-/-- The least common multiple of all six is small. -/
+/-- The least common multiple of all six is at most 465 or equal to 945. -/
 def low6 (a b c d e f : ℕ) : Bool :=
-  Nat.blt f 33 && Nat.ble (Nat.lcm (Nat.lcm (Nat.lcm (Nat.lcm (Nat.lcm a b) c) d) e) f) 3360
+  Nat.blt f 33 && (Nat.ble (Nat.lcm (Nat.lcm (Nat.lcm (Nat.lcm (Nat.lcm a b) c) d) e) f) 465 ||
+    Nat.beq (Nat.lcm (Nat.lcm (Nat.lcm (Nat.lcm (Nat.lcm a b) c) d) e) f) 945)
 
 /-- The statement for a given smallest order `a`. -/
 def sextCheck (a : ℕ) : Bool :=

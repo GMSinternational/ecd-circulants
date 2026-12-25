@@ -75,17 +75,19 @@ theorem ecdIndexEq_of_medium_quadruple {n q m a b : ℕ} (hn : n = q * m) (h17 :
 
 /-- **Four jumps that generate a subgroup of order 9 to 31, the pair of index `h`.** Let `n = q m`
 be odd with `q > 1` and `9 ≤ m ≤ 31`. If four of the six jumps generate the subgroup of order `m`,
-the other two generate the subgroup of index `h`, `gcd(h, q) = 1` and `q > 16 (h - 1)`, the ecd
-index is 7.
+the other two generate the subgroup of index `h`, `gcd(h, q) = 1`, and `q > 3 (h - 1)` or
+`q > 2 h` with `a` or `b` coprime to `q`, the ecd index is 7.
 
 **位数 9 から 31 の部分群を生成する4つのジャンプと、指数 `h` の対。** `n = q m` を奇数とし、`q > 1`、
 `9 ≤ m ≤ 31` とする。6つのジャンプのうち4つが位数 `m` の部分群を、残りの2つが指数 `h` の部分群を
-生成し、`gcd(h, q) = 1` と `q > 16 (h - 1)` が成り立つなら、ecd 指数は 7 である。 -/
+生成し、`gcd(h, q) = 1` であるとする。`q > 3 (h - 1)` であるか、または `q > 2 h` で `a, b` の一方が
+`q` と互いに素なら、ecd 指数は 7 である。 -/
 theorem ecdIndexEq_of_small_quadruple_index {n q m a b h : ℕ} (hn : n = q * m) (hq1 : 1 < q)
     (h9 : 9 ≤ m) (h31 : m ≤ 31) {L : Finset ℕ} (hL : L.card = 4)
     (hcon : ∀ t, t ∣ m → (∀ l ∈ L, t ∣ l) → t = 1) (hab : a ≠ b)
     (hd : Disjoint (L.image (q * ·)) {a, b}) (hJ : GoodJumps n (L.image (q * ·) ∪ {a, b}))
-    (hh : h = Nat.gcd (Nat.gcd n a) b) (hc : Nat.Coprime h q) (hq : 16 * (h - 1) < q) :
+    (hh : h = Nat.gcd (Nat.gcd n a) b) (hc : Nat.Coprime h q)
+    (hq : 3 * (h - 1) < q ∨ 2 * h < q ∧ (Nat.Coprime a q ∨ Nat.Coprime b q)) :
     EcdIndexEq (C n (L.image (q * ·) ∪ {a, b})) 7 := by
   have hmo : m % 2 = 1 := Nat.odd_iff.mp ((Nat.odd_mul.mp (hn ▸ hJ.odd)).2)
   obtain ⟨S, hS, ⟨F⟩⟩ := exists_quadColouring_le hmo h9 h31 hL (block_bounds hn hJ) hcon

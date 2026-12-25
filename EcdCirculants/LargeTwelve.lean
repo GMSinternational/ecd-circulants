@@ -3,12 +3,13 @@ import EcdCirculants.TwelveQuad
 import EcdCirculants.SextCases
 
 /-!
-# Conjecture 5 for 12-regular circulants (`r = 3`) of odd order greater than 3360
+# Conjecture 5 for 12-regular circulants (`r = 3`) of odd order greater than 465, except 945
 
 `ecdIndexEq_twelve_regular_large`.  By the finite statement in `SextOrders.lean`, the six jumps
 either split into three pairs that generate subgroups of order greater than 32
 (`ecdIndexEq_of_pair_orders`), or four of them generate a subgroup of order at most 31
-(`ecdIndexEq_of_medium_quadruple`, `ecdIndexEq_of_small_quadruple_index`), or `n ≤ 3360`.
+(`ecdIndexEq_of_medium_quadruple`, `ecdIndexEq_of_small_quadruple_index`), or `n ≤ 465`, or
+`n = 945`.
 -/
 
 namespace EcdCirculants
@@ -61,10 +62,9 @@ lemma three_mul_of_order {n x : ℕ} (h0 : 0 < x) (h2 : 2 * x < n) (h : n / Nat.
   rw [hc1, mul_one] at hc
   lia
 
-/-- If all orders of the jumps divide `M`, then `n ≤ M`. -/
-lemma le_of_orders_dvd {n M : ℕ} {J : Finset ℕ} (hn : 0 < n) (hM : 0 < M)
-    (hcon : ∀ t, t ∣ n → (∀ j ∈ J, t ∣ j) → t = 1) (h : ∀ j ∈ J, n / Nat.gcd n j ∣ M) : n ≤ M := by
-  refine Nat.le_of_dvd hM ?_
+/-- If all orders of the jumps divide `M`, then `n` divides `M`. -/
+lemma dvd_of_orders_dvd {n M : ℕ} {J : Finset ℕ} (hn : 0 < n)
+    (hcon : ∀ t, t ∣ n → (∀ j ∈ J, t ∣ j) → t = 1) (h : ∀ j ∈ J, n / Nat.gcd n j ∣ M) : n ∣ M := by
   have h2 : n / Nat.gcd n M = 1 := by
     refine hcon _ (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left _ _)) fun j hj => ?_
     have h3 : n / Nat.gcd n j ∣ Nat.gcd n M :=
@@ -93,7 +93,7 @@ lemma dvd_lcm6 (o : Fin 6 → ℕ) (i : Fin 6) : o i ∣
   · exact Nat.dvd_lcm_right _ _
 
 /-- The theorem for an enumeration of the jumps by nondecreasing order. -/
-lemma twelve_of_enum {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 3360 < n)
+lemma twelve_of_enum {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 465 < n) (h945 : n ≠ 945)
     (hcon : ∀ t, t ∣ n → (∀ j ∈ J, t ∣ j) → t = 1) (e o : Fin 6 → ℕ)
     (ho : ∀ i, o i = n / Nat.gcd n (e i)) (hinj : Function.Injective e) (heJ : ∀ i, e i ∈ J)
     (hsurj : ∀ j ∈ J, ∃ i, e i = j) (hmono : Monotone o) : EcdIndexEq (C n J) 7 := by
@@ -135,7 +135,7 @@ lemma twelve_of_enum {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 336
     rw [(cap_sm h1).1, (cap_sm h1).2, (cap_sm h6).1, (cap_sm h6).2, ho, ho, ho, ho] at hM
     exact quad_case hJ hbig hcon (hnd.map hinj) (hJl _ hl) hM
   · exfalso
-    simp only [low6, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at h
+    simp only [low6, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at h
     obtain ⟨h5, hle⟩ := h
     have hto : ∀ i, cap (o i) = o i := fun i =>
       cap_lt ((cap_mono (hmono (Fin.le_last i))).trans_lt h5)
@@ -143,18 +143,26 @@ lemma twelve_of_enum {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 336
     have hpos : 0 < Nat.lcm (Nat.lcm (Nat.lcm (Nat.lcm (Nat.lcm (o 0) (o 1)) (o 2)) (o 3)) (o 4))
         (o 5) := Nat.lcm_pos (Nat.lcm_pos (Nat.lcm_pos (Nat.lcm_pos (Nat.lcm_pos (ho0 0)
       (ho0 1)) (ho0 2)) (ho0 3)) (ho0 4)) (ho0 5)
-    have := le_of_orders_dvd hn hpos hcon fun j hj => by
+    have := dvd_of_orders_dvd hn hcon fun j hj => by
       obtain ⟨i, rfl⟩ := hsurj j hj
       rw [← ho]; exact dvd_lcm6 o i
-    exact absurd (this.trans hle) (not_le.mpr hbig)
+    rcases hle with hle | hle
+    · exact absurd ((Nat.le_of_dvd hpos this).trans hle) (not_le.mpr hbig)
+    · rw [hle] at this
+      obtain ⟨c, hc⟩ := this
+      rcases Nat.lt_or_ge c 3 with h2 | h2
+      · interval_cases c <;> lia
+      · have := Nat.mul_le_mul_left n h2
+        lia
 
-/-- **Conjecture 5 for `r = 3` and `n > 3360`.** Every connected 12-regular circulant of odd order
-`n > 3360` has ecd index 7.
+/-- **Conjecture 5 for `r = 3` and `n > 465`.** Every connected 12-regular circulant of odd order
+`n > 465` has ecd index 7.
 
-**`r = 3`、`n > 3360` の予想5。** 奇数位数 `n > 3360` の連結な12正則の巡回グラフの ecd 指数は、
+**`r = 3`、`n > 465` の予想5。** 奇数位数 `n > 465` の連結な12正則の巡回グラフの ecd 指数は、
 すべて 7 である。 -/
 theorem ecdIndexEq_twelve_regular_large {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
-    (hcard : J.card = 6) (hconn : (C n J).Connected) (hbig : 3360 < n) : EcdIndexEq (C n J) 7 := by
+    (hcard : J.card = 6) (hconn : (C n J).Connected) (hbig : 465 < n)
+    (h945 : n ≠ 945) : EcdIndexEq (C n J) 7 := by
   have hcon := fun t (ht : t ∣ n) (h : ∀ j ∈ J, t ∣ j) => eq_one_of_connected hJ hconn ht h
   have hsurj₀ : ∀ j ∈ J, ∃ i, J.orderEmbOfFin hcard i = j := fun j hj => by
     have : j ∈ Set.range (J.orderEmbOfFin hcard) := by
@@ -165,7 +173,7 @@ theorem ecdIndexEq_twelve_regular_large {n : ℕ} {J : Finset ℕ} (hJ : GoodJum
   have hmem₀ : ∀ i, e₀ i ∈ J := fun i => he ▸ J.orderEmbOfFin_mem hcard i
   have hs := Tuple.monotone_sort fun i => n / Nat.gcd n (e₀ i)
   generalize Tuple.sort (fun i => n / Nat.gcd n (e₀ i)) = τ at hs
-  exact twelve_of_enum hJ hbig hcon (fun i => e₀ (τ i)) _ (fun _ => rfl)
+  exact twelve_of_enum hJ hbig h945 hcon (fun i => e₀ (τ i)) _ (fun _ => rfl)
     (hinj₀.comp τ.injective) (fun i => hmem₀ _)
     (fun j hj => (hsurj₀ j hj).elim fun i hi => ⟨τ.symm i, by simpa using hi⟩) hs
 

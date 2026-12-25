@@ -12,11 +12,18 @@
   version is `10.5281/zenodo.24753741`.
 
 ### Added
-- **Theorem 13** (`ecdIndexEq_twelve_regular_large`): Conjecture 5 for `r = 3` and `n > 3360`.
+- **Theorem 14** (`ecdIndexEq_twelve_regular`, `TwelveRegular.lean`): every connected 12-regular circulant of odd order has ecd
+  index 7, that is, Conjecture 5 for `r = 3`. The orders 17 to 465 and 945 are settled by a finite computation in the kernel
+  (`Pack.lean`, `PackThree.lean`, `TwelveRules.lean`, `TwelveCover.lean`, `Instances/Pack*.lean`), including the check that no
+  set of jumps is missing.
+- `computations/general_r/pack_table.py`: writes `Instances/Pack*.lean`.
+- **Theorem 13** (`ecdIndexEq_twelve_regular_large`): Conjecture 5 for `r = 3` and odd `n > 465` except `n = 945` (first
+  version, 24 December: `n > 3360`).
 - **Theorem 11** (`ecdIndexEq_of_block_orders`, `ecdIndexEq_of_pair_orders`): blocks of jumps of any size, for general `r`. The
   case of pairs overlaps largely with truth-mines #235.
 - **Theorem 12** (`ecdIndexEq_of_block_and_connected_pair`, `ecdIndexEq_of_block_and_index_pair`): a block in a small subgroup
-  and a pair, for general `r`.
+  and a pair, for general `r`. The condition on the index `h` of the pair, first `q > 16 (h - 1)`, was weakened to `q > 3 (h - 1)`
+  (or `q > 2 h` if one of the two jumps is coprime to `q`) on 25 December.
 - `exists_quadColouring_le`: every connected 8-regular circulant of odd order 9 to 31 has a colouring whose last class lies on
   at most 4 vertices (56 tables and 391 representatives, coverage checked by the kernel).
 - `computations/general_r/`: search for the tables, generators of the Lean files, and counts of the remaining sets for `r = 3`.

@@ -12,9 +12,9 @@ This repository proves, in Lean 4 with Mathlib, several cases of **Conjecture 5*
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,
 > [arXiv:2611.41240](https://arxiv.org/abs/2611.41240) (30 November 2026).
 
-The main results are proofs of Conjecture 5 for `r = 2` (Theorem 10) and for `r = 3`, `n > 3360` (Theorem 13). For the other cases with `r ≥ 3` we establish some of them.
+The main results are proofs of Conjecture 5 for `r = 2` (Theorem 10) and for `r = 3` (Theorem 14). For `r ≥ 4` we establish some of the cases.
 
-The relation to other work published earlier is as follows (updated 24 December 2026).
+The relation to other work published earlier is as follows (updated 25 December 2026).
 
 - **The whole 4-regular case (`r = 1`)** was proved in Lean by tomato414941 ([circulant-even-cycle-decompositions](https://github.com/tomato414941/circulant-even-cycle-decompositions), published 1 December 2026, 15:47 UTC), about one hour before this repository. Our Corollary and Theorem 2 are special cases of it.
 - **Theorems 4, 5 and 6** are contained in results that the same author later proved in [tomato414941/truth-mines](https://github.com/tomato414941/truth-mines) (pull requests #25 of 10 December and #235 of 12 December). We published Theorems 4 to 6 from 14 to 17 December without knowing them, and found the two pull requests on 20 December.
@@ -22,9 +22,9 @@ The relation to other work published earlier is as follows (updated 24 December 
 - **The whole case `r = 2`** was proved in writing by chronoai-shining, published on 21 December ([issue #2 at lean4human](https://github.com/lean4human/L4H-20261211-101748-3AA1-OddOrderCirculantEvenCycleDecompositionIndex/issues/2)), two days before Theorem 10 (23 December).
   - That proof uses the colourings of truth-mines #25 and the certificates of this repository for `n ≤ 63`. Some of its lemmas, such as the case distinction on the orders, are checked in Lean.
   - We obtained Theorem 10 independently of that proof, and found it on 24 December. The README of 23 December and v0.8.0 stated that no other work containing the whole case `r = 2` had been found; this was an error caused by an oversight in our search.
-- Our search up to 24 December found no other work containing the following parts:
+- Our search up to 25 December found no other work containing the following parts:
   - a Lean proof of the whole case `r = 2` (Theorem 10);
-  - the whole case `r = 3`, `n > 3360` (Theorem 13), and Theorems 11 and 12, which use blocks of more than two jumps;
+  - the whole case `r = 3` (Theorem 14), and Theorems 11 and 12, which use blocks of more than two jumps;
   - Theorem 1 when `n ≤ 16(r − 1)`;
   - the exhaustive Lean-checked results for `r = 2, n ≤ 63` and `r = 3, n ≤ 43`;
   - Theorems 7 and 8 for the sets that truth-mines leaves open;
@@ -170,21 +170,32 @@ We found no result containing the first two examples, including truth-mines. How
 - The case of pairs is mostly contained in the theorem `circulant_4r_paired_blocks_ecdIndex` of truth-mines #235. #235 covers the case where the orders of all pairs are greater than `32(r − 1)`, and the case where the indices of the pairs have a common multiple `G` that divides `n` and satisfies `16(r − 1)G < n`. What Theorem 11 extends is the constant in that condition.
 - Example: let `q` be odd and `n = 17q`. If `a`, `b` are different from `q, 2q, 3q, 4q` and generate a subgroup of order greater than 16, then `C_n(q, 2q, 3q, 4q, a, b)` has ecd index 7 (`EcdCirculants.ecdIndexEq_of_seventeen`). In every splitting of these six jumps, some pair lies in the subgroup of order 17, so the conditions that use only pairs do not apply.
 
-**Theorem 12** (24 December 2026, general `r`). Let `n = q m` be odd with `q > 1` and `m ≥ 9`. Suppose that `C_m(L)` has a local colouring with `|L|` classes and a last class on at most 4 vertices. For the other two jumps `a`, `b` put `h = gcd(n, a, b)`. If `h` is coprime to `q` and `q > 16(h − 1)`, then `C_n(qL ∪ {a, b})` has ecd index `|L| + 3` (`EcdCirculants.ecdIndexEq_of_block_and_index_pair`).
+**Theorem 12** (24 December 2026, general `r`). Let `n = q m` be odd with `q > 1` and `m ≥ 9`. Suppose that `C_m(L)` has a local colouring with `|L|` classes and a last class on at most 4 vertices. For the other two jumps `a`, `b` put `h = gcd(n, a, b)`. Suppose that `h` is coprime to `q`. If `q > 3(h − 1)`, or if `q > 2h` and one of `a`, `b` is coprime to `q`, then `C_n(qL ∪ {a, b})` has ecd index `|L| + 3` (`EcdCirculants.ecdIndexEq_of_block_and_index_pair`).
 
 - In particular, if `a` and `b` generate everything (`h = 1`), `q > 1` is enough (`EcdCirculants.ecdIndexEq_of_block_and_connected_pair`).
+- The version of 24 December had the condition `q > 16(h − 1)`. On 25 December we weakened it by choosing the base points of the 4-cycles so that their differences modulo `q` are neither `0` nor `± a` (`exists_thin_shifts`, `exists_sparse_shifts`).
 - The 4-cycles of the pair have at most two vertices in every coset of the subgroup of order `m`. Hence, if `2 · 4 < m`, the 4-cycle of the block can be placed coset by coset. For `h = 1`, the bound "at most two vertices" also appears in the proof of chronoai-shining for `r = 2` mentioned above.
 - Example: `ecd(C_65(1, 2, 5, 10, 15, 20)) = 7` (`EcdCirculants.ecdIndexEq_C65_1_2_5_10_15_20`).
 
-**Theorem 13** (`EcdCirculants.ecdIndexEq_twelve_regular_large`, 24 December 2026, `r = 3`). Every connected 12-regular circulant of odd order `n > 3360` has ecd index 7.
+**Theorem 13** (`EcdCirculants.ecdIndexEq_twelve_regular_large`, 24 December 2026, improved on 25 December, `r = 3`). Let `n > 465` be odd and different from 945. Every connected 12-regular circulant of order `n` has ecd index 7.
 
-- Classifying the orders of the six jumps shows that for `n > 3360` one of the following holds. The orders reduce to finitely many combinations, which are checked by the kernel (`sextCheck`).
+- The version of 24 December had the condition `n > 3360`. The weaker condition in Theorem 12 extends the range.
+- Classifying the orders of the six jumps shows that for these `n` one of the following holds. The orders reduce to finitely many combinations, which are checked by the kernel (`sextCheck`).
   - The jumps split into three pairs that generate subgroups of order greater than 32. In this case we use Theorem 11.
   - Four jumps generate a subgroup of order at most 31. In this case we use Theorems 11 and 12.
 - For the latter, we give a colouring whose last class is a single 4-cycle for every connected 8-regular circulant of odd order `9 ≤ m ≤ 31` (`exists_quadColouring_le`).
   - For `m ≤ 15` we use 56 tables. For `17 ≤ m ≤ 31` we give tables for 391 representatives under multiplication by units. The tables were found by CP-SAT.
   - Both the correctness of the tables and that they cover all sets are checked by the Lean kernel.
-- For `43 < n ≤ 3360` some sets remain. The case `n ≤ 43` is settled by the results of v0.6.0.
+
+**Theorem 14** (`EcdCirculants.ecdIndexEq_twelve_regular`, 25 December 2026, `r = 3`). Every connected 12-regular circulant of odd order has ecd index 7. That is, Conjecture 5 holds for `r = 3`.
+
+- The orders outside the range of Theorem 13, `17 ≤ n ≤ 465` and `n = 945`, are reduced to a finite computation, all of which is checked by the Lean kernel.
+  - We split the six jumps into three pairs and place the 4-cycles of the pairs one after another, each at the first position that is free. We place the 4-cycles of the first two pairs and keep the number of their vertices in every coset of the subgroup of the last pair at most `(m − 1)/4`, where `m` is the order of that subgroup. Then the 4-cycles of the last pair can be placed as well (`packOK`, `ecdIndexEq_of_pack`).
+  - This method fails only for 18 combinations of orders with `n = 45, 75, 105, 165, 195, 231, 273, 315, 429`. For these we place the 4-cycles of all three pairs directly (`pack3OK`, `ecdIndexEq_of_pack3`).
+  - For every `n` there are finitely many combinations of the orders of the six jumps. We multiply by a unit so that one jump becomes a divisor of `n`, and go through all choices of jumps with the given orders.
+  - That no combination of orders and no choice of jumps is missing is also checked by the kernel (`orderCheck`, `ecdIndexEq_of_orderCheck`).
+- For `n = 13, 15` we use four certificates of v0.6.0.
+- The proof relies neither on the results of truth-mines nor on the coverage check in Python of v0.6.0.
 
 **The whole case `r = 2`, `n = 77`** (19 December 2026, now contained in Theorem 10).
 
@@ -211,14 +222,14 @@ So Conjecture 5 holds for connected circulants with `n = 77`, `r = 2`. For the o
   - It starts from order 65 and extends the argument to all odd orders on the same day. For `n ≥ 77` it places the 4-cycles of two pairs coset by coset so that they do not meet. This approach is shared with the first half of the proof of Theorem 10.
   - The last case is treated differently. When three jumps lie in a small subgroup, Theorem 10 uses column tables with 5 colours, while chronoai-shining places the 4-cycles split into two vertices each.
   - It uses truth-mines #25 for the colourings of the 4-regular factors and the certificates of this repository for `n ≤ 63`. The lemmas on the case distinction and the placement are checked in Lean, and the assembly of the colouring is in writing.
-  - As of 24 December it contains no results for `r ≥ 3`.
+  - As of 25 December it contains no results for `r ≥ 3`.
 - **the-omega-institute/trureturing, issue #39947** (ElonSG, 4 December) is a report by an automated research agent. It states the following. Note that the report has not been reviewed by experts.
   - A paper proof of the `r = 1` case via 3-edge-colourings of an associated cubic graph.
   - An upper bound of `3r` colours in general, and the exact value `2r + 1` for Cartesian products of odd order.
   - Python certificate replays for all 11,506 connected circulants of degree at least 8 and order at most 35, and for 392 connected 4-regular circulants of order at most 73, in the latter with a canonical 4-cycle as one class.
 
   Our results for `r = 2` (`n ≤ 63`) and `r = 3` (`n ≤ 43`) overlap with their range `n ≤ 35`; ours are checked in Lean. https://github.com/the-omega-institute/trureturing/issues/39947
-- **lean4human** registered Conjecture 5 of Diko–Mazák (11 December) and their Question 2 as open problems for Lean proofs. The repository for Conjecture 5 has the issue #2 of chronoai-shining mentioned above. As of 24 December we found no proof for general `r`.
+- **lean4human** registered Conjecture 5 of Diko–Mazák (11 December) and their Question 2 as open problems for Lean proofs. The repository for Conjecture 5 has the issue #2 of chronoai-shining mentioned above. As of 25 December we found no proof for general `r`.
 - **The SAT check mentioned in the proof sketch of Theorem 2**: we checked that `C_21(1,7)`, `C_27(1,9)`, `C_33(1,11)`, `C_39(1,13)` and `C_45(1,15)` have no 3-ecd with the following properties:
   - one colour class consists of 4-cycles `(x, x+a, x+a+b, x+b)`;
   - the other two classes alternate between the two jumps at every vertex.
@@ -317,6 +328,9 @@ The ecd index is formalized as in the paper (`EcdCirculants/Defs.lean`).
 | `BlockTransport.lean`, `BlockCert.lean`, `BlockCover.lean`, `QuadMain.lean` | tables for the orders 17 to 31, transfer by multiplication by units, and the check that all sets are covered |
 | `SextOrders.lean`, `SextCases.lean` | classification of the orders of six jumps |
 | `TwelvePairs.lean`, `TwelveQuad.lean`, `LargeTwelve.lean` | Theorem 13 |
+| `Pack.lean`, `PackThree.lean` | the procedure that places 4-cycles one after another, and the proof that it is correct |
+| `TwelveRules.lean`, `TwelveCover.lean`, `Instances/Pack*.lean` | checks for each combination of orders, and the check that all sets are covered |
+| `TwelveRegular.lean` | Theorem 14 |
 
 ## Computational evidence for the 4-regular case
 
@@ -372,7 +386,7 @@ The related files are as follows.
 - `computations/certs/r3_n13_43.jsonl` contains the certificates, found with CP-SAT.
 - `computations/coverage.py 3 43 computations/certs/r3_n13_43.jsonl` re-checks them independently and checks coverage. Its output is `computations/certs/r3_coverage_check.txt` (0 failures, 0 uncovered sets). As for `r = 2`, that no set is missed is checked in Python.
 
-So **Conjecture 5 holds for `r = 3` and all odd `n ≤ 43`**. The truth-mines results apply for `n > 32`. Our search up to 20 December found no other Lean result for `n ≤ 32`.
+So **Conjecture 5 holds for `r = 3` and all odd `n ≤ 43`**. This range is now contained in Theorem 14. The truth-mines results apply for `n > 32`. Our search up to 20 December found no other Lean result for `n ≤ 32`.
 
 The whole procedure is run by `computations/watchdog_r.ps1 -R 3 -NMAX 43`, in the following order:
 
@@ -407,14 +421,12 @@ By Theorem 10, Conjecture 5 holds for `r = 2`. The text of the proof is in [`doc
 
 ## Open cases
 
-The `r = 1` case is settled by tomato414941. For `r ≥ 3` Conjecture 5 is open, except for the following cases:
+The `r = 1` case is settled by tomato414941, `r = 2` by Theorem 10 and `r = 3` by Theorem 14. For `r ≥ 4` Conjecture 5 is open, except for the following cases:
 
 - the cases covered by the results of Diko–Mazák, tomato414941 (including truth-mines #25 and #235) and vexpaer;
-- the cases covered by Theorem 1, Theorems 3 to 6 and Theorems 11 and 12 above;
-- the case `r = 3, n > 3360` (Theorem 13);
-- the cases covered by the exhaustive results for `r = 3, n ≤ 43`.
+- the cases covered by Theorem 1, Theorems 3 to 6 and Theorems 11 and 12 above.
 
-By truth-mines #235, every open case with `r ≥ 3` has a jump of additive order at most `16(r − 1)`.
+By truth-mines #235, every open case with `r ≥ 4` has a jump of additive order at most `16(r − 1)`.
 
 ## Progress log
 
@@ -422,7 +434,7 @@ Since v0.6.0 the work has been recorded day by day in [`docs/progress/`](docs/pr
 
 ## Literature search
 
-We searched for earlier and parallel work on 1, 5, 15, 20, 23 and 24 December 2026.
+We searched for earlier and parallel work on 1, 5, 15, 20, 23, 24 and 25 December 2026.
 
 - The search covered arXiv, the web, GitHub (repositories, code, issues and pull requests), `google-deepmind/formal-conjectures`, the Left to Solve problem board and lean4human.
 - It found the following:
@@ -432,7 +444,7 @@ We searched for earlier and parallel work on 1, 5, 15, 20, 23 and 24 December 20
   - 20 December: pull requests #25 and #235 of tomato414941/truth-mines, the lean4human registrations, and further trureturing issues.
   - 24 December: the written proof for `r = 2` by chronoai-shining (published 21 December).
 - For the search of 23 December we stated that no other result on the remaining `r = 2` cases was found. That search looked only at the main lean4human repository and missed the issue in the separate repository for Conjecture 5.
-- The search of 24 December found no result for `r ≥ 3` that contains Theorem 13.
+- The searches of 24 and 25 December found no result for `r ≥ 3` that contains Theorem 13 or 14.
 - Checks before 20 December looked only at the updates of tomato414941/circulant-even-cycle-decompositions and missed the truth-mines pull requests.
 - Note that the full texts of some related papers (such as those on `H`-colourings of 4-regular graphs by Malnegro, Ozeki and others, and a PhD thesis of Molinari) could not be obtained.
 
@@ -447,7 +459,7 @@ The search does not guarantee completeness. Please open an issue if a result her
 
 **What has been checked**
 
-- Every theorem in the section "Results" is checked by the Lean kernel. For the results of v0.5.0 and v0.6.0 and the result for `n = 77`, that the representatives exhaust all sets was checked in Python. Theorems 10 and 13 do not rely on this check. Note that the work has not been reviewed by experts.
+- Every theorem in the section "Results" is checked by the Lean kernel. For the results of v0.5.0 and v0.6.0 and the result for `n = 77`, that the representatives exhaust all sets was checked in Python. Theorems 10, 13 and 14 do not rely on this check. Note that the work has not been reviewed by experts.
 - The faithfulness of the formal definitions to the paper is discussed in the section "Formal verification". Please report any discrepancy.
 
 ## References

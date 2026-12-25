@@ -60,3 +60,17 @@ import EcdCirculants.SextCases
 import EcdCirculants.TwelvePairs
 import EcdCirculants.TwelveQuad
 import EcdCirculants.LargeTwelve
+import EcdCirculants.Pack
+import EcdCirculants.PackThree
+import EcdCirculants.TwelveRules
+import EcdCirculants.TwelveCover
+import EcdCirculants.Instances.PackA
+import EcdCirculants.Instances.PackB
+import EcdCirculants.Instances.PackC
+import EcdCirculants.Instances.PackD
+import EcdCirculants.Instances.PackE
+import EcdCirculants.Instances.PackF
+import EcdCirculants.Instances.PackG
+import EcdCirculants.Instances.PackH
+import EcdCirculants.Instances.PackEasy
+import EcdCirculants.TwelveRegular

@@ -4,21 +4,27 @@ import EcdCirculants.QuadMain
 
 namespace EcdCirculants
 
-/-- Four jumps that generate a subgroup of order at most 31, for `n > 3360`. -/
-lemma quad_case {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 3360 < n)
+/-- Four jumps that generate a subgroup of order `m ≤ 31`, and two that generate a subgroup of
+index `h`, where one of the placement theorems applies to `m` and `h`. -/
+lemma quad_core {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
     (hcon : ∀ t, t ∣ n → (∀ j ∈ J, t ∣ j) → t = 1)
     (hnd : [x₁, x₂, y₁, y₂, y₃, y₄].Nodup) (hJe : J = [x₁, x₂, y₁, y₂, y₃, y₄].toFinset)
     (hM : Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁) (n / Nat.gcd n y₂)) (n / Nat.gcd n y₃))
-      (n / Nat.gcd n y₄) ≤ 31) : EcdIndexEq (C n J) 7 := by
+      (n / Nat.gcd n y₄) ≤ 31)
+    (H : ∀ q m h, n = q * m → m = Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁) (n / Nat.gcd n y₂))
+      (n / Nat.gcd n y₃)) (n / Nat.gcd n y₄) → h = Nat.gcd (Nat.gcd n x₁) x₂ → Nat.Coprime h q →
+        h ∣ m → 9 ≤ m → 17 ≤ m ∧ 16 < n / h ∨ 1 < q ∧ (3 * (h - 1) < q ∨
+          2 * h < q ∧ (Nat.Coprime x₁ q ∨ Nat.Coprime x₂ q))) : EcdIndexEq (C n J) 7 := by
   classical
-  have hn : 0 < n := by lia
+  have hn : 0 < n := Nat.pos_of_ne_zero fun h => by
+    have := hJ.odd; rw [h] at this; exact absurd this (by decide)
   have hmem : ∀ y, y ∈ J ↔ y = x₁ ∨ y = x₂ ∨ y = y₁ ∨ y = y₂ ∨ y = y₃ ∨ y = y₄ := fun y => by
     rw [hJe]; simp
   have g1 : Nat.gcd (Nat.gcd n y₁) y₂ ∣ n := (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_left _ _)
   have g2 : Nat.gcd (Nat.gcd (Nat.gcd n y₁) y₂) y₃ ∣ n := (Nat.gcd_dvd_left _ _).trans g1
-  rw [← pair_order hn, ← next_order hn g1, ← next_order hn g2] at hM
+  rw [← pair_order hn, ← next_order hn g1, ← next_order hn g2] at hM H
   obtain ⟨q, hq⟩ : ∃ q, q = Nat.gcd (Nat.gcd (Nat.gcd (Nat.gcd n y₁) y₂) y₃) y₄ := ⟨_, rfl⟩
-  rw [← hq] at hM
+  rw [← hq] at hM H
   have q4 : q ∣ y₄ := hq ▸ Nat.gcd_dvd_right _ _
   have q3' : q ∣ Nat.gcd (Nat.gcd (Nat.gcd n y₁) y₂) y₃ := hq ▸ Nat.gcd_dvd_left _ _
   have q3 : q ∣ y₃ := q3'.trans (Nat.gcd_dvd_right _ _)
@@ -28,7 +34,8 @@ lemma quad_case {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : G
   have q1 : q ∣ y₁ := q1'.trans (Nat.gcd_dvd_right _ _)
   obtain ⟨m, hm⟩ : q ∣ n := q1'.trans (Nat.gcd_dvd_left _ _)
   have hq0 : 0 < q := Nat.pos_of_ne_zero fun h => by rw [h, zero_mul] at hm; lia
-  have hm31 : m ≤ 31 := by rwa [hm, Nat.mul_div_cancel_left _ hq0] at hM
+  have hmq : n / q = m := by rw [hm, Nat.mul_div_cancel_left _ hq0]
+  have hm31 : m ≤ 31 := hmq ▸ hM
   have hmo : m % 2 = 1 := Nat.odd_iff.mp ((Nat.odd_mul.mp (hm ▸ hJ.odd)).2)
   obtain ⟨l₁, rfl⟩ := q1
   obtain ⟨l₂, rfl⟩ := q2
@@ -89,19 +96,63 @@ lemma quad_case {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : G
     · exact (Nat.gcd_dvd_left _ _).trans h1
     · exact (Nat.gcd_dvd_left _ _).trans h2
     all_goals exact (Nat.gcd_dvd_right _ _).trans (Nat.dvd_mul_right _ _)
-  have hhm : h ≤ m := Nat.le_of_dvd (by lia) (hcop.dvd_of_dvd_mul_left (hm ▸ hn'))
+  have hhd : h ∣ m := hcop.dvd_of_dvd_mul_left (hm ▸ hn')
+  have hH := H q m h hm hmq.symm hh hcop hhd h9
   rw [← hU]
+  rcases hH with ⟨h17, h16⟩ | ⟨hq1, hqh⟩
+  · exact ecdIndexEq_of_medium_quadruple hm h17 hm31 hL hcL a1 hd (hU.symm ▸ hJ) (hh ▸ h16)
+  · exact ecdIndexEq_of_small_quadruple_index hm hq1 h9 hm31 hL hcL a1 hd (hU.symm ▸ hJ) hh
+      hcop hqh
+
+/-- Four jumps that generate a subgroup of order at most 31, for `n > 465`. -/
+lemma quad_case {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 465 < n)
+    (hcon : ∀ t, t ∣ n → (∀ j ∈ J, t ∣ j) → t = 1)
+    (hnd : [x₁, x₂, y₁, y₂, y₃, y₄].Nodup) (hJe : J = [x₁, x₂, y₁, y₂, y₃, y₄].toFinset)
+    (hM : Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁) (n / Nat.gcd n y₂)) (n / Nat.gcd n y₃))
+      (n / Nat.gcd n y₄) ≤ 31) : EcdIndexEq (C n J) 7 := by
+  refine quad_core hJ hcon hnd hJe hM fun q m h hm hmM hh hcop hhd h9 => ?_
+  have hm31 : m ≤ 31 := hmM ▸ hM
+  have hhm : h ≤ m := Nat.le_of_dvd (by lia) hhd
+  have hn' : h ∣ n := hhd.trans ⟨q, by rw [hm, mul_comm]⟩
+  have hmo : m % 2 = 1 := Nat.odd_iff.mp ((Nat.odd_mul.mp (hm ▸ hJ.odd)).2)
+  have hqo : q % 2 = 1 := Nat.odd_iff.mp ((Nat.odd_mul.mp (hm ▸ hJ.odd)).1)
   by_cases h15 : m ≤ 15
-  · have hq224 : 224 < q := by
+  · have hq31 : 31 < q := by
       by_contra hle
       have := Nat.mul_le_mul (not_lt.mp hle) h15
       lia
-    exact ecdIndexEq_of_small_quadruple_index hm (by lia) h9 hm31 hL hcL a1 hd (hU.symm ▸ hJ) hh
-      hcop (by lia)
-  · refine ecdIndexEq_of_medium_quadruple hm (by lia) hm31 hL hcL a1 hd (hU.symm ▸ hJ) ?_
-    rw [← hh]
+    have hqh : 3 * (h - 1) < q ∨ 2 * h < q ∧ (Nat.Coprime x₁ q ∨ Nat.Coprime x₂ q) := by
+      by_cases h3 : 3 * (h - 1) < q
+      · exact Or.inl h3
+      have hmq : 465 < q * m := hm ▸ hbig
+      have hm15 : m = 15 := by
+        by_contra hne
+        have h13 : m ≤ 13 := by lia
+        have := Nat.mul_le_mul (show q ≤ 35 by lia) h13
+        lia
+      have hh15 : h = 15 := by
+        subst hm15
+        have h12 : 12 ≤ h := by lia
+        interval_cases h <;> first | rfl | exact absurd hhd (by decide)
+      subst hh15
+      have hq : q = 37 ∨ q = 41 := by
+        have hq42 : q ≤ 42 := by lia
+        interval_cases q <;> first | (left; rfl) | (right; rfl) | exact absurd hcop (by decide) | lia
+      have hp : q.Prime := by rcases hq with rfl | rfl <;> decide +kernel
+      refine Or.inr ⟨by lia, ?_⟩
+      by_contra hcon'
+      rw [not_or, Nat.coprime_comm, hp.coprime_iff_not_dvd, not_not, Nat.coprime_comm (n := x₂),
+        hp.coprime_iff_not_dvd, not_not] at hcon'
+      have hqd : q ∣ 15 := by
+        rw [hh]; exact Nat.dvd_gcd (Nat.dvd_gcd ⟨m, hm⟩ hcon'.1) hcon'.2
+      have := Nat.le_of_dvd (by norm_num) hqd
+      lia
+    exact Or.inr ⟨by lia, hqh⟩
+  · refine Or.inl ⟨by lia, ?_⟩
     by_contra hle
-    have := Nat.mul_le_mul (not_lt.mp hle) (hhm.trans hm31)
+    have ho : n / h % 2 = 1 :=
+      Nat.odd_iff.mp (hJ.odd.of_dvd_nat (Nat.div_dvd_of_dvd hn'))
+    have := Nat.mul_le_mul (show n / h ≤ 15 by lia) (hhm.trans hm31)
     rw [Nat.div_mul_cancel hn'] at this
     lia
 
