@@ -46,6 +46,8 @@ import EcdCirculants.Instances.SmallEight
 import EcdCirculants.Blocks
 import EcdCirculants.BlockShifts
 import EcdCirculants.BlockMain
+import EcdCirculants.VertexShifts
+import EcdCirculants.BlockMainB
 import EcdCirculants.BlockExample
 import EcdCirculants.BlockSmall
 import EcdCirculants.BlockRows

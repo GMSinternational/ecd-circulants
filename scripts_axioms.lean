@@ -98,3 +98,5 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_of_pack3
 #print axioms EcdCirculants.ecdIndexEq_of_orderCheck
 #print axioms EcdCirculants.ecdIndexEq_twelve_regular
+#print axioms EcdCirculants.ecdIndexEq_of_block_indices
+#print axioms EcdCirculants.ecdIndexEq_of_pair_indices
