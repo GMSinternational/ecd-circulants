@@ -114,3 +114,4 @@ import EcdCirculants
 #print axioms EcdCirculants.avoidsTwo_of_two_blocks
 #print axioms EcdCirculants.avoidsTwo_of_doubled_pair
 #print axioms EcdCirculants.avoidsTwo_twelve_large
+#print axioms EcdCirculants.avoidsTwo_twelve_small

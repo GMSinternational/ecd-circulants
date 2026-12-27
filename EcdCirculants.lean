@@ -60,6 +60,8 @@ import EcdCirculants.StrongTwo
 import EcdCirculants.StrongTwoMain
 import EcdCirculants.DoubledPair
 import EcdCirculants.StrongThreeLarge
+import EcdCirculants.SixCover
+import EcdCirculants.StrongThreeSmall
 import EcdCirculants.BlockExample
 import EcdCirculants.BlockSmall
 import EcdCirculants.BlockRows

@@ -208,7 +208,7 @@ Diko と Mazák は、この予想を次の場合に証明している。
 
 - したがって、各 `r` について、有限個の巡回グラフでこの性質を確かめれば、その `r` の予想5が従う（`EcdCirculants.strongFor_of_small_orders`）。
 - ただし `orderBound r` は非常に大きい。`r = 2` で約 `2^1752`、`r = 3` では2進で約7万4千桁の数である。帰着した有限個の場合を、そのまま計算機で調べることはできない。
-- `s = 1` と `s = 2` の場合は、すべての奇数位数（5を除く）について証明した（`EcdCirculants.strongFor_one`、`EcdCirculants.strongFor_two`）。`s = 3` の場合は、945を除く奇数 `n > 465` について証明した（`EcdCirculants.avoidsTwo_twelve_large`）。残る `13 ≤ n ≤ 465` と `n = 945` は、まだ証明していない。これが示せれば、`r = 4` の予想5が、十分大きいすべての奇数 `n` で成り立つことになる。
+- `s = 1` と `s = 2` の場合は、すべての奇数位数（5を除く）について証明した（`EcdCirculants.strongFor_one`、`EcdCirculants.strongFor_two`）。`s = 3` の場合は、`n ≤ 23` の奇数（`EcdCirculants.avoidsTwo_twelve_small`）と、945を除く奇数 `n > 465`（`EcdCirculants.avoidsTwo_twelve_large`）について証明した。残る `25 ≤ n ≤ 465` と `n = 945` は、まだ証明していない。これが示せれば、`r = 4` の予想5が、十分大きいすべての奇数 `n` で成り立つことになる。
   - `s = 2` の証明では、位数を定理10と同じように場合分けする。最後の類が `n/2` 個より少ない頂点に収まれば、平行移動によって2頂点を避けられる。
   - 3つのジャンプが位数7から15の部分群に入る場合は、そのうち2つに `s = 1` の結果を使い、残りの2つの4サイクルを、どの剰余類にも2点以下しか入らないように置く（`EcdCirculants.avoidsTwo_of_sparse`）。
   - `n ≤ 31` では定理13の表を使う。`n = 33, 39, 45` のほぼすべての組と、`n = 75` の一部の組は、2つの対の4サイクルを順に置く計算をカーネルで検査した（`QuadCheck.lean`）。
@@ -360,6 +360,7 @@ ecd 指数は、論文と同じように形式化した（`EcdCirculants/Defs.le
 | `AvoidTwo.lean`、`LargeOrder.lean`、`StrongOne.lean` | 定理15と、その `s = 1` の場合 |
 | `PairsColouring.lean`、`QuadCheck.lean`、`StrongTwo.lean`、`StrongTwoMain.lean` | 定理15の `s = 2` の場合 |
 | `DoubledPair.lean`、`StrongThreeLarge.lean` | 定理15の `s = 3`、`n > 465` の場合 |
+| `SixCover.lean`、`StrongThreeSmall.lean`、`Instances/Six13.lean` から `Six23.lean` | 定理15の `s = 3`、`n ≤ 23` の場合（100個の表と、すべての組を尽くすことの検査） |
 
 ## 4正則の場合の計算による裏付け
 
