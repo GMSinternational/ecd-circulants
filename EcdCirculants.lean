@@ -48,6 +48,12 @@ import EcdCirculants.BlockShifts
 import EcdCirculants.BlockMain
 import EcdCirculants.VertexShifts
 import EcdCirculants.BlockMainB
+import EcdCirculants.EcdToLocal
+import EcdCirculants.ThinPairs
+import EcdCirculants.Reduction
+import EcdCirculants.AvoidTwo
+import EcdCirculants.LargeOrder
+import EcdCirculants.StrongOne
 import EcdCirculants.BlockExample
 import EcdCirculants.BlockSmall
 import EcdCirculants.BlockRows

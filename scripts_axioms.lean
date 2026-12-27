@@ -100,3 +100,10 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_twelve_regular
 #print axioms EcdCirculants.ecdIndexEq_of_block_indices
 #print axioms EcdCirculants.ecdIndexEq_of_pair_indices
+#print axioms EcdCirculants.exists_blockColouring_of_hasKEcd
+#print axioms EcdCirculants.ecdIndexEq_of_large_pairs_over
+#print axioms EcdCirculants.avoidsTwo_of_large_pairs_over
+#print axioms EcdCirculants.avoidsTwo_of_orderBound_le
+#print axioms EcdCirculants.ecdIndexEq_of_orderBound_le
+#print axioms EcdCirculants.strongFor_of_small_orders
+#print axioms EcdCirculants.strongFor_one

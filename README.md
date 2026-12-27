@@ -12,9 +12,9 @@ This repository proves, in Lean 4 with Mathlib, several cases of **Conjecture 5*
 > A. Diko and J. Mazák, *Even cycle decompositions of small regular graphs*,
 > [arXiv:2611.41240](https://arxiv.org/abs/2611.41240) (30 November 2026).
 
-The main results are proofs of Conjecture 5 for `r = 2` (Theorem 10) and for `r = 3` (Theorem 14). For `r ≥ 4` we establish some of the cases.
+The main results are proofs of Conjecture 5 for `r = 2` (Theorem 10) and for `r = 3` (Theorem 14). For `r ≥ 4` we establish some of the cases. We also show that, for every `r`, a property slightly stronger than Conjecture 5 is reduced to a check for finitely many `n` (Theorem 15).
 
-The relation to other work published earlier is as follows (updated 25 December 2026).
+The relation to other work published earlier is as follows (updated 27 December 2026).
 
 - **The whole 4-regular case (`r = 1`)** was proved in Lean by tomato414941 ([circulant-even-cycle-decompositions](https://github.com/tomato414941/circulant-even-cycle-decompositions), published 1 December 2026, 15:47 UTC), about one hour before this repository. Our Corollary and Theorem 2 are special cases of it.
 - **Theorems 4, 5 and 6** are contained in results that the same author later proved in [tomato414941/truth-mines](https://github.com/tomato414941/truth-mines) (pull requests #25 of 10 December and #235 of 12 December). We published Theorems 4 to 6 from 14 to 17 December without knowing them, and found the two pull requests on 20 December.
@@ -22,9 +22,10 @@ The relation to other work published earlier is as follows (updated 25 December 
 - **The whole case `r = 2`** was proved in writing by chronoai-shining, published on 21 December ([issue #2 at lean4human](https://github.com/lean4human/L4H-20261211-101748-3AA1-OddOrderCirculantEvenCycleDecompositionIndex/issues/2)), two days before Theorem 10 (23 December).
   - That proof uses the colourings of truth-mines #25 and the certificates of this repository for `n ≤ 63`. Some of its lemmas, such as the case distinction on the orders, are checked in Lean.
   - We obtained Theorem 10 independently of that proof, and found it on 24 December. The README of 23 December and v0.8.0 stated that no other work containing the whole case `r = 2` had been found; this was an error caused by an oversight in our search.
-- Our search up to 25 December found no other work containing the following parts:
+- Our search up to 27 December found no other work containing the following parts:
   - a Lean proof of the whole case `r = 2` (Theorem 10);
   - the whole case `r = 3` (Theorem 14), and Theorems 11 and 12, which use blocks of more than two jumps;
+  - Theorem 15, which reduces every `r` to finitely many `n`;
   - Theorem 1 when `n ≤ 16(r − 1)`;
   - the exhaustive Lean-checked results for `r = 2, n ≤ 63` and `r = 3, n ≤ 43`;
   - Theorems 7 and 8 for the sets that truth-mines leaves open;
@@ -199,6 +200,23 @@ We found no result containing the first two examples, including truth-mines. How
 - For `n = 13, 15` we use four certificates of v0.6.0.
 - The proof relies neither on the results of truth-mines nor on the coverage check in Python of v0.6.0.
 
+**Theorem 15** (27 December 2026, general `r`). For a circulant `C_n(J)` of odd order, consider the following property (`AvoidsTwo n J` in Lean).
+
+> For any two vertices `x`, `y` there is a local colouring with `|J|` classes and a last class that passes through neither `x` nor `y`.
+
+If this property holds, the ecd index is `|J| + 1`. Let `r ≥ 1`, and suppose that for all `s ≥ 1` with `s < r`, every connected circulant with `2s` jumps and odd order different from 5 has this property. Then every connected circulant with `2r` jumps whose odd order `n` is at least `orderBound r`, a number that depends only on `r`, has the property as well (`EcdCirculants.avoidsTwo_of_orderBound_le`).
+
+- Hence, for every `r`, Conjecture 5 for this `r` follows once the property is verified for finitely many circulants (`EcdCirculants.strongFor_of_small_orders`).
+- However, `orderBound r` is very large: about `2^1752` for `r = 2`, and a number with about 74 thousand binary digits for `r = 3`. The finitely many remaining cases cannot be checked by computer as they stand.
+- The case `s = 1` is proved (`EcdCirculants.strongFor_one`). The cases `s = 2` and `s = 3` are not proved yet. Together they would give Conjecture 5 for `r = 4` and all sufficiently large odd `n`.
+- Order 5 is excluded because `K_5` has no even cycle decomposition. For small orders (`n ≤ 21` for `s = 1` and `s = 2`, `n ≤ 17` for `s = 3`) we checked with CP-SAT that there is no exception other than `K_5` (`computations/general_r/avoid_two.py`). This is a numerical check.
+- The proof goes as follows.
+  - List the orders of the jumps from the largest to the smallest. If `n` is large enough, there is a place where the orders drop sharply. Each jump before this place is paired with a jump of small order.
+  - Let `m` be the order of the subgroup generated by the jumps that are left. We place the 4-cycles of the pairs such that every coset of the subgroup of order `m` contains at most two of their vertices.
+  - For the jumps that are left we use, in every coset, a colouring whose last class avoids these two vertices.
+- The transfer step can also be used on its own (`EcdCirculants.avoidsTwo_of_large_pairs_over`). Let `n = q m`, and let `C_m(L)` have the property above (`L` may be empty). If each of the other `p` pairs generates a subgroup of order at least `32 p m²`, then `C_n(qL ∪ pairs)` has the property as well.
+- We also prove a form that only assumes that `C_m(L)` has an even cycle decomposition with `|L| + 1` classes (`EcdCirculants.ecdIndexEq_of_large_pairs_over`). This form also assumes, for every pair `a`, `b`, that none of `a`, `b`, `a + b`, `a − b` lies in the subgroup of order `m`.
+
 **The whole case `r = 2`, `n = 77`** (19 December 2026, now contained in Theorem 10).
 
 - The known results (including truth-mines #25 and #235) leave 365 connected sets. Under multiplication by units they fall into 14 classes.
@@ -334,6 +352,9 @@ The ecd index is formalized as in the paper (`EcdCirculants/Defs.lean`).
 | `Pack.lean`, `PackThree.lean` | the procedure that places 4-cycles one after another, and the proof that it is correct |
 | `TwelveRules.lean`, `TwelveCover.lean`, `Instances/Pack*.lean` | checks for each combination of orders, and the check that all sets are covered |
 | `TwelveRegular.lean` | Theorem 14 |
+| `EcdToLocal.lean` | from an even cycle decomposition to a local colouring (the converse of `Local.lean`) |
+| `ThinPairs.lean`, `Reduction.lean` | placement of the 4-cycles of pairs such that they meet disjoint sets of cosets, and the reduction to a small subgroup |
+| `AvoidTwo.lean`, `LargeOrder.lean`, `StrongOne.lean` | Theorem 15 and its case `s = 1` |
 
 ## Computational evidence for the 4-regular case
 
@@ -427,7 +448,7 @@ By Theorem 10, Conjecture 5 holds for `r = 2`. The text of the proof is in [`doc
 The `r = 1` case is settled by tomato414941, `r = 2` by Theorem 10 and `r = 3` by Theorem 14. For `r ≥ 4` Conjecture 5 is open, except for the following cases:
 
 - the cases covered by the results of Diko–Mazák, tomato414941 (including truth-mines #25 and #235) and vexpaer;
-- the cases covered by Theorem 1, Theorems 3 to 6 and Theorems 11 and 12 above.
+- the cases covered by Theorem 1, Theorems 3 to 6 and Theorems 11, 12 and 15 above.
 
 By truth-mines #235, every open case with `r ≥ 4` has a jump of additive order at most `16(r − 1)`.
 
@@ -437,7 +458,7 @@ Since v0.6.0 the work has been recorded day by day in [`docs/progress/`](docs/pr
 
 ## Literature search
 
-We searched for earlier and parallel work on 1, 5, 15, 20, 23, 24 and 25 December 2026.
+We searched for earlier and parallel work on 1, 5, 15, 20, 23, 24, 25 and 27 December 2026.
 
 - The search covered arXiv, the web, GitHub (repositories, code, issues and pull requests), `google-deepmind/formal-conjectures`, the Left to Solve problem board and lean4human.
 - It found the following:

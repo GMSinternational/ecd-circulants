@@ -12,6 +12,14 @@
   version is `10.5281/zenodo.24753741`.
 
 ### Added
+- **Theorem 15** (`avoidsTwo_of_orderBound_le`, `strongFor_of_small_orders`, `LargeOrder.lean`): for every `r`, a property that
+  implies Conjecture 5 (the last class can avoid any two given vertices) holds for `2r` jumps and all large `n` if it holds for
+  fewer jumps; hence every `r` is reduced to finitely many circulants. The bound is far too large for a direct check.
+  The case of two jumps is proved (`strongFor_one`).
+- `avoidsTwo_of_large_pairs_over`, `ecdIndexEq_of_large_pairs_over`: the transfer from a small subgroup, for any number of pairs.
+- `exists_blockColouring_of_hasKEcd` (`EcdToLocal.lean`): every ecd with `|J| + 1` classes gives a local colouring whose last
+  class misses a vertex.
+- `computations/general_r/avoid_two.py`: numerical test of the property for small orders.
 - **Theorem 14** (`ecdIndexEq_twelve_regular`, `TwelveRegular.lean`): every connected 12-regular circulant of odd order has ecd
   index 7, that is, Conjecture 5 for `r = 3`. The orders 17 to 465 and 945 are settled by a finite computation in the kernel
   (`Pack.lean`, `PackThree.lean`, `TwelveRules.lean`, `TwelveCover.lean`, `Instances/Pack*.lean`), including the check that no
