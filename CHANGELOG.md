@@ -21,6 +21,8 @@
   version, 24 December: `n > 3360`).
 - **Theorem 11** (`ecdIndexEq_of_block_orders`, `ecdIndexEq_of_pair_orders`): blocks of jumps of any size, for general `r`. The
   case of pairs overlaps largely with truth-mines #235.
+- `ecdIndexEq_of_block_indices`, `ecdIndexEq_of_pair_indices` (`BlockMainB.lean`, `VertexShifts.lean`): a form of Theorem 11
+  with a condition on sums of indices in place of lower bounds on the orders.
 - **Theorem 12** (`ecdIndexEq_of_block_and_connected_pair`, `ecdIndexEq_of_block_and_index_pair`): a block in a small subgroup
   and a pair, for general `r`. The condition on the index `h` of the pair, first `q > 16 (h - 1)`, was weakened to `q > 3 (h - 1)`
   (or `q > 2 h` if one of the two jumps is coprime to `q`) on 25 December.

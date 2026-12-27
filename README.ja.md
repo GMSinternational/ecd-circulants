@@ -168,6 +168,8 @@ Diko と Mazák は、この予想を次の場合に証明している。
 - 条件は組の数 `p` で決まり、`r` にはよらない。組の大きさは自由である。
 - どの組も対（2つのジャンプ）のときは、定理9により彩色がいつもある。このとき `p = r` である（`EcdCirculants.ecdIndexEq_of_pair_orders`）。`r = 3` では、条件は「どの対の生成する部分群の位数も 32 より大きい」となる。
 - 対の場合は、大部分が truth-mines #235 の定理 `circulant_4r_paired_blocks_ecdIndex` に含まれる。#235 は、どの対の位数も `32(r − 1)` より大きい場合と、対の指数に `16(r − 1)G < n` を満たす `n` の約数 `G` が公倍数としてある場合を示している。定理11が広げるのは、その条件の定数である。
+- 2026年12月25日に、位数の下限の代わりに指数の和を使う形も示した（`EcdCirculants.ecdIndexEq_of_block_indices`、対の場合は `EcdCirculants.ecdIndexEq_of_pair_indices`）。組 `i = 0, …, q` の指数を `g_i = n / m_i` とし、`g_q` を最大とする。`16q < m_q` であり、`i < q` について `16 Σ_{j<i} (g_i + g_j) ≤ n` なら、ecd 指数は `|J| + 1` である。
+  - この形は、`n = 315` で、4つの対の位数が 315, 105, 63, 63 の場合に使える。この場合は、定理11の位数の条件も、#235 の条件も満たさない。
 - 例：`q` を奇数、`n = 17q` とする。`a`, `b` が `q, 2q, 3q, 4q` と異なり、位数が16より大きい部分群を生成するなら、`C_n(q, 2q, 3q, 4q, a, b)` の ecd 指数は7である（`EcdCirculants.ecdIndexEq_of_seventeen`）。この6つのジャンプのどの組分けにも、位数17の部分群に入る対があるので、対だけを使う条件は当てはまらない。
 
 **定理12**（2026年12月24日、一般の `r`）：`n = q m` を奇数とし、`q > 1`、`m ≥ 9` とする。`C_m(L)` が、`|L|` 個の類と、4点以下に収まる最後の類による局所的な彩色を持つとする。残りの2つのジャンプ `a`, `b` について `h = gcd(n, a, b)` とおく。`h` が `q` と互いに素だとする。`q > 3(h − 1)` であるか、または `q > 2h` で `a`, `b` の一方が `q` と互いに素なら、`C_n(qL ∪ {a, b})` の ecd 指数は `|L| + 3` である（`EcdCirculants.ecdIndexEq_of_block_and_index_pair`）。
@@ -322,6 +324,7 @@ ecd 指数は、論文と同じように形式化した（`EcdCirculants/Defs.le
 | `TwistedColumn.lean` | ねじれた円環の類2が、`d` を法とする各剰余類に3頂点以下であること（可逆な数を掛けたあとも） |
 | `LiftTwisted.lean` | 定理8 |
 | `Blocks.lean`、`BlockShifts.lean`、`BlockMain.lean` | 任意の大きさの組の合併、数え上げによる配置、定理11 |
+| `VertexShifts.lean`、`BlockMainB.lean` | 任意の頂点だけずらす配置、指数の和を使う形の定理11 |
 | `BlockExample.lean` | 一つの組と一つの対、位数17の部分群の無限族 |
 | `BlockSmall.lean`、`BlockPair.lean` | 定理12 |
 | `BlockRows.lean`、`BlockQuad.lean` | 位数 9, 11, 13, 15 の表とその検査 |

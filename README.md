@@ -168,6 +168,8 @@ We found no result containing the first two examples, including truth-mines. How
 - The condition depends on the number `p` of blocks and not on `r`. The blocks may have any size.
 - If every block is a pair (two jumps), the colourings always exist by Theorem 9. Then `p = r` (`EcdCirculants.ecdIndexEq_of_pair_orders`). For `r = 3` the condition is that every pair generates a subgroup of order greater than 32.
 - The case of pairs is mostly contained in the theorem `circulant_4r_paired_blocks_ecdIndex` of truth-mines #235. #235 covers the case where the orders of all pairs are greater than `32(r − 1)`, and the case where the indices of the pairs have a common multiple `G` that divides `n` and satisfies `16(r − 1)G < n`. What Theorem 11 extends is the constant in that condition.
+- On 25 December 2026 we also proved a form with sums of indices in place of lower bounds on the orders (`EcdCirculants.ecdIndexEq_of_block_indices`, and `EcdCirculants.ecdIndexEq_of_pair_indices` for pairs). Let `g_i = n / m_i` be the index of block `i = 0, …, q`, and let `g_q` be the largest. If `16q < m_q`, and `16 Σ_{j<i} (g_i + g_j) ≤ n` for `i < q`, then the ecd index is `|J| + 1`.
+  - This form applies to `n = 315` and four pairs of orders 315, 105, 63, 63. This case satisfies neither the condition on the orders in Theorem 11 nor the condition of #235.
 - Example: let `q` be odd and `n = 17q`. If `a`, `b` are different from `q, 2q, 3q, 4q` and generate a subgroup of order greater than 16, then `C_n(q, 2q, 3q, 4q, a, b)` has ecd index 7 (`EcdCirculants.ecdIndexEq_of_seventeen`). In every splitting of these six jumps, some pair lies in the subgroup of order 17, so the conditions that use only pairs do not apply.
 
 **Theorem 12** (24 December 2026, general `r`). Let `n = q m` be odd with `q > 1` and `m ≥ 9`. Suppose that `C_m(L)` has a local colouring with `|L|` classes and a last class on at most 4 vertices. For the other two jumps `a`, `b` put `h = gcd(n, a, b)`. Suppose that `h` is coprime to `q`. If `q > 3(h − 1)`, or if `q > 2h` and one of `a`, `b` is coprime to `q`, then `C_n(qL ∪ {a, b})` has ecd index `|L| + 3` (`EcdCirculants.ecdIndexEq_of_block_and_index_pair`).
@@ -322,6 +324,7 @@ The ecd index is formalized as in the paper (`EcdCirculants/Defs.lean`).
 | `TwistedColumn.lean` | class 2 of the twisted torus: at most 3 vertices per residue class mod `d`, also after multiplication by a unit |
 | `LiftTwisted.lean` | Theorem 8 |
 | `Blocks.lean`, `BlockShifts.lean`, `BlockMain.lean` | merging blocks of any size, placement by counting, Theorem 11 |
+| `VertexShifts.lean`, `BlockMainB.lean` | placement by translations by arbitrary vertices, the form of Theorem 11 with sums of indices |
 | `BlockExample.lean` | one block and one pair; the infinite family with a subgroup of order 17 |
 | `BlockSmall.lean`, `BlockPair.lean` | Theorem 12 |
 | `BlockRows.lean`, `BlockQuad.lean` | tables for the orders 9, 11, 13, 15 and their check |
