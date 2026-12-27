@@ -4,17 +4,17 @@ import EcdCirculants.QuadMain
 
 namespace EcdCirculants
 
-/-- Four jumps that generate a subgroup of order `m ≤ 31`, and two that generate a subgroup of
-index `h`, where one of the placement theorems applies to `m` and `h`. -/
-lemma quad_core {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
+/-- Four jumps that generate a subgroup of order `m ≤ 31`, as a block, and the other two. -/
+lemma quad_split {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
     (hcon : ∀ t, t ∣ n → (∀ j ∈ J, t ∣ j) → t = 1)
     (hnd : [x₁, x₂, y₁, y₂, y₃, y₄].Nodup) (hJe : J = [x₁, x₂, y₁, y₂, y₃, y₄].toFinset)
     (hM : Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁) (n / Nat.gcd n y₂)) (n / Nat.gcd n y₃))
-      (n / Nat.gcd n y₄) ≤ 31)
-    (H : ∀ q m h, n = q * m → m = Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁) (n / Nat.gcd n y₂))
-      (n / Nat.gcd n y₃)) (n / Nat.gcd n y₄) → h = Nat.gcd (Nat.gcd n x₁) x₂ → Nat.Coprime h q →
-        h ∣ m → 9 ≤ m → 17 ≤ m ∧ 16 < n / h ∨ 1 < q ∧ (3 * (h - 1) < q ∨
-          2 * h < q ∧ (Nat.Coprime x₁ q ∨ Nat.Coprime x₂ q))) : EcdIndexEq (C n J) 7 := by
+      (n / Nat.gcd n y₄) ≤ 31) :
+    ∃ (q m h : ℕ) (L : Finset ℕ), n = q * m ∧ m = Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁)
+      (n / Nat.gcd n y₂)) (n / Nat.gcd n y₃)) (n / Nat.gcd n y₄) ∧
+      h = Nat.gcd (Nat.gcd n x₁) x₂ ∧ Nat.Coprime h q ∧ h ∣ m ∧ 9 ≤ m ∧ m ≤ 31 ∧ L.card = 4 ∧
+      (∀ t, t ∣ m → (∀ l ∈ L, t ∣ l) → t = 1) ∧ L.image (q * ·) ∪ {x₁, x₂} = J ∧
+      Disjoint (L.image (q * ·)) {x₁, x₂} ∧ x₁ ≠ x₂ := by
   classical
   have hn : 0 < n := Nat.pos_of_ne_zero fun h => by
     have := hJ.odd; rw [h] at this; exact absurd this (by decide)
@@ -22,9 +22,9 @@ lemma quad_core {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : G
     rw [hJe]; simp
   have g1 : Nat.gcd (Nat.gcd n y₁) y₂ ∣ n := (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_left _ _)
   have g2 : Nat.gcd (Nat.gcd (Nat.gcd n y₁) y₂) y₃ ∣ n := (Nat.gcd_dvd_left _ _).trans g1
-  rw [← pair_order hn, ← next_order hn g1, ← next_order hn g2] at hM H
+  rw [← pair_order hn, ← next_order hn g1, ← next_order hn g2] at hM ⊢
   obtain ⟨q, hq⟩ : ∃ q, q = Nat.gcd (Nat.gcd (Nat.gcd (Nat.gcd n y₁) y₂) y₃) y₄ := ⟨_, rfl⟩
-  rw [← hq] at hM H
+  rw [← hq] at hM ⊢
   have q4 : q ∣ y₄ := hq ▸ Nat.gcd_dvd_right _ _
   have q3' : q ∣ Nat.gcd (Nat.gcd (Nat.gcd n y₁) y₂) y₃ := hq ▸ Nat.gcd_dvd_left _ _
   have q3 : q ∣ y₃ := q3'.trans (Nat.gcd_dvd_right _ _)
@@ -97,7 +97,22 @@ lemma quad_core {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : G
     · exact (Nat.gcd_dvd_left _ _).trans h2
     all_goals exact (Nat.gcd_dvd_right _ _).trans (Nat.dvd_mul_right _ _)
   have hhd : h ∣ m := hcop.dvd_of_dvd_mul_left (hm ▸ hn')
-  have hH := H q m h hm hmq.symm hh hcop hhd h9
+  exact ⟨q, m, h, L, hm, hmq.symm, hh, hcop, hhd, h9, hm31, hL, hcL, hU, hd, a1⟩
+
+/-- Four jumps that generate a subgroup of order `m ≤ 31`, and two that generate a subgroup of
+index `h`, where one of the placement theorems applies to `m` and `h`. -/
+lemma quad_core {n x₁ x₂ y₁ y₂ y₃ y₄ : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
+    (hcon : ∀ t, t ∣ n → (∀ j ∈ J, t ∣ j) → t = 1)
+    (hnd : [x₁, x₂, y₁, y₂, y₃, y₄].Nodup) (hJe : J = [x₁, x₂, y₁, y₂, y₃, y₄].toFinset)
+    (hM : Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁) (n / Nat.gcd n y₂)) (n / Nat.gcd n y₃))
+      (n / Nat.gcd n y₄) ≤ 31)
+    (H : ∀ q m h, n = q * m → m = Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁) (n / Nat.gcd n y₂))
+      (n / Nat.gcd n y₃)) (n / Nat.gcd n y₄) → h = Nat.gcd (Nat.gcd n x₁) x₂ → Nat.Coprime h q →
+        h ∣ m → 9 ≤ m → 17 ≤ m ∧ 16 < n / h ∨ 1 < q ∧ (3 * (h - 1) < q ∨
+          2 * h < q ∧ (Nat.Coprime x₁ q ∨ Nat.Coprime x₂ q))) : EcdIndexEq (C n J) 7 := by
+  obtain ⟨q, m, h, L, hm, hmM, hh, hcop, hhd, h9, hm31, hL, hcL, hU, hd, a1⟩ :=
+    quad_split hJ hcon hnd hJe hM
+  have hH := H q m h hm hmM hh hcop hhd h9
   rw [← hU]
   rcases hH with ⟨h17, h16⟩ | ⟨hq1, hqh⟩
   · exact ecdIndexEq_of_medium_quadruple hm h17 hm31 hL hcL a1 hd (hU.symm ▸ hJ) (hh ▸ h16)

@@ -208,7 +208,7 @@ If this property holds, the ecd index is `|J| + 1`. Let `r ≥ 1`, and suppose t
 
 - Hence, for every `r`, Conjecture 5 for this `r` follows once the property is verified for finitely many circulants (`EcdCirculants.strongFor_of_small_orders`).
 - However, `orderBound r` is very large: about `2^1752` for `r = 2`, and a number with about 74 thousand binary digits for `r = 3`. The finitely many remaining cases cannot be checked by computer as they stand.
-- The cases `s = 1` and `s = 2` are proved for all odd orders except 5 (`EcdCirculants.strongFor_one`, `EcdCirculants.strongFor_two`). The case `s = 3` is not proved yet. It would give Conjecture 5 for `r = 4` and all sufficiently large odd `n`.
+- The cases `s = 1` and `s = 2` are proved for all odd orders except 5 (`EcdCirculants.strongFor_one`, `EcdCirculants.strongFor_two`). The case `s = 3` is proved for all odd `n > 465` except 945 (`EcdCirculants.avoidsTwo_twelve_large`). The remaining orders `13 ≤ n ≤ 465` and `n = 945` are not proved yet. They would give Conjecture 5 for `r = 4` and all sufficiently large odd `n`.
   - The proof for `s = 2` distinguishes the orders of the jumps as in Theorem 10. If the last class lies on fewer than `n/2` vertices, a translation makes it avoid two given vertices.
   - If three jumps lie in a subgroup of order 7 to 15, we use the case `s = 1` for two of them, and place the 4-cycle of the other two such that every coset contains at most two of its vertices (`EcdCirculants.avoidsTwo_of_sparse`).
   - For `n ≤ 31` we use the tables of Theorem 13. For almost all sets with `n = 33, 39, 45` and some sets with `n = 75`, the kernel checks a computation that places the 4-cycles of two pairs one after another (`QuadCheck.lean`).
@@ -359,6 +359,7 @@ The ecd index is formalized as in the paper (`EcdCirculants/Defs.lean`).
 | `ThinPairs.lean`, `Reduction.lean` | placement of the 4-cycles of pairs such that they meet disjoint sets of cosets, and the reduction to a small subgroup |
 | `AvoidTwo.lean`, `LargeOrder.lean`, `StrongOne.lean` | Theorem 15 and its case `s = 1` |
 | `PairsColouring.lean`, `QuadCheck.lean`, `StrongTwo.lean`, `StrongTwoMain.lean` | the case `s = 2` of Theorem 15 |
+| `DoubledPair.lean`, `StrongThreeLarge.lean` | the case `s = 3`, `n > 465` of Theorem 15 |
 
 ## Computational evidence for the 4-regular case
 

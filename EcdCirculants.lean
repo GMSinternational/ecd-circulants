@@ -58,6 +58,8 @@ import EcdCirculants.PairsColouring
 import EcdCirculants.QuadCheck
 import EcdCirculants.StrongTwo
 import EcdCirculants.StrongTwoMain
+import EcdCirculants.DoubledPair
+import EcdCirculants.StrongThreeLarge
 import EcdCirculants.BlockExample
 import EcdCirculants.BlockSmall
 import EcdCirculants.BlockRows

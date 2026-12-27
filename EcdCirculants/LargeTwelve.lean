@@ -92,11 +92,20 @@ lemma dvd_lcm6 (o : Fin 6 → ℕ) (i : Fin 6) : o i ∣
   · exact (Nat.dvd_lcm_right _ _).trans a5
   · exact Nat.dvd_lcm_right _ _
 
-/-- The theorem for an enumeration of the jumps by nondecreasing order. -/
-lemma twelve_of_enum {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 465 < n) (h945 : n ≠ 945)
+/-- The case distinction for an enumeration of the jumps by nondecreasing order. -/
+lemma twelve_split_enum {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 465 < n) (h945 : n ≠ 945)
     (hcon : ∀ t, t ∣ n → (∀ j ∈ J, t ∣ j) → t = 1) (e o : Fin 6 → ℕ)
     (ho : ∀ i, o i = n / Nat.gcd n (e i)) (hinj : Function.Injective e) (heJ : ∀ i, e i ∈ J)
-    (hsurj : ∀ j ∈ J, ∃ i, e i = j) (hmono : Monotone o) : EcdIndexEq (C n J) 7 := by
+    (hsurj : ∀ j ∈ J, ∃ i, e i = j) (hmono : Monotone o) :
+    (∃ x₁ x₂ x₃ x₄ x₅ x₆, [x₁, x₂, x₃, x₄, x₅, x₆].Nodup ∧
+      J = [x₁, x₂, x₃, x₄, x₅, x₆].toFinset ∧
+      32 < Nat.lcm (n / Nat.gcd n x₁) (n / Nat.gcd n x₂) ∧
+      32 < Nat.lcm (n / Nat.gcd n x₃) (n / Nat.gcd n x₄) ∧
+      32 < Nat.lcm (n / Nat.gcd n x₅) (n / Nat.gcd n x₆)) ∨
+    ∃ x₁ x₂ y₁ y₂ y₃ y₄, [x₁, x₂, y₁, y₂, y₃, y₄].Nodup ∧
+      J = [x₁, x₂, y₁, y₂, y₃, y₄].toFinset ∧
+      Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁) (n / Nat.gcd n y₂)) (n / Nat.gcd n y₃))
+        (n / Nat.gcd n y₄) ≤ 31 := by
   have hn : 0 < n := by lia
   have ho0 : ∀ i, 0 < o i := fun i => by
     rw [ho]; exact Nat.pos_of_dvd_of_pos (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left _ _)) hn
@@ -128,12 +137,12 @@ lemma twelve_of_enum {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 465
   have htv : ∀ i, cap (o i) ∈ ordVals := fun i => cap_mem (ho0 i) (hoo i) (ho1 i)
   rcases sext_cases (fun i => cap (o i)) htv (fun i j h => cap_mono (hmono h)) h33 with
     ⟨_, _, _, _, _, _, hl, hnd, h1, h2, h3⟩ | ⟨_, _, j₁, j₂, j₃, j₄, hl, hnd, h⟩ | h
-  · exact pm_case hJ (hnd.map hinj) (hJl _ hl) (hlg _ _ h1) (hlg _ _ h2) (hlg _ _ h3)
+  · exact Or.inl ⟨_, _, _, _, _, _, hnd.map hinj, hJl _ hl, hlg _ _ h1, hlg _ _ h2, hlg _ _ h3⟩
   · simp only [sm4, Bool.and_eq_true, Bool.not_eq_true'] at h
     obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
     have hM := sm4_lcm _ (htv j₁) _ (htv j₂) h1 _ (htv j₃) h2 h4 _ (htv j₄) h3 h5 h6
     rw [(cap_sm h1).1, (cap_sm h1).2, (cap_sm h6).1, (cap_sm h6).2, ho, ho, ho, ho] at hM
-    exact quad_case hJ hbig hcon (hnd.map hinj) (hJl _ hl) hM
+    exact Or.inr ⟨_, _, _, _, _, _, hnd.map hinj, hJl _ hl, hM⟩
   · exfalso
     simp only [low6, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at h
     obtain ⟨h5, hle⟩ := h
@@ -155,15 +164,19 @@ lemma twelve_of_enum {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hbig : 465
       · have := Nat.mul_le_mul_left n h2
         lia
 
-/-- **Conjecture 5 for `r = 3` and `n > 465`.** Every connected 12-regular circulant of odd order
-`n > 465` has ecd index 7.
-
-**`r = 3`、`n > 465` の予想5。** 奇数位数 `n > 465` の連結な12正則の巡回グラフの ecd 指数は、
-すべて 7 である。 -/
-theorem ecdIndexEq_twelve_regular_large {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
-    (hcard : J.card = 6) (hconn : (C n J).Connected) (hbig : 465 < n)
-    (h945 : n ≠ 945) : EcdIndexEq (C n J) 7 := by
-  have hcon := fun t (ht : t ∣ n) (h : ∀ j ∈ J, t ∣ j) => eq_one_of_connected hJ hconn ht h
+/-- Six jumps, `n > 465`, `n ≠ 945`: three pairs of order greater than 32, or four jumps in a subgroup
+of order at most 31. -/
+lemma twelve_split {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (hcard : J.card = 6)
+    (hcon : ∀ t, t ∣ n → (∀ j ∈ J, t ∣ j) → t = 1) (hbig : 465 < n) (h945 : n ≠ 945) :
+    (∃ x₁ x₂ x₃ x₄ x₅ x₆, [x₁, x₂, x₃, x₄, x₅, x₆].Nodup ∧
+      J = [x₁, x₂, x₃, x₄, x₅, x₆].toFinset ∧
+      32 < Nat.lcm (n / Nat.gcd n x₁) (n / Nat.gcd n x₂) ∧
+      32 < Nat.lcm (n / Nat.gcd n x₃) (n / Nat.gcd n x₄) ∧
+      32 < Nat.lcm (n / Nat.gcd n x₅) (n / Nat.gcd n x₆)) ∨
+    ∃ x₁ x₂ y₁ y₂ y₃ y₄, [x₁, x₂, y₁, y₂, y₃, y₄].Nodup ∧
+      J = [x₁, x₂, y₁, y₂, y₃, y₄].toFinset ∧
+      Nat.lcm (Nat.lcm (Nat.lcm (n / Nat.gcd n y₁) (n / Nat.gcd n y₂)) (n / Nat.gcd n y₃))
+        (n / Nat.gcd n y₄) ≤ 31 := by
   have hsurj₀ : ∀ j ∈ J, ∃ i, J.orderEmbOfFin hcard i = j := fun j hj => by
     have : j ∈ Set.range (J.orderEmbOfFin hcard) := by
       rw [Finset.range_orderEmbOfFin J hcard]; exact hj
@@ -173,8 +186,22 @@ theorem ecdIndexEq_twelve_regular_large {n : ℕ} {J : Finset ℕ} (hJ : GoodJum
   have hmem₀ : ∀ i, e₀ i ∈ J := fun i => he ▸ J.orderEmbOfFin_mem hcard i
   have hs := Tuple.monotone_sort fun i => n / Nat.gcd n (e₀ i)
   generalize Tuple.sort (fun i => n / Nat.gcd n (e₀ i)) = τ at hs
-  exact twelve_of_enum hJ hbig h945 hcon (fun i => e₀ (τ i)) _ (fun _ => rfl)
+  exact twelve_split_enum hJ hbig h945 hcon (fun i => e₀ (τ i)) _ (fun _ => rfl)
     (hinj₀.comp τ.injective) (fun i => hmem₀ _)
     (fun j hj => (hsurj₀ j hj).elim fun i hi => ⟨τ.symm i, by simpa using hi⟩) hs
+
+/-- **Conjecture 5 for `r = 3` and `n > 465`.** Every connected 12-regular circulant of odd order
+`n > 465` has ecd index 7.
+
+**`r = 3`、`n > 465` の予想5。** 奇数位数 `n > 465` の連結な12正則の巡回グラフの ecd 指数は、
+すべて 7 である。 -/
+theorem ecdIndexEq_twelve_regular_large {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
+    (hcard : J.card = 6) (hconn : (C n J).Connected) (hbig : 465 < n)
+    (h945 : n ≠ 945) : EcdIndexEq (C n J) 7 := by
+  have hcon := fun t (ht : t ∣ n) (h : ∀ j ∈ J, t ∣ j) => eq_one_of_connected hJ hconn ht h
+  rcases twelve_split hJ hcard hcon hbig h945 with
+    ⟨_, _, _, _, _, _, hnd, hJe, h1, h2, h3⟩ | ⟨_, _, _, _, _, _, hnd, hJe, hM⟩
+  · exact pm_case hJ hnd hJe h1 h2 h3
+  · exact quad_case hJ hbig hcon hnd hJe hM
 
 end EcdCirculants

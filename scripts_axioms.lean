@@ -111,3 +111,6 @@ import EcdCirculants
 #print axioms EcdCirculants.exists_pairs_colouring
 #print axioms EcdCirculants.avoidsTwo_of_block_and_index_pair
 #print axioms EcdCirculants.strongFor_two
+#print axioms EcdCirculants.avoidsTwo_of_two_blocks
+#print axioms EcdCirculants.avoidsTwo_of_doubled_pair
+#print axioms EcdCirculants.avoidsTwo_twelve_large
