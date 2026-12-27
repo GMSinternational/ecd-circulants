@@ -208,7 +208,10 @@ If this property holds, the ecd index is `|J| + 1`. Let `r ≥ 1`, and suppose t
 
 - Hence, for every `r`, Conjecture 5 for this `r` follows once the property is verified for finitely many circulants (`EcdCirculants.strongFor_of_small_orders`).
 - However, `orderBound r` is very large: about `2^1752` for `r = 2`, and a number with about 74 thousand binary digits for `r = 3`. The finitely many remaining cases cannot be checked by computer as they stand.
-- The case `s = 1` is proved (`EcdCirculants.strongFor_one`). The cases `s = 2` and `s = 3` are not proved yet. Together they would give Conjecture 5 for `r = 4` and all sufficiently large odd `n`.
+- The cases `s = 1` and `s = 2` are proved for all odd orders except 5 (`EcdCirculants.strongFor_one`, `EcdCirculants.strongFor_two`). The case `s = 3` is not proved yet. It would give Conjecture 5 for `r = 4` and all sufficiently large odd `n`.
+  - The proof for `s = 2` distinguishes the orders of the jumps as in Theorem 10. If the last class lies on fewer than `n/2` vertices, a translation makes it avoid two given vertices.
+  - If three jumps lie in a subgroup of order 7 to 15, we use the case `s = 1` for two of them, and place the 4-cycle of the other two such that every coset contains at most two of its vertices (`EcdCirculants.avoidsTwo_of_sparse`).
+  - For `n ≤ 31` we use the tables of Theorem 13. For almost all sets with `n = 33, 39, 45` and some sets with `n = 75`, the kernel checks a computation that places the 4-cycles of two pairs one after another (`QuadCheck.lean`).
 - Order 5 is excluded because `K_5` has no even cycle decomposition. For small orders (`n ≤ 21` for `s = 1` and `s = 2`, `n ≤ 17` for `s = 3`) we checked with CP-SAT that there is no exception other than `K_5` (`computations/general_r/avoid_two.py`). This is a numerical check.
 - The proof goes as follows.
   - List the orders of the jumps from the largest to the smallest. If `n` is large enough, there is a place where the orders drop sharply. Each jump before this place is paired with a jump of small order.
@@ -355,6 +358,7 @@ The ecd index is formalized as in the paper (`EcdCirculants/Defs.lean`).
 | `EcdToLocal.lean` | from an even cycle decomposition to a local colouring (the converse of `Local.lean`) |
 | `ThinPairs.lean`, `Reduction.lean` | placement of the 4-cycles of pairs such that they meet disjoint sets of cosets, and the reduction to a small subgroup |
 | `AvoidTwo.lean`, `LargeOrder.lean`, `StrongOne.lean` | Theorem 15 and its case `s = 1` |
+| `PairsColouring.lean`, `QuadCheck.lean`, `StrongTwo.lean`, `StrongTwoMain.lean` | the case `s = 2` of Theorem 15 |
 
 ## Computational evidence for the 4-regular case
 

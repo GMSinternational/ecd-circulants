@@ -336,14 +336,14 @@ lemma star_case {n x a b c : ℕ} (hn : 9 ≤ n) (hno : n % 2 = 1)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at key ⊢
   lia
 
-/-- Three jumps that pairwise generate small subgroups. -/
-lemma triangle_case {n x y z a : ℕ} (hn : 9 ≤ n) (hJ : GoodJumps n {x, y, z, a}) (hxy : x ≠ y)
-    (hxz : x ≠ z) (hyz : y ≠ z) (hax : a ≠ x) (hay : a ≠ y) (haz : a ≠ z)
-    (hcon : ∀ t, t ∣ n → t ∣ x → t ∣ y → t ∣ z → t ∣ a → t = 1)
+/-- The orders in the triangle case. -/
+lemma triangle_split {n x y z a : ℕ} (hn : 9 ≤ n) (hJ : GoodJumps n {x, y, z, a}) (hxy : x ≠ y)
+    (hxz : x ≠ z) (hyz : y ≠ z)
     (h1 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n y) ≤ 16)
     (h2 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n z) ≤ 16)
     (h3 : Nat.lcm (n / Nat.gcd n y) (n / Nat.gcd n z) ≤ 16) :
-    EcdIndexEq (C n {x, y, z, a}) 5 ∨ n ∈ smallOrders := by
+    (5 ≤ Nat.gcd (Nat.gcd (Nat.gcd n x) y) z ∧
+      n / Nat.gcd (Nat.gcd (Nat.gcd n x) y) z ∈ [7, 9, 11, 13, 15]) ∨ n ∈ smallOrders := by
   have hno : n % 2 = 1 := Nat.odd_iff.mp hJ.odd
   have hn0 : 0 < n := by lia
   have px : 0 < x ∧ 2 * x < n := ⟨hJ.pos _ (by simp), hJ.lt _ (by simp)⟩
@@ -383,13 +383,7 @@ lemma triangle_case {n x y z a : ℕ} (hn : 9 ≤ n) (hJ : GoodJumps n {x, y, z,
     simp only [List.mem_cons, List.not_mem_nil, or_false] at key ⊢
     lia
   by_cases hq5 : 5 ≤ Nat.gcd (Nat.gcd (Nat.gcd n x) y) z
-  · refine Or.inl (ecdIndexEq_of_small_triple hq5 hJ hxy hxz hyz hax hay haz hm7 ?_)
-    have e1 := Nat.gcd_dvd_left (Nat.gcd (Nat.gcd (Nat.gcd n x) y) z) a
-    have e2 := e1.trans (Nat.gcd_dvd_left _ _)
-    have e3 := e2.trans (Nat.gcd_dvd_left _ _)
-    exact hcon _ (e3.trans (Nat.gcd_dvd_left _ _)) (e3.trans (Nat.gcd_dvd_right _ _))
-      (e2.trans (Nat.gcd_dvd_right _ _)) (e1.trans (Nat.gcd_dvd_right _ _)) (Nat.gcd_dvd_right _ _)
-
+  · exact Or.inl ⟨hq5, hm7⟩
   · -- `n = q m` with `q = 1` or `q = 3`
     right
     have hm := (Nat.mul_div_cancel' dg).symm
@@ -405,6 +399,23 @@ lemma triangle_case {n x y z a : ℕ} (hn : 9 ≤ n) (hJ : GoodJumps n {x, y, z,
     unfold smallOrders
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hm7 ⊢
     rcases hqo with rfl | rfl <;> lia
+
+/-- Three jumps that pairwise generate small subgroups. -/
+lemma triangle_case {n x y z a : ℕ} (hn : 9 ≤ n) (hJ : GoodJumps n {x, y, z, a}) (hxy : x ≠ y)
+    (hxz : x ≠ z) (hyz : y ≠ z) (hax : a ≠ x) (hay : a ≠ y) (haz : a ≠ z)
+    (hcon : ∀ t, t ∣ n → t ∣ x → t ∣ y → t ∣ z → t ∣ a → t = 1)
+    (h1 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n y) ≤ 16)
+    (h2 : Nat.lcm (n / Nat.gcd n x) (n / Nat.gcd n z) ≤ 16)
+    (h3 : Nat.lcm (n / Nat.gcd n y) (n / Nat.gcd n z) ≤ 16) :
+    EcdIndexEq (C n {x, y, z, a}) 5 ∨ n ∈ smallOrders := by
+  rcases triangle_split hn hJ hxy hxz hyz h1 h2 h3 with ⟨hq5, hm7⟩ | h
+  · refine Or.inl (ecdIndexEq_of_small_triple hq5 hJ hxy hxz hyz hax hay haz hm7 ?_)
+    have e1 := Nat.gcd_dvd_left (Nat.gcd (Nat.gcd (Nat.gcd n x) y) z) a
+    have e2 := e1.trans (Nat.gcd_dvd_left _ _)
+    have e3 := e2.trans (Nat.gcd_dvd_left _ _)
+    exact hcon _ (e3.trans (Nat.gcd_dvd_left _ _)) (e3.trans (Nat.gcd_dvd_right _ _))
+      (e2.trans (Nat.gcd_dvd_right _ _)) (e1.trans (Nat.gcd_dvd_right _ _)) (Nat.gcd_dvd_right _ _)
+  · exact Or.inr h
 
 /-- In a connected circulant, `1` is the only common divisor of `n` and the jumps. -/
 lemma eq_one_of_connected {n t : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)

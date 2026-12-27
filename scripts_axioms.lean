@@ -107,3 +107,7 @@ import EcdCirculants
 #print axioms EcdCirculants.ecdIndexEq_of_orderBound_le
 #print axioms EcdCirculants.strongFor_of_small_orders
 #print axioms EcdCirculants.strongFor_one
+#print axioms EcdCirculants.avoidsTwo_of_sparse
+#print axioms EcdCirculants.exists_pairs_colouring
+#print axioms EcdCirculants.avoidsTwo_of_block_and_index_pair
+#print axioms EcdCirculants.strongFor_two

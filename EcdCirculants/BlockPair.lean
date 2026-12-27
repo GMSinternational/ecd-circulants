@@ -167,30 +167,42 @@ lemma exists_sparse_shifts {n h k q a b : ℕ} [NeZero n] [NeZero k] [NeZero q] 
     obtain ⟨hw', h1'⟩ := Finset.mem_filter.mp hw'
     exact key w hw w' hw' b (hcl w hw h1) (hcl w' hw' h1')
 
-/-- **A block and a pair of index `h`.** Let `n = q m` with `q > 1`, `m ≥ 9`, and suppose that
-`C_m(L)` has a local colouring with `|L|` classes and a last class on at most 4 vertices. Let
-`h = gcd(n, a, b)` and `gcd(h, q) = 1`. If `q > 3 (h - 1)`, or if `q > 2 h` and one of `a, b` is
-coprime to `q`, then `C_n(q L ∪ {a, b})` has ecd index `|L| + 3`.
-
-**一つの組と、指数 `h` の部分群を生成する対。** `n = q m`、`q > 1`、`m ≥ 9` とし、`C_m(L)` に、
-`|L|` 個の類と、4 点以下に収まる最後の類による局所的な彩色があるとする。`h = gcd(n, a, b)` が
-`q` と互いに素だとする。`q > 3 (h - 1)` であるか、または `q > 2 h` で `a, b` の一方が `q` と互いに素
-なら、`C_n(q L ∪ {a, b})` の ecd 指数は `|L| + 3` である。 -/
-theorem ecdIndexEq_of_block_and_index_pair {n q m a b h : ℕ} (hn : n = q * m) (hq1 : 1 < q)
-    (hm : 9 ≤ m) {L : Finset ℕ} {S : Finset (ZMod m)} (hS : S.card ≤ 4)
-    (F : BlockColouring m L L.card S) (hab : a ≠ b) (hd : Disjoint (L.image (q * ·)) {a, b})
-    (hJ : GoodJumps n (L.image (q * ·) ∪ {a, b})) (hh : h = Nat.gcd (Nat.gcd n a) b)
-    (hc : Nat.Coprime h q)
-    (hq : 3 * (h - 1) < q ∨ 2 * h < q ∧ (Nat.Coprime a q ∨ Nat.Coprime b q)) :
-    EcdIndexEq (C n (L.image (q * ·) ∪ {a, b})) (L.card + 3) := by
+/-- The vertices whose position in their coset lies in a translate of `S`. -/
+lemma card_placed_le {n g m : ℕ} [NeZero n] [NeZero m] (hn : n = g * m) (S : Finset (ZMod m))
+    (t : ℕ → ZMod m) :
+    (Finset.univ.filter fun w : ZMod n => ((w.val / g : ℕ) : ZMod m) - t (w.val % g) ∈ S).card ≤
+      g * S.card := by
   classical
-  have hno : n % 2 = 1 := Nat.odd_iff.mp hJ.odd
+  have hg : 0 < g := Nat.pos_of_ne_zero fun h => NeZero.ne n (by simp [hn, h])
+  have h1 : (Finset.range g ×ˢ S).card = g * S.card := by simp
+  rw [← h1]
+  refine Finset.card_le_card_of_injOn
+    (fun w => (w.val % g, ((w.val / g : ℕ) : ZMod m) - t (w.val % g))) (fun w hw => ?_) ?_
+  · exact Finset.mem_product.mpr
+      ⟨Finset.mem_range.mpr (Nat.mod_lt _ hg), (Finset.mem_filter.mp hw).2⟩
+  · intro w _ w' _ he
+    simp only [Prod.mk.injEq] at he
+    obtain ⟨e1, e2⟩ := he
+    rw [e1, sub_left_inj] at e2
+    have hlt : ∀ u : ZMod n, u.val / g < m := fun u => Nat.div_lt_of_lt_mul (hn ▸ ZMod.val_lt u)
+    have e3 : w.val / g = w'.val / g := by
+      have := congrArg ZMod.val e2
+      simpa [ZMod.val_natCast, Nat.mod_eq_of_lt (hlt _)] using this
+    apply ZMod.val_injective n
+    rw [← Nat.mod_add_div w.val g, ← Nat.mod_add_div w'.val g, e1, e3]
+
+/-- A pair `a, b` of index `h` in `ℤ_n`, `n = q m`, has a colouring whose last class has at most `4 h`
+vertices, at most two of them in every residue class modulo `q`. -/
+lemma exists_index_pair_colouring {n q m a b h : ℕ} [NeZero n] (hn : n = q * m) (hq1 : 1 < q)
+    (hm : 9 ≤ m) (hno : n % 2 = 1) (hab : a ≠ b) (pa : 0 < a ∧ 2 * a < n) (pb : 0 < b ∧ 2 * b < n)
+    (hh : h = Nat.gcd (Nat.gcd n a) b) (hc : Nat.Coprime h q)
+    (hq : 3 * (h - 1) < q ∨ 2 * h < q ∧ (Nat.Coprime a q ∨ Nat.Coprime b q)) :
+    ∃ A : Finset (ZMod n), A.card ≤ h * 4 ∧
+      (∀ r, (A.filter fun w => w.val % q = r).card ≤ 2) ∧ Nonempty (BlockColouring n {a, b} 2 A) := by
+  classical
   have hn9 : 9 ≤ n := hn ▸ hm.trans (Nat.le_mul_of_pos_left m (by lia))
-  have : NeZero n := ⟨by lia⟩
   have : NeZero m := ⟨by lia⟩
   have : NeZero q := ⟨by lia⟩
-  have ma : a ∈ L.image (q * ·) ∪ {a, b} := by simp
-  have mb : b ∈ L.image (q * ·) ∪ {a, b} := by simp
   obtain ⟨k, hk⟩ : h ∣ n := hh ▸ (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_left _ _)
   obtain ⟨a₁, ha⟩ : h ∣ a := hh ▸ (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_right _ _)
   obtain ⟨b₁, hb⟩ : h ∣ b := hh ▸ Nat.gcd_dvd_right _ _
@@ -223,9 +235,9 @@ theorem ecdIndexEq_of_block_and_index_pair {n q m a b h : ℕ} (hn : n = q * m) 
     have e : h * Nat.gcd (Nat.gcd k a₁) b₁ = h * 1 := by
       rw [← Nat.gcd_mul_left, ← Nat.gcd_mul_left, ← hk, ← ha, ← hb, ← hh, Nat.mul_one]
     exact Nat.eq_of_mul_eq_mul_left h0 e
-  obtain ⟨G⟩ := exists_squareColouring hko hk7 hab₁ (Nat.pos_of_mul_pos_left (ha ▸ hJ.pos _ ma))
-    (hlt _ (ha ▸ hJ.lt _ ma)) (Nat.pos_of_mul_pos_left (hb ▸ hJ.pos _ mb))
-    (hlt _ (hb ▸ hJ.lt _ mb)) hcon
+  obtain ⟨G⟩ := exists_squareColouring hko hk7 hab₁ (Nat.pos_of_mul_pos_left (ha ▸ pa.1))
+    (hlt _ (ha ▸ pa.2)) (Nat.pos_of_mul_pos_left (hb ▸ pb.1))
+    (hlt _ (hb ▸ pb.2)) hcon
   have hnd : ¬ (q ∣ a₁ ∧ q ∣ b₁) := fun hd => by
     have := Nat.dvd_gcd (Nat.dvd_gcd hqk hd.1) hd.2
     rw [hcon, Nat.dvd_one] at this
@@ -259,7 +271,35 @@ theorem ecdIndexEq_of_block_and_index_pair {n q m a b h : ℕ} (hn : n = q * m) 
   have himg : ({a₁, b₁} : Finset ℕ).image (h * ·) = {a, b} := by
     rw [Finset.image_insert, Finset.image_singleton, ← ha, ← hb]
   rw [himg] at G'
-  exact ecdIndexEq_of_block_and_sparse hn F G' rfl (Finset.card_pair hab) (fun r => by
+  refine ⟨_, ?_, ht, ⟨G'⟩⟩
+  exact (card_placed_le hk _ t).trans (Nat.mul_le_mul_left _ Finset.card_le_four)
+
+/-- **A block and a pair of index `h`.** Let `n = q m` with `q > 1`, `m ≥ 9`, and suppose that
+`C_m(L)` has a local colouring with `|L|` classes and a last class on at most 4 vertices. Let
+`h = gcd(n, a, b)` and `gcd(h, q) = 1`. If `q > 3 (h - 1)`, or if `q > 2 h` and one of `a, b` is
+coprime to `q`, then `C_n(q L ∪ {a, b})` has ecd index `|L| + 3`.
+
+**一つの組と、指数 `h` の部分群を生成する対。** `n = q m`、`q > 1`、`m ≥ 9` とし、`C_m(L)` に、
+`|L|` 個の類と、4 点以下に収まる最後の類による局所的な彩色があるとする。`h = gcd(n, a, b)` が
+`q` と互いに素だとする。`q > 3 (h - 1)` であるか、または `q > 2 h` で `a, b` の一方が `q` と互いに素
+なら、`C_n(q L ∪ {a, b})` の ecd 指数は `|L| + 3` である。 -/
+theorem ecdIndexEq_of_block_and_index_pair {n q m a b h : ℕ} (hn : n = q * m) (hq1 : 1 < q)
+    (hm : 9 ≤ m) {L : Finset ℕ} {S : Finset (ZMod m)} (hS : S.card ≤ 4)
+    (F : BlockColouring m L L.card S) (hab : a ≠ b) (hd : Disjoint (L.image (q * ·)) {a, b})
+    (hJ : GoodJumps n (L.image (q * ·) ∪ {a, b})) (hh : h = Nat.gcd (Nat.gcd n a) b)
+    (hc : Nat.Coprime h q)
+    (hq : 3 * (h - 1) < q ∨ 2 * h < q ∧ (Nat.Coprime a q ∨ Nat.Coprime b q)) :
+    EcdIndexEq (C n (L.image (q * ·) ∪ {a, b})) (L.card + 3) := by
+  classical
+  have hno : n % 2 = 1 := Nat.odd_iff.mp hJ.odd
+  have hn9 : 9 ≤ n := hn ▸ hm.trans (Nat.le_mul_of_pos_left m (by lia))
+  have : NeZero n := ⟨by lia⟩
+  have : NeZero m := ⟨by lia⟩
+  have ma : a ∈ L.image (q * ·) ∪ {a, b} := by simp
+  have mb : b ∈ L.image (q * ·) ∪ {a, b} := by simp
+  obtain ⟨A, -, ht, ⟨G⟩⟩ := exists_index_pair_colouring hn hq1 hm hno hab ⟨hJ.pos _ ma, hJ.lt _ ma⟩
+    ⟨hJ.pos _ mb, hJ.lt _ mb⟩ hh hc hq
+  exact ecdIndexEq_of_block_and_sparse hn F G rfl (Finset.card_pair hab) (fun r => by
     have := Nat.mul_le_mul (ht r) hS
     lia) hd hJ ⟨a, ma⟩
 

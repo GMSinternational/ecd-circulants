@@ -54,6 +54,10 @@ import EcdCirculants.Reduction
 import EcdCirculants.AvoidTwo
 import EcdCirculants.LargeOrder
 import EcdCirculants.StrongOne
+import EcdCirculants.PairsColouring
+import EcdCirculants.QuadCheck
+import EcdCirculants.StrongTwo
+import EcdCirculants.StrongTwoMain
 import EcdCirculants.BlockExample
 import EcdCirculants.BlockSmall
 import EcdCirculants.BlockRows
