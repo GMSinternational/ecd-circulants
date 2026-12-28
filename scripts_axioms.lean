@@ -115,3 +115,6 @@ import EcdCirculants
 #print axioms EcdCirculants.avoidsTwo_of_doubled_pair
 #print axioms EcdCirculants.avoidsTwo_twelve_large
 #print axioms EcdCirculants.avoidsTwo_twelve_small
+#print axioms EcdCirculants.avoidsTwo_of_strongCheck
+#print axioms EcdCirculants.strongFor_three
+#print axioms EcdCirculants.ecdIndexEq_sixteen_regular_large

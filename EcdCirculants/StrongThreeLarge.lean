@@ -89,6 +89,29 @@ lemma pm_case_strong {n x₁ x₂ x₃ x₄ x₅ x₆ : ℕ} {J : Finset ℕ} (h
     OfNat.ofNat_ne_zero, OfNat.ofNat_ne_one] at hS
   lia
 
+/-- Three disjoint pairs of order greater than 32, in any order. -/
+lemma pm_case_avoids {n x₁ x₂ x₃ x₄ x₅ x₆ : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
+    (hnd : [x₁, x₂, x₃, x₄, x₅, x₆].Nodup) (hJe : J = [x₁, x₂, x₃, x₄, x₅, x₆].toFinset)
+    (h1 : 32 < n / Nat.gcd (Nat.gcd n x₁) x₂) (h2 : 32 < n / Nat.gcd (Nat.gcd n x₃) x₄)
+    (h3 : 32 < n / Nat.gcd (Nat.gcd n x₅) x₆) : AvoidsTwo n J := by
+  -- the pair with the largest index comes last
+  rcases Nat.le_total (Nat.gcd (Nat.gcd n x₁) x₂) (Nat.gcd (Nat.gcd n x₅) x₆) with l1 | l1
+  · rcases Nat.le_total (Nat.gcd (Nat.gcd n x₃) x₄) (Nat.gcd (Nat.gcd n x₅) x₆) with l2 | l2
+    · exact pm_case_strong hJ hnd hJe h1 h2 h3 l1 l2
+    · have hp : [x₁, x₂, x₃, x₄, x₅, x₆].Perm [x₁, x₂, x₅, x₆, x₃, x₄] :=
+        ((List.perm_append_comm (l₁ := [x₃, x₄]) (l₂ := [x₅, x₆])).cons x₂).cons x₁
+      exact pm_case_strong hJ (hp.nodup_iff.mp hnd) (hJe.trans (List.toFinset_eq_of_perm _ _ hp))
+        h1 h3 h2 (l1.trans l2) l2
+  · rcases Nat.le_total (Nat.gcd (Nat.gcd n x₃) x₄) (Nat.gcd (Nat.gcd n x₁) x₂) with l2 | l2
+    · have hp : [x₁, x₂, x₃, x₄, x₅, x₆].Perm [x₃, x₄, x₅, x₆, x₁, x₂] :=
+        List.perm_append_comm (l₁ := [x₁, x₂]) (l₂ := [x₃, x₄, x₅, x₆])
+      exact pm_case_strong hJ (hp.nodup_iff.mp hnd) (hJe.trans (List.toFinset_eq_of_perm _ _ hp))
+        h2 h3 h1 l2 l1
+    · have hp : [x₁, x₂, x₃, x₄, x₅, x₆].Perm [x₁, x₂, x₅, x₆, x₃, x₄] :=
+        ((List.perm_append_comm (l₁ := [x₃, x₄]) (l₂ := [x₅, x₆])).cons x₂).cons x₁
+      exact pm_case_strong hJ (hp.nodup_iff.mp hnd) (hJe.trans (List.toFinset_eq_of_perm _ _ hp))
+        h1 h3 h2 l2 (l1.trans l2)
+
 /-- **Two blocks, each with a last class on 4 vertices.** The blocks have indices `g ≤ g'`, the second
 one has order `m' > 16`, and `8 (g + g') < n`. -/
 theorem avoidsTwo_of_two_blocks {n g m g' m' : ℕ} [NeZero n] [NeZero m] [NeZero m'] (hn : n = g * m)
@@ -169,23 +192,7 @@ theorem avoidsTwo_twelve_large {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J) (
   rcases twelve_split hJ hcard hcon (by lia) h945 with
     ⟨x₁, x₂, x₃, x₄, x₅, x₆, hnd, hJe, h1, h2, h3⟩ | ⟨x₁, x₂, y₁, y₂, y₃, y₄, hnd, hJe, hM⟩
   · rw [← pair_order hn] at h1 h2 h3
-    -- the pair with the largest index comes last
-    rcases Nat.le_total (Nat.gcd (Nat.gcd n x₁) x₂) (Nat.gcd (Nat.gcd n x₅) x₆) with l1 | l1
-    · rcases Nat.le_total (Nat.gcd (Nat.gcd n x₃) x₄) (Nat.gcd (Nat.gcd n x₅) x₆) with l2 | l2
-      · exact pm_case_strong hJ hnd hJe h1 h2 h3 l1 l2
-      · have hp : [x₁, x₂, x₃, x₄, x₅, x₆].Perm [x₁, x₂, x₅, x₆, x₃, x₄] :=
-          ((List.perm_append_comm (l₁ := [x₃, x₄]) (l₂ := [x₅, x₆])).cons x₂).cons x₁
-        exact pm_case_strong hJ (hp.nodup_iff.mp hnd) (hJe.trans (List.toFinset_eq_of_perm _ _ hp))
-          h1 h3 h2 (l1.trans l2) l2
-    · rcases Nat.le_total (Nat.gcd (Nat.gcd n x₃) x₄) (Nat.gcd (Nat.gcd n x₁) x₂) with l2 | l2
-      · have hp : [x₁, x₂, x₃, x₄, x₅, x₆].Perm [x₃, x₄, x₅, x₆, x₁, x₂] :=
-          List.perm_append_comm (l₁ := [x₁, x₂]) (l₂ := [x₃, x₄, x₅, x₆])
-        exact pm_case_strong hJ (hp.nodup_iff.mp hnd) (hJe.trans (List.toFinset_eq_of_perm _ _ hp))
-          h2 h3 h1 l2 l1
-      · have hp : [x₁, x₂, x₃, x₄, x₅, x₆].Perm [x₁, x₂, x₅, x₆, x₃, x₄] :=
-          ((List.perm_append_comm (l₁ := [x₃, x₄]) (l₂ := [x₅, x₆])).cons x₂).cons x₁
-        exact pm_case_strong hJ (hp.nodup_iff.mp hnd) (hJe.trans (List.toFinset_eq_of_perm _ _ hp))
-          h1 h3 h2 l2 (l1.trans l2)
+    exact pm_case_avoids hJ hnd hJe h1 h2 h3
   · obtain ⟨q, m, h, L, hm, -, hh, hcop, hhd, h9, hm31, hL, hcL, hU, hd, a1⟩ :=
       quad_split hJ hcon hnd hJe hM
     have hmo : m % 2 = 1 := Nat.odd_iff.mp ((Nat.odd_mul.mp (hm ▸ hJ.odd)).2)

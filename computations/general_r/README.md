@@ -9,5 +9,7 @@
 - `large_r3.py`: the orders of six jumps for which the theorems leave something, for all `n`. It led to the bound 3360 in the first version of Theorem 13.
 - `left_r3.py`: numerical test, on one random jump set per multiset of orders, that the 4-cycles can also be placed for the sets with six orders at most 31 that the theorems leave.
 - `pack_table.py`: writes `EcdCirculants/Instances/PackA.lean` to `PackH.lean` and `PackEasy.lean`. For every odd `n` from 17 to 465 and `n = 945` it finds combinations of orders for which the 4-cycles can be placed by first fit, such that all sets of six jumps are covered.
+- `strong_table.py`: writes `EcdCirculants/Instances/StrongA.lean` to `StrongH.lean` and `StrongEasy.lean`, the data for the property `AvoidsTwo` (Theorem 15) with six jumps, for every odd `n` from 25 to 465 and `n = 945`. It uses functions of `pack_table.py`.
+- `types_r4.py`: exploration for `r = 4`. It counts the combinations of eight orders that are left by sufficient conditions on the orders alone. No proof uses it.
 
 The Lean files check the tables and the coverage again in the kernel. The scripts are not part of the proof.

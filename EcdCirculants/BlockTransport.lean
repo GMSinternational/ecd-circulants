@@ -51,12 +51,12 @@ lemma nf_cast {m : ℕ} (hm : 0 < m) (x : ℕ) :
     rw [Nat.cast_sub h.le, ZMod.natCast_mod, ZMod.natCast_self]
     ring
 
-/-- Multiplication by a unit `u`: `C_m(J')` is coloured like `C_m(J)` if `j ↦ nf m (u j)` maps
-`J'` onto `J`. -/
-theorem BlockColouring.exists_scale {m c u : ℕ} [NeZero m] {J J' : Finset ℕ} {S : Finset (ZMod m)}
+/-- `exists_scale`, with the position of the new last class. -/
+theorem BlockColouring.exists_scale_mem {m c u : ℕ} [NeZero m] {J J' : Finset ℕ} {S : Finset (ZMod m)}
     (F : BlockColouring m J c S) (hu : Nat.Coprime u m) (hJ' : ∀ j ∈ J', 0 < j ∧ 2 * j < m)
     (hmap : ∀ k, k ∈ J ↔ ∃ j ∈ J', nf m (u * j) = k) :
-    ∃ S' : Finset (ZMod m), S'.card ≤ S.card ∧ Nonempty (BlockColouring m J' c S') := by
+    ∃ S' : Finset (ZMod m), S'.card ≤ S.card ∧ (∀ w ∈ S', (u : ZMod m) * w ∈ S) ∧
+      Nonempty (BlockColouring m J' c S') := by
   classical
   have hm : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
   have huv : (u : ZMod m) * (u : ZMod m)⁻¹ = 1 := ZMod.coe_mul_inv_eq_one u hu
@@ -67,7 +67,8 @@ theorem BlockColouring.exists_scale {m c u : ℕ} [NeZero m] {J J' : Finset ℕ}
   have hκ : ∀ j, (u : ZMod m) * j = κ j ∨ (u : ZMod m) * j = -(κ j : ZMod m) := fun j => by
     have := nf_cast hm (u * j)
     rwa [Nat.cast_mul] at this
-  refine ⟨Finset.univ.filter fun w => (u : ZMod m) * w ∈ S, ?_, ⟨F.transport
+  refine ⟨Finset.univ.filter fun w => (u : ZMod m) * w ∈ S, ?_,
+    fun w hw => (Finset.mem_filter.mp hw).2, ⟨F.transport
     (fun j w => F.f (κ j) (if ε j then u * w - κ j else u * w)) (fun w => u * w) κ
     (fun j σ => xor (ε j) σ) _ (fun j hj => (hmap _).mpr ⟨j, hj, rfl⟩) ?_
     (fun k hk => (hmap k).mp hk) (fun j => ?_) ?_
@@ -105,5 +106,14 @@ theorem BlockColouring.exists_scale {m c u : ℕ} [NeZero m] {J J' : Finset ℕ}
       · simp only [hc, hε, Bool.false_eq_true, if_false, if_true, Bool.xor_false, mul_sub, h']
         congr 1; ring
       · simp only [hc, hε, if_true, Bool.xor_true, Bool.not_true, Bool.false_eq_true, if_false]
+
+/-- Multiplication by a unit `u`: `C_m(J')` is coloured like `C_m(J)` if `j ↦ nf m (u j)` maps
+`J'` onto `J`. -/
+theorem BlockColouring.exists_scale {m c u : ℕ} [NeZero m] {J J' : Finset ℕ} {S : Finset (ZMod m)}
+    (F : BlockColouring m J c S) (hu : Nat.Coprime u m) (hJ' : ∀ j ∈ J', 0 < j ∧ 2 * j < m)
+    (hmap : ∀ k, k ∈ J ↔ ∃ j ∈ J', nf m (u * j) = k) :
+    ∃ S' : Finset (ZMod m), S'.card ≤ S.card ∧ Nonempty (BlockColouring m J' c S') := by
+  obtain ⟨S', h1, -, h2⟩ := F.exists_scale_mem hu hJ' hmap
+  exact ⟨S', h1, h2⟩
 
 end EcdCirculants

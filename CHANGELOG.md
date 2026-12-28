@@ -15,14 +15,18 @@
 - **Theorem 15** (`avoidsTwo_of_orderBound_le`, `strongFor_of_small_orders`, `LargeOrder.lean`): for every `r`, a property that
   implies Conjecture 5 (the last class can avoid any two given vertices) holds for `2r` jumps and all large `n` if it holds for
   fewer jumps; hence every `r` is reduced to finitely many circulants. The bound is far too large for a direct check.
-  The cases of two and four jumps are proved for all odd orders except 5 (`strongFor_one`, `strongFor_two`),
-  the case of six jumps for odd `n ≤ 23` (`avoidsTwo_twelve_small`, 100 tables checked by the kernel) and for odd `n > 465`
-  except 945 (`avoidsTwo_twelve_large`).
+  The cases of two, four and six jumps are proved for all odd orders except 5 (`strongFor_one`, `strongFor_two`,
+  `strongFor_three`). For six jumps, `n ≤ 23` is settled by 100 tables (`avoidsTwo_twelve_small`), `25 ≤ n ≤ 465` and `n = 945`
+  by a finite computation in the kernel (`avoidsTwo_of_strongCheck`, `Instances/Strong*.lean`), and all other `n` by
+  `avoidsTwo_twelve_large`.
+- `ecdIndexEq_sixteen_regular_large` (`StrongThree.lean`): Conjecture 5 for `r = 4` and all odd `n ≥ orderBound 4`, a number
+  with about 3.91 million binary digits.
 - `avoidsTwo_of_large_pairs_over`, `ecdIndexEq_of_large_pairs_over`: the transfer from a small subgroup, for any number of pairs.
 - `exists_blockColouring_of_hasKEcd` (`EcdToLocal.lean`): every ecd with `|J| + 1` classes gives a local colouring whose last
   class misses a vertex.
 - `computations/general_r/avoid_two.py`, `strong_types.py`, `strong_pack3.py`, `strong_three.py`,
   `small_last_class.py`: numerical tests of the property. `small_tables.py`, `mk_six.py`: the tables for six jumps, `n ≤ 23`.
+  `strong_table.py`: writes `Instances/Strong*.lean`. `types_r4.py`: exploration of the orders of eight jumps.
 - **Theorem 14** (`ecdIndexEq_twelve_regular`, `TwelveRegular.lean`): every connected 12-regular circulant of odd order has ecd
   index 7, that is, Conjecture 5 for `r = 3`. The orders 17 to 465 and 945 are settled by a finite computation in the kernel
   (`Pack.lean`, `PackThree.lean`, `TwelveRules.lean`, `TwelveCover.lean`, `Instances/Pack*.lean`), including the check that no
