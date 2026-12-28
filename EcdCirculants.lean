@@ -65,6 +65,10 @@ import EcdCirculants.StrongThreeSmall
 import EcdCirculants.StrongThreeRules
 import EcdCirculants.StrongThreeCover
 import EcdCirculants.StrongThree
+import EcdCirculants.OrderRule
+import EcdCirculants.OrderCover
+import EcdCirculants.SparsePack
+import EcdCirculants.SparseCover
 import EcdCirculants.BlockExample
 import EcdCirculants.BlockSmall
 import EcdCirculants.BlockRows

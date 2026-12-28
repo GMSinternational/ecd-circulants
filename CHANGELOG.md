@@ -21,6 +21,9 @@
   `strongFor_three`). For six jumps, `n ≤ 23` is settled by 100 tables (`avoidsTwo_twelve_small`), `25 ≤ n ≤ 465` and `n = 945`
   by a finite computation in the kernel (`avoidsTwo_of_strongCheck`, `Instances/Strong*.lean`), and all other `n` by
   `avoidsTwo_twelve_large`.
+- **Theorem 16** (`avoidsTwo_of_fitOK`, `OrderRule.lean`): a condition on the orders of `2r` jumps that implies the property of
+  Theorem 15, if this property is known for fewer jumps. `avoidsTwo_of_sweepOK` (`OrderCover.lean`) and
+  `avoidsTwo_of_sweepSparseOK` (`SparsePack.lean`, `SparseCover.lean`): checks of all combinations of orders for a given `n`.
 - `ecdIndexEq_sixteen_regular_large` (`StrongThree.lean`): Conjecture 5 for `r = 4` and all odd `n ≥ 9·2^147`.
 - `avoidsTwo_of_large_pairs_over`, `ecdIndexEq_of_large_pairs_over`: the transfer from a small subgroup, for any number of pairs.
 - `exists_blockColouring_of_hasKEcd` (`EcdToLocal.lean`): every ecd with `|J| + 1` classes gives a local colouring whose last

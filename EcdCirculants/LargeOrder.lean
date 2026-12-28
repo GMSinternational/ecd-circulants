@@ -258,6 +258,56 @@ lemma exists_enum (T : Finset ℕ) : ∃ f : ℕ → ℕ, (∀ i < T.card, f i �
   · rw [Finset.card_image_of_injOn fun i hi j hj h =>
       h2 i (Finset.mem_range.mp hi) j (Finset.mem_range.mp hj) h, Finset.card_range]
 
+/-- The jumps in `T` as a block with the property `AvoidsTwo` in the subgroup that they generate. -/
+lemma exists_sub_block {n s : ℕ} {T : Finset ℕ} (hT : GoodJumps n T) (hTc : T.card = 2 * s)
+    (hT5 : genOrder n T ≠ 5) (IH : 0 < s → StrongFor s) :
+    ∃ L : Finset ℕ, L.image (Nat.gcd n (T.gcd id) * ·) = T ∧ AvoidsTwo (genOrder n T) L := by
+  classical
+  have hn : 0 < n := hT.odd.pos
+  set q := Nat.gcd n (T.gcd id) with hq
+  have hqn : q ∣ n := Nat.gcd_dvd_left _ _
+  have hq0 : 0 < q := Nat.gcd_pos_of_pos_left _ hn
+  have hqT : ∀ j ∈ T, q ∣ j := fun j hj =>
+    (Nat.gcd_dvd_right _ _).trans (Finset.gcd_dvd (f := id) hj)
+  have hnm : n = q * genOrder n T := (Nat.mul_div_cancel' hqn).symm
+  set m := genOrder n T with hm
+  let L : Finset ℕ := T.image (· / q)
+  have hLT : L.image (q * ·) = T := by
+    rw [Finset.image_image]
+    refine (Finset.image_congr fun j hj => ?_).trans Finset.image_id
+    exact Nat.mul_div_cancel' (hqT j hj)
+  have hLc : L.card = 2 * s := by
+    rw [← hTc, ← hLT]
+    exact (Finset.card_image_of_injective _ fun x y h => Nat.eq_of_mul_eq_mul_left hq0 h).symm
+  have hLmem : ∀ j ∈ L, q * j ∈ T := fun j hj => hLT ▸ Finset.mem_image_of_mem _ hj
+  have hLg : GoodJumps m L := by
+    refine ⟨?_, fun j hj => ?_, fun j hj => ?_⟩
+    · have := hT.odd; rw [hnm] at this; exact (Nat.odd_mul.mp this).2
+    · exact Nat.pos_of_mul_pos_left (hT.pos _ (hLmem j hj))
+    · have := hT.lt _ (hLmem j hj)
+      rw [show 2 * (q * j) = q * (2 * j) by ring] at this
+      exact Nat.lt_of_mul_lt_mul_left (this.trans_eq hnm)
+  have hLcon : Nat.gcd m (L.gcd id) = 1 := by
+    have h1 : q * Nat.gcd m (L.gcd id) ∣ q := by
+      conv_rhs => rw [hq]
+      refine Nat.dvd_gcd ?_ (Finset.dvd_gcd fun j hj => ?_)
+      · conv_rhs => rw [hnm]
+        exact Nat.mul_dvd_mul_left _ (Nat.gcd_dvd_left _ _)
+      · rw [← hLT] at hj
+        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hj
+        exact Nat.mul_dvd_mul_left _
+          ((Nat.gcd_dvd_right _ _).trans (Finset.gcd_dvd (f := id) hx))
+    have h2 := Nat.le_of_dvd hq0 h1
+    have h3 : 0 < Nat.gcd m (L.gcd id) := Nat.gcd_pos_of_pos_left _ hLg.odd.pos
+    have h4 : Nat.gcd m (L.gcd id) ≤ 1 :=
+      Nat.le_of_mul_le_mul_left (show q * _ ≤ q * 1 by rwa [mul_one]) hq0
+    lia
+  refine ⟨L, hLT, ?_⟩
+  rcases Nat.eq_zero_or_pos s with h0 | h0
+  · have : L = ∅ := Finset.card_eq_zero.mp (by rw [hLc]; lia)
+    rw [this]; exact avoidsTwo_empty m
+  · exact IH h0 m L hLg hLc hLcon hT5
+
 /-- **Large orders follow from fewer jumps.** If every connected circulant with `2 s < 2 r` jumps has
 the property `AvoidsTwo` (except for `n = 5`), then so has every connected circulant with `2 r` jumps
 and odd order `n ≥ orderBound r`.
@@ -295,50 +345,13 @@ theorem avoidsTwo_of_orderBound_le {n r : ℕ} {J : Finset ℕ} (hr : 0 < r)
     · rintro (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩)
       · exact ⟨i, hi, Or.inl rfl⟩
       · exact ⟨i, hi, Or.inr rfl⟩
-  -- the small subgroup
+  obtain ⟨L, hLT, hLav⟩ := exists_sub_block (s := r - p)
+    ⟨hJ.odd, fun j hj => hJ.pos j (hTJ hj), fun j hj => hJ.lt j (hTJ hj)⟩ hTc hT5
+    fun h0 => IH (r - p) h0 (by lia)
+  have hnm : n = Nat.gcd n (T.gcd id) * genOrder n T :=
+    (Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)).symm
   set q := Nat.gcd n (T.gcd id) with hq
-  have hqn : q ∣ n := Nat.gcd_dvd_left _ _
-  have hq0 : 0 < q := Nat.gcd_pos_of_pos_left _ hn
-  have hqT : ∀ j ∈ T, q ∣ j := fun j hj =>
-    (Nat.gcd_dvd_right _ _).trans (Finset.gcd_dvd (f := id) hj)
-  have hnm : n = q * genOrder n T := (Nat.mul_div_cancel' hqn).symm
   set m := genOrder n T with hm
-  let L : Finset ℕ := T.image (· / q)
-  have hLT : L.image (q * ·) = T := by
-    rw [Finset.image_image]
-    refine (Finset.image_congr fun j hj => ?_).trans Finset.image_id
-    exact Nat.mul_div_cancel' (hqT j hj)
-  have hLc : L.card = 2 * (r - p) := by
-    rw [← hTc, ← hLT]
-    exact (Finset.card_image_of_injective _ fun x y h => Nat.eq_of_mul_eq_mul_left hq0 h).symm
-  have hLmem : ∀ j ∈ L, q * j ∈ T := fun j hj => hLT ▸ Finset.mem_image_of_mem _ hj
-  have hLg : GoodJumps m L := by
-    refine ⟨?_, fun j hj => ?_, fun j hj => ?_⟩
-    · have := hJ.odd; rw [hnm] at this; exact (Nat.odd_mul.mp this).2
-    · exact Nat.pos_of_mul_pos_left (hJ.pos _ (hTJ (hLmem j hj)))
-    · have := hJ.lt _ (hTJ (hLmem j hj))
-      rw [show 2 * (q * j) = q * (2 * j) by ring] at this
-      exact Nat.lt_of_mul_lt_mul_left (this.trans_eq hnm)
-  have hLcon : Nat.gcd m (L.gcd id) = 1 := by
-    have h1 : q * Nat.gcd m (L.gcd id) ∣ q := by
-      conv_rhs => rw [hq]
-      refine Nat.dvd_gcd ?_ (Finset.dvd_gcd fun j hj => ?_)
-      · conv_rhs => rw [hnm]
-        exact Nat.mul_dvd_mul_left _ (Nat.gcd_dvd_left _ _)
-      · rw [← hLT] at hj
-        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hj
-        exact Nat.mul_dvd_mul_left _
-          ((Nat.gcd_dvd_right _ _).trans (Finset.gcd_dvd (f := id) hx))
-    have h2 := Nat.le_of_dvd hq0 h1
-    have h3 : 0 < Nat.gcd m (L.gcd id) := Nat.gcd_pos_of_pos_left _ hLg.odd.pos
-    have h4 : Nat.gcd m (L.gcd id) ≤ 1 :=
-      Nat.le_of_mul_le_mul_left (show q * _ ≤ q * 1 by rwa [mul_one]) hq0
-    lia
-  have hLav : AvoidsTwo m L := by
-    rcases Nat.lt_or_ge p r with hlt | hge
-    · exact IH (r - p) (by lia) (by lia) m L hLg hLc hLcon hT5
-    · have : L = ∅ := Finset.card_eq_zero.mp (by rw [hLc]; lia)
-      rw [this]; exact avoidsTwo_empty m
   have hall : L.image (q * ·) ∪ (Finset.range p).biUnion (fun i => ({a i, b i} : Finset ℕ)) = J := by
     rw [hLT, hU, hA]
     ext x

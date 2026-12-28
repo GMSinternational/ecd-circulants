@@ -118,3 +118,8 @@ import EcdCirculants
 #print axioms EcdCirculants.avoidsTwo_of_strongCheck
 #print axioms EcdCirculants.strongFor_three
 #print axioms EcdCirculants.ecdIndexEq_sixteen_regular_large
+#print axioms EcdCirculants.exists_thin_positions_of_fit
+#print axioms EcdCirculants.avoidsTwo_of_fitOK
+#print axioms EcdCirculants.avoidsTwo_of_sweepOK
+#print axioms EcdCirculants.avoidsTwo_of_classSparse
+#print axioms EcdCirculants.avoidsTwo_of_sweepSparseOK

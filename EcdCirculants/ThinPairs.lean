@@ -96,9 +96,13 @@ lemma sqPts_inj {q a b : ℕ} (ha : ¬ q ∣ a) (hb : ¬ q ∣ b) (hs : ¬ q ∣
     | exact absurd (c2 _ _ h) ‹_›
     | exact absurd (c2 _ _ h.symm) ‹_›
 
-/-- **4-cycles of several pairs, no two of which meet a common residue class modulo `q`.** -/
-theorem exists_thin_positions {q p : ℕ} (hq : 0 < q) (a b h : ℕ → ℕ)
-    (ha : ∀ i < p, h i ∣ a i) (hb : ∀ i < p, h i ∣ b i) (hbig : ∀ i < p, 32 * p * h i ≤ q) :
+/-- **4-cycles of several pairs, no two of which meet a common residue class modulo `q`.** The
+groups `(i, k)`, `k < h i / d i`, of runs of length `d i = gcd(h i, q)` are placed in the order `γ`. -/
+theorem exists_thin_positions_of_enum {q p N : ℕ} (hq : 0 < q) (a b h : ℕ → ℕ)
+    (ha : ∀ i < p, h i ∣ a i) (hb : ∀ i < p, h i ∣ b i) (γ : ℕ → Σ _ : ℕ, ℕ)
+    (g1 : ∀ s < N, (γ s).1 < p) (g3 : ∀ i < p, ∀ k < h i / Nat.gcd (h i) q, ∃ s < N, γ s = ⟨i, k⟩)
+    (hfit : ∀ s < N, ∑ j ∈ Finset.range s,
+      16 * (Nat.gcd (h (γ s).1) q + Nat.gcd (h (γ j).1) q - 1) < q) :
     ∃ t : ℕ → ℕ → ℕ, ∀ i < p, ∀ i' < p, ∀ u < h i, ∀ u' < h i', ∀ x ∈ sqPts (a i) (b i),
       ∀ x' ∈ sqPts (a i') (b i'),
         u + h i * t i u + x ≡ u' + h i' * t i' u' + x' [MOD q] →
@@ -119,33 +123,6 @@ theorem exists_thin_positions {q p : ℕ} (hq : 0 < q) (a b h : ℕ → ℕ)
   let e : ℕ → ℕ := fun i => h i / d i
   have hdh : ∀ i < p, d i ∣ h i := fun i hi => hdi i hi ▸ Nat.gcd_dvd_left _ _
   have hhe : ∀ i < p, h i = d i * e i := fun i hi => (Nat.mul_div_cancel' (hdh i hi)).symm
-  -- the runs `(i, k)`, `k < e i`, by decreasing length
-  let C : Finset (Σ _ : ℕ, ℕ) := (Finset.range p).sigma fun i => Finset.range (e i)
-  have hC : ∀ c, c ∈ C ↔ c.1 < p ∧ c.2 < e c.1 := fun c => by
-    simp only [C, Finset.mem_sigma, Finset.mem_range]
-  obtain ⟨γ, g1, g2, g3, g4⟩ := exists_antitone_enum C fun c => d c.1
-  set N := C.card with hN
-  have hsum : 32 * ∑ s ∈ Finset.range N, d (γ s).1 ≤ q := by
-    have h1 : ∑ s ∈ Finset.range N, d (γ s).1 = ∑ c ∈ C, d c.1 := by
-      refine Finset.sum_bij (fun s _ => γ s) (fun s hs => g1 s (Finset.mem_range.mp hs))
-        (fun s hs s' hs' => g2 s (Finset.mem_range.mp hs) s' (Finset.mem_range.mp hs'))
-        (fun c hc => ?_) fun _ _ => rfl
-      obtain ⟨s, hs, rfl⟩ := g3 c hc
-      exact ⟨s, Finset.mem_range.mpr hs, rfl⟩
-    have h2 : ∑ c ∈ C, d c.1 = ∑ i ∈ Finset.range p, h i := by
-      simp only [C, Finset.sum_sigma, Finset.sum_const, Finset.card_range, smul_eq_mul]
-      refine Finset.sum_congr rfl fun i hi => ?_
-      rw [hhe i (Finset.mem_range.mp hi), mul_comm]
-    rcases Nat.eq_zero_or_pos p with h0 | h0
-    · subst h0; rw [h1, h2]; simp
-    rw [h1, h2]
-    refine Nat.le_of_mul_le_mul_left ?_ h0
-    calc p * (32 * ∑ i ∈ Finset.range p, h i) = ∑ i ∈ Finset.range p, 32 * p * h i := by
-          rw [Finset.mul_sum, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun i _ => by ring
-      _ ≤ p * q := by
-          simpa using Finset.sum_le_card_nsmul (Finset.range p) (fun i => 32 * p * h i) q
-            fun i hi => hbig i (Finset.mem_range.mp hi)
   let ix : ℕ → ℕ := fun s => if s < N then (γ s).1 else p
   have hix : ∀ s < N, ix s = (γ s).1 := fun s hs => if_pos hs
   let T : ∀ i, Finset (ZMod (K i)) := fun i =>
@@ -163,22 +140,10 @@ theorem exists_thin_positions {q p : ℕ} (hq : 0 < q) (a b h : ℕ → ℕ)
       have h2 : d p = q := if_neg (lt_irrefl p)
       simp only [h1, h2]; exact Nat.le_of_dvd hq (hdq _))
     (fun s hs => by
-      have hterm : ∀ j ∈ Finset.range s,
-          (S j).card * (S s).card * (d (ix s) + d (ix j) - 1) ≤ 32 * d (γ j).1 := by
-        intro j hj
-        have hj := Finset.mem_range.mp hj
-        have h1 : d (ix s) ≤ d (ix j) := by
-          rw [hix s hs, hix j (hj.trans hs)]; exact g4 s hs j hj.le
-        calc (S j).card * (S s).card * (d (ix s) + d (ix j) - 1)
-            ≤ 4 * 4 * (2 * d (ix j)) :=
-              Nat.mul_le_mul (Nat.mul_le_mul (hS j) (hS s)) (by lia)
-          _ = 32 * d (γ j).1 := by rw [hix j (hj.trans hs)]; ring
-      refine (Finset.sum_le_sum hterm).trans_lt ?_
-      rw [← Finset.mul_sum]
-      refine lt_of_lt_of_le ?_ hsum
-      refine Nat.mul_lt_mul_of_pos_left ?_ (by norm_num)
-      exact Finset.sum_lt_sum_of_subset (i := s) (Finset.range_subset_range.mpr hs.le)
-        (Finset.mem_range.mpr hs) (by simp) (hd0 _) fun _ _ _ => Nat.zero_le _)
+      refine lt_of_le_of_lt (Finset.sum_le_sum fun j hj => ?_) (hfit s hs)
+      have hj := (Finset.mem_range.mp hj).trans hs
+      rw [← hdi _ (g1 s hs), ← hdi _ (g1 j hj), ← hix s hs, ← hix j hj]
+      exact Nat.mul_le_mul_right _ (Nat.mul_le_mul (hS j) (hS s)))
     (by
       have : S N = ∅ := if_neg (lt_irrefl N)
       rw [this, Finset.card_empty, mul_zero]
@@ -187,7 +152,7 @@ theorem exists_thin_positions {q p : ℕ} (hq : 0 < q) (a b h : ℕ → ℕ)
   have hσ : ∀ i k, ∃ s, i < p → k < e i → s < N ∧ γ s = ⟨i, k⟩ := by
     intro i k
     by_cases h1 : i < p ∧ k < e i
-    · obtain ⟨s, hs, h2⟩ := g3 ⟨i, k⟩ ((hC _).mpr h1)
+    · obtain ⟨s, hs, h2⟩ := g3 i h1.1 k (by rw [← hdi i h1.1]; exact h1.2)
       exact ⟨s, fun _ _ => ⟨hs, h2⟩⟩
     · exact ⟨0, fun h2 h3 => absurd ⟨h2, h3⟩ h1⟩
   choose σ hσ using hσ
@@ -256,5 +221,115 @@ theorem exists_thin_positions {q p : ℕ} (hq : 0 < q) (a b h : ℕ → ℕ)
     exact ⟨rfl, rfl, Nat.ModEq.add_left_cancel' _ he⟩
   · rw [he] at m1
     exact absurd m1 (hτ _ _ hs n1.le _ (Nat.mod_lt _ hq) m2)
+
+/-- The groups of runs of all pairs. -/
+def runGroups (q p : ℕ) (h : ℕ → ℕ) : Finset (Σ _ : ℕ, ℕ) :=
+  (Finset.range p).sigma fun i => Finset.range (h i / Nat.gcd (h i) q)
+
+lemma mem_runGroups {q p : ℕ} {h : ℕ → ℕ} (c : Σ _ : ℕ, ℕ) :
+    c ∈ runGroups q p h ↔ c.1 < p ∧ c.2 < h c.1 / Nat.gcd (h c.1) q := by
+  simp only [runGroups, Finset.mem_sigma, Finset.mem_range]
+
+/-- `exists_thin_positions` for pairs of large order: the long runs are placed first. -/
+theorem exists_thin_positions {q p : ℕ} (hq : 0 < q) (a b h : ℕ → ℕ)
+    (ha : ∀ i < p, h i ∣ a i) (hb : ∀ i < p, h i ∣ b i) (hbig : ∀ i < p, 32 * p * h i ≤ q) :
+    ∃ t : ℕ → ℕ → ℕ, ∀ i < p, ∀ i' < p, ∀ u < h i, ∀ u' < h i', ∀ x ∈ sqPts (a i) (b i),
+      ∀ x' ∈ sqPts (a i') (b i'),
+        u + h i * t i u + x ≡ u' + h i' * t i' u' + x' [MOD q] →
+          i = i' ∧ u = u' ∧ x ≡ x' [MOD q] := by
+  classical
+  let d : ℕ → ℕ := fun i => Nat.gcd (h i) q
+  have hd0 : ∀ i, 0 < d i := fun i => Nat.gcd_pos_of_pos_right _ hq
+  obtain ⟨γ, g1, g2, g3, g4⟩ := exists_antitone_enum (runGroups q p h) fun c => d c.1
+  set N := (runGroups q p h).card with hN
+  have hsum : 32 * ∑ s ∈ Finset.range N, d (γ s).1 ≤ q := by
+    have h1 : ∑ s ∈ Finset.range N, d (γ s).1 = ∑ c ∈ runGroups q p h, d c.1 := by
+      refine Finset.sum_bij (fun s _ => γ s) (fun s hs => g1 s (Finset.mem_range.mp hs))
+        (fun s hs s' hs' => g2 s (Finset.mem_range.mp hs) s' (Finset.mem_range.mp hs'))
+        (fun c hc => ?_) fun _ _ => rfl
+      obtain ⟨s, hs, rfl⟩ := g3 c hc
+      exact ⟨s, Finset.mem_range.mpr hs, rfl⟩
+    have h2 : ∑ c ∈ runGroups q p h, d c.1 = ∑ i ∈ Finset.range p, h i := by
+      simp only [runGroups, Finset.sum_sigma, Finset.sum_const, Finset.card_range, smul_eq_mul]
+      exact Finset.sum_congr rfl fun i _ => Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)
+    rcases Nat.eq_zero_or_pos p with h0 | h0
+    · subst h0; rw [h1, h2]; simp
+    rw [h1, h2]
+    refine Nat.le_of_mul_le_mul_left ?_ h0
+    calc p * (32 * ∑ i ∈ Finset.range p, h i) = ∑ i ∈ Finset.range p, 32 * p * h i := by
+          rw [Finset.mul_sum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun i _ => by ring
+      _ ≤ p * q := by
+          simpa using Finset.sum_le_card_nsmul (Finset.range p) (fun i => 32 * p * h i) q
+            fun i hi => hbig i (Finset.mem_range.mp hi)
+  refine exists_thin_positions_of_enum hq a b h ha hb γ
+    (fun s hs => ((mem_runGroups _).mp (g1 s hs)).1)
+    (fun i hi k hk => g3 ⟨i, k⟩ ((mem_runGroups _).mpr ⟨hi, hk⟩)) fun s hs => ?_
+  have hterm : ∀ j ∈ Finset.range s, 16 * (d (γ s).1 + d (γ j).1 - 1) ≤ 32 * d (γ j).1 := by
+    intro j hj
+    have : d (γ s).1 ≤ d (γ j).1 := g4 s hs j (Finset.mem_range.mp hj).le
+    lia
+  refine (Finset.sum_le_sum hterm).trans_lt ?_
+  rw [← Finset.mul_sum]
+  refine lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_left ?_ (by norm_num)) hsum
+  exact Finset.sum_lt_sum_of_subset (i := s) (Finset.range_subset_range.mpr hs.le)
+    (Finset.mem_range.mpr hs) (by simp) (hd0 _) fun _ _ _ => Nat.zero_le _
+
+/-- `exists_thin_positions` with exact conditions: the pairs are placed in the given order. -/
+theorem exists_thin_positions_of_fit {q p : ℕ} (hq : 0 < q) (a b h : ℕ → ℕ)
+    (ha : ∀ i < p, h i ∣ a i) (hb : ∀ i < p, h i ∣ b i)
+    (hfit : ∀ i < p, 16 * (∑ j ∈ Finset.range i, h j / Nat.gcd (h j) q *
+      (Nat.gcd (h i) q + Nat.gcd (h j) q - 1) +
+        (h i / Nat.gcd (h i) q - 1) * (2 * Nat.gcd (h i) q - 1)) < q) :
+    ∃ t : ℕ → ℕ → ℕ, ∀ i < p, ∀ i' < p, ∀ u < h i, ∀ u' < h i', ∀ x ∈ sqPts (a i) (b i),
+      ∀ x' ∈ sqPts (a i') (b i'),
+        u + h i * t i u + x ≡ u' + h i' * t i' u' + x' [MOD q] →
+          i = i' ∧ u = u' ∧ x ≡ x' [MOD q] := by
+  classical
+  let d : ℕ → ℕ := fun i => Nat.gcd (h i) q
+  obtain ⟨γ, g1, g2, g3, g4⟩ := exists_antitone_enum (runGroups q p h) fun c => p - c.1
+  refine exists_thin_positions_of_enum hq a b h ha hb γ
+    (fun s hs => ((mem_runGroups _).mp (g1 s hs)).1)
+    (fun i hi k hk => g3 ⟨i, k⟩ ((mem_runGroups _).mpr ⟨hi, hk⟩)) fun s hs => ?_
+  have hs1 := (mem_runGroups _).mp (g1 s hs)
+  refine lt_of_le_of_lt ?_ (hfit _ hs1.1)
+  rw [← Finset.mul_sum]
+  refine Nat.mul_le_mul_left _ ?_
+  -- the groups before `γ s` belong to earlier pairs, or to the same pair
+  let i := (γ s).1
+  let F : (Σ _ : ℕ, ℕ) → ℕ := fun c => d i + d c.1 - 1
+  let A : Finset (Σ _ : ℕ, ℕ) := (Finset.range i).sigma fun j => Finset.range (h j / d j)
+  let B : Finset (Σ _ : ℕ, ℕ) := ((Finset.range (h i / d i)).erase (γ s).2).image fun k => ⟨i, k⟩
+  have hsub : (Finset.range s).image γ ⊆ A ∪ B := by
+    intro c hc
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hc
+    have hj := Finset.mem_range.mp hj
+    have hj1 := (mem_runGroups _).mp (g1 j (hj.trans hs))
+    have hle : p - (γ s).1 ≤ p - (γ j).1 := g4 s hs j hj.le
+    rcases Nat.lt_or_ge (γ j).1 i with hlt | hge
+    · exact Finset.mem_union_left _ (Finset.mem_sigma.mpr
+        ⟨Finset.mem_range.mpr hlt, Finset.mem_range.mpr hj1.2⟩)
+    · have he : (γ j).1 = i := by lia
+      refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(γ j).2, ?_, ?_⟩)
+      · refine Finset.mem_erase.mpr ⟨fun h2 => hj.ne ?_, Finset.mem_range.mpr ?_⟩
+        · exact g2 j (hj.trans hs) s hs (Sigma.ext he (heq_of_eq h2))
+        · rw [← he]; exact hj1.2
+      · exact Sigma.ext he.symm HEq.rfl
+  calc ∑ j ∈ Finset.range s, (d i + d (γ j).1 - 1) = ∑ c ∈ (Finset.range s).image γ, F c := by
+        rw [Finset.sum_image fun x hx y hy hxy => g2 x ((Finset.mem_range.mp hx).trans hs) y
+          ((Finset.mem_range.mp hy).trans hs) hxy]
+    _ ≤ ∑ c ∈ A ∪ B, F c := Finset.sum_le_sum_of_subset hsub
+    _ ≤ ∑ c ∈ A, F c + ∑ c ∈ B, F c := by
+        rw [← Finset.sum_union_inter]; exact Nat.le_add_right _ _
+    _ ≤ _ := by
+        refine Nat.add_le_add (le_of_eq ?_) ?_
+        · simp only [A, F, Finset.sum_sigma, Finset.sum_const, Finset.card_range, smul_eq_mul, d]
+          rfl
+        · refine (Finset.sum_le_card_nsmul B F (2 * d i - 1) fun c hc => ?_).trans ?_
+          · obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hc
+            simp only [F]; lia
+          · rw [smul_eq_mul]
+            refine Nat.mul_le_mul_right _ (Finset.card_image_le.trans ?_)
+            rw [Finset.card_erase_of_mem (Finset.mem_range.mpr hs1.2), Finset.card_range]
 
 end EcdCirculants

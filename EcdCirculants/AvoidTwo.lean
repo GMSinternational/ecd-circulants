@@ -195,20 +195,24 @@ theorem avoidsTwo_of_sparse {n q m : ℕ} [NeZero n] [NeZero m] (hn : n = q * m)
   rw [Finset.card_union_of_disjoint hdL, hc1]
   exact ⟨hU⟩
 
-/-- **Passing on `AvoidsTwo` from a small subgroup.** Let `n = q m` be odd, let `C_m(L)` have the
-property `AvoidsTwo` (`L` may be empty), and let the other jumps split into `p` pairs, each of which
-generates a subgroup of order at least `32 p m`. Then the set of all jumps has the property.
-
-**小さい部分群からの受け渡し。** `n = q m` を奇数とし、`C_m(L)` では、どの2頂点についても、それらを
-通らない最後の類を持つ彩色があるとする（`L` は空でもよい）。残りのジャンプは `p` 個の対に分かれ、
-どの対も位数が `32 p m` 以上の部分群を生成するとする。このとき、ジャンプ全体も同じ性質を持つ。 -/
-theorem avoidsTwo_of_large_pairs_over {n q m p : ℕ} (hn : n = q * m) (hp : 0 < p)
+/-- **Merging a block in a small subgroup with pairs in thin position.** Let `n = q m` be odd, let
+`C_m(L)` have the property `AvoidsTwo`, and let the other jumps split into `p` pairs of indices
+`gcd(n, a i, b i)` with orders at least 7. If the 4-cycles of the pairs can be placed at positions `t`
+such that different 4-cycles never meet a common residue class modulo `q`, and if they meet fewer than
+`q / 2` classes, the set of all jumps has the property `AvoidsTwo`. -/
+theorem avoidsTwo_of_thin_pairs {n q m p : ℕ} (hn : n = q * m)
     {L : Finset ℕ} (hL : AvoidsTwo m L) (a b : ℕ → ℕ)
     (hab : ∀ i < p, a i ≠ b i)
     (hdis : ∀ i < p, ∀ j < p, i ≠ j → Disjoint ({a i, b i} : Finset ℕ) {a j, b j})
     (hdL : Disjoint (L.image (q * ·)) ((Finset.range p).biUnion fun i => {a i, b i}))
     (hJ : GoodJumps n (L.image (q * ·) ∪ (Finset.range p).biUnion fun i => {a i, b i}))
-    (hbig : ∀ i < p, 32 * p * m * Nat.gcd (Nat.gcd n (a i)) (b i) ≤ n) :
+    (h7 : ∀ i < p, 7 ≤ n / Nat.gcd (Nat.gcd n (a i)) (b i))
+    (hsize : 8 * ∑ i ∈ Finset.range p, Nat.gcd (Nat.gcd n (a i)) (b i) < q) (t : ℕ → ℕ → ℕ)
+    (ht : ∀ i < p, ∀ i' < p, ∀ u < Nat.gcd (Nat.gcd n (a i)) (b i),
+      ∀ u' < Nat.gcd (Nat.gcd n (a i')) (b i'), ∀ x ∈ sqPts (a i) (b i),
+        ∀ x' ∈ sqPts (a i') (b i'), u + Nat.gcd (Nat.gcd n (a i)) (b i) * t i u + x ≡
+          u' + Nat.gcd (Nat.gcd n (a i')) (b i') * t i' u' + x' [MOD q] →
+            i = i' ∧ u = u' ∧ x ≡ x' [MOD q]) :
     AvoidsTwo n (L.image (q * ·) ∪ (Finset.range p).biUnion fun i => {a i, b i}) := by
   classical
   have hno : n % 2 = 1 := Nat.odd_iff.mp hJ.odd
@@ -225,23 +229,15 @@ theorem avoidsTwo_of_large_pairs_over {n q m p : ℕ} (hn : n = q * m) (hp : 0 <
   have pa : ∀ i < p, 0 < a i ∧ 2 * a i < n := fun i hi => hmJ i hi _ (by simp)
   have pb : ∀ i < p, 0 < b i ∧ 2 * b i < n := fun i hi => hmJ i hi _ (by simp)
   let h : ℕ → ℕ := fun i => Nat.gcd (Nat.gcd n (a i)) (b i)
-  have hbig' : ∀ i < p, 32 * p * h i ≤ q := fun i hi => by
-    refine Nat.le_of_mul_le_mul_right ?_ hm
-    rw [← hn]
-    refine le_trans (le_of_eq ?_) (hbig i hi)
-    simp only [h]; ring
   -- a pair does not lie in the small subgroup
   have hnd : ∀ i < p, ¬ (q ∣ a i ∧ q ∣ b i) := fun i hi hd => by
     have h1 : q ∣ h i := Nat.dvd_gcd (Nat.dvd_gcd hqn hd.1) hd.2
     have h2 : 0 < h i := Nat.gcd_pos_of_pos_right _ (pb i hi).1
     have h3 := Nat.le_of_dvd h2 h1
-    have h4 := hbig' i hi
-    have h5 : 32 * 1 * h i ≤ 32 * p * h i :=
-      Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hp)
+    have h4 : h i ≤ ∑ i ∈ Finset.range p, h i :=
+      Finset.single_le_sum (f := h) (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hi)
+    have h5 : 8 * ∑ i ∈ Finset.range p, h i < q := hsize
     lia
-  obtain ⟨t, ht⟩ := exists_thin_positions hq a b h
-    (fun i _ => (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_right _ _))
-    (fun i _ => Nat.gcd_dvd_right _ _) hbig'
   let Q : ℕ → Finset ℕ := fun i => (Finset.range (h i)).biUnion fun u =>
     sqAt n (u + h i * t i u) (a i) (b i)
   let A : ℕ → Finset (ZMod n) := fun i => Finset.univ.filter fun w : ZMod n => w.val ∈ Q i
@@ -287,40 +283,21 @@ theorem avoidsTwo_of_large_pairs_over {n q m p : ℕ} (hn : n = q * m) (hp : 0 <
     · exact ⟨0, 0, fun w hw hr => absurd ⟨w, hw, hr⟩ hex⟩
   -- the 4-cycles meet few residue classes
   have hAcard : 2 * AA.card < q := by
-    have h1 : ∀ i ∈ Finset.range p, p * (A i).card * 8 ≤ q := by
+    have h1 : ∀ i ∈ Finset.range p, (A i).card ≤ h i * 4 := by
       intro i hi
-      have hi := Finset.mem_range.mp hi
-      have h2 : (A i).card ≤ h i * 4 := by
-        refine (Finset.card_le_card_of_injOn ZMod.val (t := Q i)
-          (fun w hw => (Finset.mem_filter.mp hw).2)
-          fun x _ y _ hxy => ZMod.val_injective n hxy).trans ?_
-        have := Finset.card_biUnion_le_card_mul (Finset.range (h i))
-          (fun u => sqAt n (u + h i * t i u) (a i) (b i)) 4 fun _ _ => Finset.card_le_four
-        simpa using this
-      refine le_trans ?_ (hbig' i hi)
-      calc p * (A i).card * 8 ≤ p * (h i * 4) * 8 :=
-            Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h2)
-        _ = 32 * p * h i := by ring
-    have h2 : ∑ i ∈ Finset.range p, p * (A i).card * 8 ≤ p * q := by
-      have := Finset.sum_le_card_nsmul _ _ _ h1
+      refine (Finset.card_le_card_of_injOn ZMod.val (t := Q i)
+        (fun w hw => (Finset.mem_filter.mp hw).2)
+        fun x _ y _ hxy => ZMod.val_injective n hxy).trans ?_
+      have := Finset.card_biUnion_le_card_mul (Finset.range (h i))
+        (fun u => sqAt n (u + h i * t i u) (a i) (b i)) 4 fun _ _ => Finset.card_le_four
       simpa using this
-    have h3 : AA.card ≤ ∑ i ∈ Finset.range p, (A i).card := Finset.card_biUnion_le
-    rw [← Finset.sum_mul, ← Finset.mul_sum] at h2
-    have h4 : p * (AA.card * 8) ≤ p * q := by
-      refine le_trans ?_ h2
-      rw [mul_assoc]
-      exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ h3)
-    have := Nat.le_of_mul_le_mul_left h4 hp
+    have h2 : AA.card ≤ (∑ i ∈ Finset.range p, h i) * 4 := by
+      rw [Finset.sum_mul]; exact Finset.card_biUnion_le.trans (Finset.sum_le_sum h1)
+    have h3 : 8 * ∑ i ∈ Finset.range p, h i < q := hsize
     lia
   obtain ⟨G⟩ := exists_blockColouring_biUnion (n := n) (c := 2) (fun i => {a i, b i}) A p
     (fun i hi => exists_placed_pair hno (hab i hi) (pa i hi).1 (pa i hi).2 (pb i hi).1
-      (pb i hi).2 (by
-        have h2 : 0 < Nat.gcd (Nat.gcd n (a i)) (b i) := Nat.gcd_pos_of_pos_right _ (pb i hi).1
-        refine (Nat.le_div_iff_mul_le h2).mpr (le_trans (Nat.mul_le_mul_right _ ?_) (hbig i hi))
-        have : 1 ≤ p * m := Nat.mul_pos hp hm
-        calc 7 ≤ 32 * 1 := by norm_num
-          _ ≤ 32 * (p * m) := Nat.mul_le_mul_left _ this
-          _ = _ := by ring) (t i)
+      (pb i hi).2 (h7 i hi) (t i)
       fun u hu x hx => Finset.mem_biUnion.mpr ⟨u, Finset.mem_range.mpr hu, hx⟩) hdis hAd
   have hcard : ((Finset.range p).biUnion fun i => ({a i, b i} : Finset ℕ)).card = p * 2 := by
     rw [Finset.card_biUnion fun i hi j hj hij =>
@@ -331,5 +308,49 @@ theorem avoidsTwo_of_large_pairs_over {n q m p : ℕ} (hn : n = q * m) (hp : 0 <
   exact avoidsTwo_of_sparse hn hL G hdL htwo (AA.image fun w => ((w.val : ℕ) : ZMod q))
     (fun w hw => Finset.mem_image_of_mem _ hw)
     (lt_of_le_of_lt (Nat.mul_le_mul_left 2 Finset.card_image_le) hAcard)
+
+/-- **Passing on `AvoidsTwo` from a small subgroup.** Let `n = q m` be odd, let `C_m(L)` have the
+property `AvoidsTwo` (`L` may be empty), and let the other jumps split into `p` pairs, each of which
+generates a subgroup of order at least `32 p m`. Then the set of all jumps has the property.
+
+**小さい部分群からの受け渡し。** `n = q m` を奇数とし、`C_m(L)` では、どの2頂点についても、それらを
+通らない最後の類を持つ彩色があるとする（`L` は空でもよい）。残りのジャンプは `p` 個の対に分かれ、
+どの対も位数が `32 p m` 以上の部分群を生成するとする。このとき、ジャンプ全体も同じ性質を持つ。 -/
+theorem avoidsTwo_of_large_pairs_over {n q m p : ℕ} (hn : n = q * m) (hp : 0 < p)
+    {L : Finset ℕ} (hL : AvoidsTwo m L) (a b : ℕ → ℕ)
+    (hab : ∀ i < p, a i ≠ b i)
+    (hdis : ∀ i < p, ∀ j < p, i ≠ j → Disjoint ({a i, b i} : Finset ℕ) {a j, b j})
+    (hdL : Disjoint (L.image (q * ·)) ((Finset.range p).biUnion fun i => {a i, b i}))
+    (hJ : GoodJumps n (L.image (q * ·) ∪ (Finset.range p).biUnion fun i => {a i, b i}))
+    (hbig : ∀ i < p, 32 * p * m * Nat.gcd (Nat.gcd n (a i)) (b i) ≤ n) :
+    AvoidsTwo n (L.image (q * ·) ∪ (Finset.range p).biUnion fun i => {a i, b i}) := by
+  have hn0 : 0 < n := hJ.odd.pos
+  have hq : 0 < q := Nat.pos_of_ne_zero fun h => hn0.ne' (by simp [hn, h])
+  have hm : 0 < m := Nat.pos_of_ne_zero fun h => hn0.ne' (by simp [hn, h])
+  let h : ℕ → ℕ := fun i => Nat.gcd (Nat.gcd n (a i)) (b i)
+  have hbig' : ∀ i < p, 32 * p * h i ≤ q := fun i hi => by
+    refine Nat.le_of_mul_le_mul_right ?_ hm
+    rw [← hn]
+    refine le_trans (le_of_eq ?_) (hbig i hi)
+    simp only [h]; ring
+  obtain ⟨t, ht⟩ := exists_thin_positions hq a b h
+    (fun i _ => (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_right _ _))
+    (fun i _ => Nat.gcd_dvd_right _ _) hbig'
+  refine avoidsTwo_of_thin_pairs hn hL a b hab hdis hdL hJ (fun i hi => ?_) ?_ t ht
+  · have h2 : 0 < Nat.gcd (Nat.gcd n (a i)) (b i) :=
+      Nat.gcd_pos_of_pos_left _ (Nat.gcd_pos_of_pos_left _ hn0)
+    refine (Nat.le_div_iff_mul_le h2).mpr (le_trans (Nat.mul_le_mul_right _ ?_) (hbig i hi))
+    have : 1 ≤ p * m := Nat.mul_pos hp hm
+    calc 7 ≤ 32 * 1 := by norm_num
+      _ ≤ 32 * (p * m) := Nat.mul_le_mul_left _ this
+      _ = _ := by ring
+  · have h1 : p * (32 * ∑ i ∈ Finset.range p, h i) ≤ p * q := by
+      have := Finset.sum_le_card_nsmul (Finset.range p) (fun i => 32 * p * h i) q
+        fun i hi => hbig' i (Finset.mem_range.mp hi)
+      rw [← Finset.mul_sum, Finset.card_range, smul_eq_mul] at this
+      exact le_trans (le_of_eq (by ring)) this
+    have h2 := Nat.le_of_mul_le_mul_left h1 hp
+    change 8 * ∑ i ∈ Finset.range p, h i < q
+    lia
 
 end EcdCirculants
