@@ -64,14 +64,15 @@ theorem strongFor_three : StrongFor 3 := by
     exact avoidsTwo_twelve_large hJ hcard hg h.1 h.2
 
 /-- **Conjecture 5 for `r = 4` and large `n`.** Every connected 16-regular circulant of odd order
-`n ≥ orderBound 4` has ecd index 9.  The bound is explicit, but very large.
+`n ≥ 9 * 2 ^ 147` has ecd index 9.
 
-**`r = 4`、`n` が十分大きい場合の予想5。** 奇数位数 `n ≥ orderBound 4` の連結な16正則の巡回グラフの
-ecd 指数は、すべて 9 である。下限は具体的な数だが、非常に大きい。 -/
+**`r = 4`、`n` が大きい場合の予想5。** 奇数位数 `n ≥ 9 * 2 ^ 147` の連結な16正則の巡回グラフの
+ecd 指数は、すべて 9 である。 -/
 theorem ecdIndexEq_sixteen_regular_large {n : ℕ} {J : Finset ℕ} (hJ : GoodJumps n J)
-    (hcard : J.card = 8) (hconn : (C n J).Connected) (hN : orderBound 4 ≤ n) :
+    (hcard : J.card = 8) (hconn : (C n J).Connected) (hN : 9 * 2 ^ 147 ≤ n) :
     EcdIndexEq (C n J) 9 := by
-  refine ecdIndexEq_of_orderBound_le (r := 4) (by norm_num) (fun s h0 h4 => ?_) hJ hcard ?_ hN
+  refine ecdIndexEq_of_orderBound_le (r := 4) (by norm_num) (fun s h0 h4 => ?_) hJ hcard ?_
+    (orderBound_four ▸ hN)
   · have hs : s = 1 ∨ s = 2 ∨ s = 3 := by lia
     rcases hs with rfl | rfl | rfl
     exacts [strongFor_one, strongFor_two, strongFor_three]

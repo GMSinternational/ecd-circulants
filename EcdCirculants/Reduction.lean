@@ -48,12 +48,12 @@ lemma exists_blockColouring_biUnion {n c : ℕ} (K : ℕ → Finset ℕ) (A : �
 /-- **Reduction to the jumps of small order.** Let `n = q m` be odd, and let `L` be a set of jumps
 such that `C_m(L)`, connected or not, admits an ecd with `|L| + 1` classes. Let `a i, b i`, `i < p`,
 be further jumps such that none of `a i`, `b i`, `a i + b i`, `a i - b i` lies in the subgroup of
-order `m`, and such that every pair generates a subgroup of order at least `32 p m ^ 2`. Then
+order `m`, and such that every pair generates a subgroup of order at least `32 p m`. Then
 `C_n(q L ∪ {a 0, b 0, …})` has ecd index `|L| + 2 p + 1`.
 
 **小さい位数のジャンプへの帰着。** `n = q m` を奇数とし、`C_m(L)`（連結でなくてもよい）が、`|L| + 1`
 個の類による偶サイクル分解を持つとする。残りのジャンプは `p` 個の対 `a i, b i` に分かれ、`a i`、
-`b i`、`a i + b i`、`a i - b i` のどれも位数 `m` の部分群に入らず、どの対も位数が `32 p m ^ 2`
+`b i`、`a i + b i`、`a i - b i` のどれも位数 `m` の部分群に入らず、どの対も位数が `32 p m`
 以上の部分群を生成するとする。このとき、`C_n(q L ∪ {a 0, b 0, …})` の ecd 指数は `|L| + 2 p + 1`
 である。 -/
 theorem ecdIndexEq_of_large_pairs_over {n q m p : ℕ} (hn : n = q * m) (hp : 0 < p)
@@ -64,7 +64,7 @@ theorem ecdIndexEq_of_large_pairs_over {n q m p : ℕ} (hn : n = q * m) (hp : 0 
     (hJ : GoodJumps n (L.image (q * ·) ∪ (Finset.range p).biUnion fun i => {a i, b i}))
     (qa : ∀ i < p, ¬ q ∣ a i) (qb : ∀ i < p, ¬ q ∣ b i) (qs : ∀ i < p, ¬ q ∣ a i + b i)
     (qd : ∀ i < p, ¬ a i ≡ b i [MOD q])
-    (hbig : ∀ i < p, 32 * p * m ^ 2 * Nat.gcd (Nat.gcd n (a i)) (b i) ≤ n) :
+    (hbig : ∀ i < p, 32 * p * m * Nat.gcd (Nat.gcd n (a i)) (b i) ≤ n) :
     EcdIndexEq (C n (L.image (q * ·) ∪ (Finset.range p).biUnion fun i => {a i, b i}))
       (L.card + 2 * p + 1) := by
   classical
@@ -95,8 +95,7 @@ theorem ecdIndexEq_of_large_pairs_over {n q m p : ℕ} (hn : n = q * m) (hp : 0 
     rwa [Finset.card_univ, ZMod.card] at this
   -- the 4-cycles of the pairs
   let h : ℕ → ℕ := fun i => Nat.gcd (Nat.gcd n (a i)) (b i)
-  obtain ⟨t, ht⟩ := exists_thin_positions hq hm a b h
-    (fun i _ => hn ▸ (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_left _ _))
+  obtain ⟨t, ht⟩ := exists_thin_positions hq a b h
     (fun i _ => (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_right _ _))
     (fun i _ => Nat.gcd_dvd_right _ _) (fun i hi => by
       refine Nat.le_of_mul_le_mul_right ?_ hm
@@ -134,9 +133,9 @@ theorem ecdIndexEq_of_large_pairs_over {n q m p : ℕ} (hn : n = q * m) (hp : 0 
         have h1 := hbig i hi
         have h2 : 0 < Nat.gcd (Nat.gcd n (a i)) (b i) := Nat.gcd_pos_of_pos_right _ (pb i hi).1
         refine (Nat.le_div_iff_mul_le h2).mpr (le_trans (Nat.mul_le_mul_right _ ?_) h1)
-        have : 1 ≤ p * m ^ 2 := Nat.mul_pos hp (pow_pos hm 2)
+        have : 1 ≤ p * m := Nat.mul_pos hp hm
         calc 7 ≤ 32 * 1 := by norm_num
-          _ ≤ 32 * (p * m ^ 2) := Nat.mul_le_mul_left _ this
+          _ ≤ 32 * (p * m) := Nat.mul_le_mul_left _ this
           _ = _ := by ring) (t i)
       fun u hu x hx => Finset.mem_biUnion.mpr ⟨u, Finset.mem_range.mpr hu, hx⟩) hdis hAd
   have hcard : ((Finset.range p).biUnion fun i => ({a i, b i} : Finset ℕ)).card = p * 2 := by

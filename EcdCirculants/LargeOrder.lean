@@ -1,4 +1,6 @@
 import EcdCirculants.AvoidTwo
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
 # For every `r`, Conjecture 5 is reduced to finitely many orders
@@ -8,6 +10,11 @@ property `AvoidsTwo`; this implies that its ecd index is `2 r + 1`.  If `StrongF
 `s < r`, the property holds for `2 r` jumps and all `n ≥ orderBound r`
 (`avoidsTwo_of_orderBound_le`).  By induction, `StrongFor r` follows from finitely many circulants
 (`strongFor_of_small_orders`).
+
+The bound comes from the orders `o 0 ≥ o 1 ≥ …` of the jumps.  If `o (p - 1) ≥ 32 p m`, where `m` is
+the product of the `2 (r - p)` smallest orders, the `p` jumps of largest order are paired with others,
+and the smaller cases apply to the `2 (r - p)` jumps of smallest order.  Otherwise every order is
+less than `orderCap r i`, and `n` is less than the product.
 -/
 
 namespace EcdCirculants
@@ -20,13 +27,23 @@ def StrongFor (r : ℕ) : Prop :=
   ∀ (n : ℕ) (J : Finset ℕ), GoodJumps n J → J.card = 2 * r → Nat.gcd n (J.gcd id) = 1 → n ≠ 5 →
     AvoidsTwo n J
 
-/-- The thresholds for the orders of the jumps. -/
-def orderStep (r : ℕ) : ℕ → ℕ
-  | 0 => 32 * r
-  | k + 1 => 32 * r * orderStep r k ^ (4 * r)
+/-- Bounds for the orders of the jumps, listed by decreasing order. If the bound with number `i` is
+exceeded and those with larger numbers are not, the smaller cases can be applied with `i + 1` pairs. -/
+def orderCap (r i : ℕ) : ℕ :=
+  if r ≤ i + 1 then 32 * r
+  else 32 * (i + 1) * ∏ j : Fin (2 * r - 2 * (i + 1)), orderCap r (2 * (i + 1) + j)
+termination_by 2 * r - i
 
 /-- The order from which on `2 r` jumps are settled by the smaller cases. -/
-def orderBound (r : ℕ) : ℕ := orderStep r r ^ (2 * r)
+def orderBound (r : ℕ) : ℕ := ∏ i ∈ Finset.range (2 * r), orderCap r i
+
+lemma orderCap_of_le {r i : ℕ} (h : r ≤ i + 1) : orderCap r i = 32 * r := by
+  rw [orderCap, if_pos h]
+
+lemma orderCap_of_lt {r i : ℕ} (h : i + 1 < r) : orderCap r i =
+    32 * (i + 1) * ∏ j ∈ Finset.Ico (2 * (i + 1)) (2 * r), orderCap r j := by
+  rw [orderCap, if_neg (by lia), Finset.prod_Ico_eq_prod_range,
+    ← Fin.prod_univ_eq_prod_range fun j => orderCap r (2 * (i + 1) + j)]
 
 lemma le_gcd_mul_prod {n : ℕ} (hn : 0 < n) (T : Finset ℕ) :
     n ≤ Nat.gcd n (T.gcd id) * ∏ j ∈ T, n / Nat.gcd n j := by
@@ -67,93 +84,162 @@ lemma genOrder_le_prod {n : ℕ} (hn : 0 < n) (T : Finset ℕ) :
     genOrder n T ≤ ∏ j ∈ T, n / Nat.gcd n j :=
   Nat.div_le_of_le_mul (le_gcd_mul_prod hn T)
 
-lemma orderStep_pos {r : ℕ} (hr : 0 < r) : ∀ k, 0 < orderStep r k
-  | 0 => by simp only [orderStep]; lia
-  | k + 1 => by
-    have := orderStep_pos hr k
-    simp only [orderStep]; positivity
+/-- The jumps of the subgroup of order 5. -/
+lemma mem_of_genOrder_five {n c : ℕ} {J T : Finset ℕ} (hJ : GoodJumps n J) (hT : T ⊆ J) (hc : c ∈ T)
+    (h5 : genOrder n T = 5) : c ∈ ({n / 5, 2 * (n / 5)} : Finset ℕ) := by
+  have hg : Nat.gcd n (T.gcd id) ∣ n := Nat.gcd_dvd_left _ _
+  have hgc : Nat.gcd n (T.gcd id) ∣ c :=
+    (Nat.gcd_dvd_right _ _).trans (Finset.gcd_dvd (f := id) hc)
+  unfold genOrder at h5
+  have h6 := Nat.div_mul_cancel hg
+  rw [h5] at h6
+  generalize Nat.gcd n (T.gcd id) = g at *
+  obtain ⟨z, rfl⟩ := hgc
+  have h7 := hJ.pos _ (hT hc)
+  have h8 := hJ.lt _ (hT hc)
+  have h9 : n / 5 = g := by lia
+  have h10 : 0 < z := Nat.pos_of_mul_pos_left h7
+  have h11 : 2 * z < 5 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := g) ?_
+    calc g * (2 * z) = 2 * (g * z) := by ring
+      _ < n := h8
+      _ = g * 5 := by lia
+  rw [h9]
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  obtain rfl | rfl : z = 1 ∨ z = 2 := by lia
+  · left; ring
+  · right; ring
 
-lemma orderStep_le_succ {r : ℕ} (hr : 0 < r) (k : ℕ) : orderStep r k ≤ orderStep r (k + 1) := by
-  have h0 := orderStep_pos hr k
-  calc orderStep r k = orderStep r k ^ 1 := (pow_one _).symm
-    _ ≤ orderStep r k ^ (4 * r) := Nat.pow_le_pow_right h0 (by lia)
-    _ ≤ 32 * r * orderStep r k ^ (4 * r) := Nat.le_mul_of_pos_left _ (by lia)
-
-/-- Few jumps of large order, such that the others generate a much smaller subgroup. -/
+/-- Few jumps `B` of large order, and jumps `T` that generate a much smaller subgroup, such that as many
+jumps are left as there are in `B`. -/
 lemma exists_large_jumps {n r : ℕ} {J : Finset ℕ} (hr : 0 < r) (hJ : GoodJumps n J)
     (hc : J.card = 2 * r) (hcon : Nat.gcd n (J.gcd id) = 1) (hN : orderBound r ≤ n) :
-    ∃ B ⊆ J, 0 < B.card ∧ B.card ≤ r ∧ ∀ j ∈ B, ∀ T ⊆ J \ B, T.card = 2 * (r - B.card) →
-      32 * r * genOrder n T ^ 2 ≤ n / Nat.gcd n j := by
+    ∃ B ⊆ J, ∃ T ⊆ J \ B, 0 < B.card ∧ B.card ≤ r ∧ T.card = 2 * (r - B.card) ∧
+      genOrder n T ≠ 5 ∧ ∀ j ∈ B, 32 * B.card * genOrder n T ≤ n / Nat.gcd n j := by
   classical
   have hn : 0 < n := hJ.odd.pos
-  let B : ℕ → Finset ℕ := fun k => J.filter fun j => orderStep r k ≤ n / Nat.gcd n j
-  have hBJ : ∀ k, B k ⊆ J := fun k => Finset.filter_subset _ _
-  have hanti : ∀ k, B (k + 1) ⊆ B k := fun k j hj => by
-    obtain ⟨h1, h2⟩ := Finset.mem_filter.mp hj
-    exact Finset.mem_filter.mpr ⟨h1, (orderStep_le_succ hr k).trans h2⟩
-  have hlast : 0 < (B r).card := by
-    rw [Finset.card_pos]
-    by_contra hemp
-    rw [Finset.not_nonempty_iff_eq_empty] at hemp
-    have h1 := le_gcd_mul_prod hn J
-    rw [hcon, one_mul] at h1
-    have h2 : ∏ j ∈ J, n / Nat.gcd n j < ∏ _j ∈ J, orderStep r r := by
-      refine Finset.prod_lt_prod_of_nonempty (fun j _ => ?_) (fun j hj => ?_)
-        (Finset.card_pos.mp (by lia))
-      · exact Nat.div_pos (Nat.le_of_dvd hn (Nat.gcd_dvd_left _ _))
-          (Nat.gcd_pos_of_pos_left _ hn)
-      · by_contra hge
-        have : j ∈ B r := Finset.mem_filter.mpr ⟨hj, not_lt.mp hge⟩
-        rw [hemp] at this
-        exact absurd this (Finset.notMem_empty _)
-    rw [Finset.prod_const, hc] at h2
-    exact absurd (h1.trans_lt h2) (not_lt.mpr hN)
-  rcases Nat.lt_or_ge (B 0).card r with h0 | h0
-  · -- two consecutive thresholds without an order in between
-    obtain ⟨k, hk, hkk⟩ : ∃ k < r, (B k).card ≤ (B (k + 1)).card := by
-      by_contra hcon'
-      push Not at hcon'
-      have : ∀ k ≤ r, (B k).card + k ≤ (B 0).card := by
-        intro k
-        induction k with
-        | zero => exact fun _ => le_rfl
-        | succ k ih => intro hk; have := ih (by lia); have := hcon' k (by lia); lia
-      have := this r le_rfl
+  obtain ⟨γ, g1, g2, g3, g4⟩ := exists_antitone_enum J fun j => n / Nat.gcd n j
+  rw [hc] at g1 g2 g3 g4
+  let o : ℕ → ℕ := fun i => n / Nat.gcd n (γ i)
+  -- the jumps with the numbers in `I`
+  have himg : ∀ I : Finset ℕ, (∀ i ∈ I, i < 2 * r) → I.image γ ⊆ J ∧ (I.image γ).card = I.card ∧
+      genOrder n (I.image γ) ≤ ∏ i ∈ I, o i := by
+    intro I hI
+    have hinj : Set.InjOn γ I := fun i hi j hj h => g2 i (hI i hi) j (hI j hj) h
+    refine ⟨fun x hx => ?_, Finset.card_image_of_injOn hinj, ?_⟩
+    · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
+      exact g1 i (hI i hi)
+    · refine (genOrder_le_prod hn _).trans (le_of_eq ?_)
+      rw [Finset.prod_image hinj]
+  by_contra hno
+  -- `p` pairs and the jumps with the numbers in `I`
+  have step : ∀ p, 0 < p → p ≤ r → ∀ I : Finset ℕ, (∀ i ∈ I, p ≤ i ∧ i < 2 * r) →
+      I.card = 2 * (r - p) → genOrder n (I.image γ) ≠ 5 → o (p - 1) < 32 * p * ∏ i ∈ I, o i := by
+    intro p hp hpr I hI hIc h5
+    by_contra hge
+    have h1 := himg (Finset.range p) fun i hi => by have := Finset.mem_range.mp hi; lia
+    have h2 := himg I fun i hi => (hI i hi).2
+    rw [Finset.card_range] at h1
+    refine hno ⟨(Finset.range p).image γ, h1.1, I.image γ, fun x hx => ?_, by rw [h1.2.1]; exact hp,
+      by rw [h1.2.1]; exact hpr, by rw [h1.2.1, h2.2.1, hIc], h5, fun j hj => ?_⟩
+    · refine Finset.mem_sdiff.mpr ⟨h2.1 hx, fun hx' => ?_⟩
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
+      obtain ⟨i', hi', he⟩ := Finset.mem_image.mp hx'
+      have hi' := Finset.mem_range.mp hi'
+      have := g2 i' (by lia) i (hI i hi).2 he
+      have := (hI i hi).1
       lia
-    have hB : B (k + 1) = B k := Finset.eq_of_subset_of_card_le (hanti k) hkk
-    have hmono0 : ∀ k, (B k).card ≤ (B 0).card := fun k => by
-      induction k with
-      | zero => exact le_rfl
-      | succ k ih => exact (Finset.card_le_card (hanti k)).trans ih
-    have hmonor : ∀ d k, k + d = r → B r ⊆ B k := by
-      intro d
-      induction d with
-      | zero => intro k hk; rw [← hk]; exact Finset.Subset.refl _
-      | succ d ih => intro k hk; exact (ih (k + 1) (by lia)).trans (hanti k)
-    refine ⟨B k, hBJ k, hlast.trans_le (Finset.card_le_card (hmonor (r - k) k (by lia))),
-      ((hmono0 k).trans_lt h0).le, fun j hj T hT hTc => ?_⟩
-    rw [← hB] at hj
-    refine le_trans ?_ (Finset.mem_filter.mp hj).2
-    simp only [orderStep]
-    refine Nat.mul_le_mul_left _ ?_
-    have h1 : genOrder n T ≤ orderStep r k ^ (2 * r) := by
-      refine (genOrder_le_prod hn T).trans ?_
-      refine (Finset.prod_le_pow_card T _ (orderStep r k) fun i hi => ?_).trans
-        (Nat.pow_le_pow_right (orderStep_pos hr k) (by lia))
-      obtain ⟨hiJ, hiB⟩ := Finset.mem_sdiff.mp (hT hi)
-      by_contra hge
-      exact hiB (Finset.mem_filter.mpr ⟨hiJ, (not_le.mp hge).le⟩)
-    calc genOrder n T ^ 2 ≤ (orderStep r k ^ (2 * r)) ^ 2 := Nat.pow_le_pow_left h1 2
-      _ = orderStep r k ^ (4 * r) := by rw [← pow_mul]; congr 1; ring
-  · -- `r` jumps of order at least `32 r`
-    obtain ⟨B', hB', hcB⟩ := Finset.exists_subset_card_eq h0
-    refine ⟨B', hB'.trans (hBJ 0), by lia, by lia, fun j hj T _ hTc => ?_⟩
-    have hT : T = ∅ := Finset.card_eq_zero.mp (by rw [hTc, hcB]; lia)
-    subst hT
-    have h1 : genOrder n ∅ = 1 := by simp [genOrder, Nat.div_self hn]
-    rw [h1, one_pow, mul_one]
-    exact (Finset.mem_filter.mp (hB' hj)).2
+    · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hj
+      have hi := Finset.mem_range.mp hi
+      rw [h1.2.1]
+      exact (Nat.mul_le_mul_left _ h2.2.2).trans ((not_lt.mp hge).trans
+        (g4 (p - 1) (by lia) i (by lia)))
+  have hcap : ∀ k i, i + k = 2 * r → i < 2 * r → o i < orderCap r i := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | _ k ih =>
+      intro i hik hi
+      have ih' : ∀ j, i < j → j < 2 * r → o j < orderCap r j := fun j h1 h2 =>
+        ih (2 * r - j) (by lia) j (by lia) h2
+      rcases Nat.lt_or_ge (i + 1) r with hir | hir
+      · rw [orderCap_of_lt hir]
+        by_cases h5 : genOrder n ((Finset.Ico (2 * (i + 1)) (2 * r)).image γ) = 5
+        · -- both jumps left have order 5; replace one of them
+          have h1 := himg (Finset.Ico (2 * (i + 1)) (2 * r)) fun j hj => (Finset.mem_Ico.mp hj).2
+          have hsub : (Finset.Ico (2 * (i + 1)) (2 * r)).image γ ⊆ {n / 5, 2 * (n / 5)} :=
+            fun c hc => mem_of_genOrder_five hJ h1.1 hc h5
+          have h2 := (Finset.card_le_card hsub).trans Finset.card_le_two
+          rw [h1.2.1, Nat.card_Ico] at h2
+          have hr2 : r = i + 2 := by lia
+          subst hr2
+          have hI : ({2 * i + 1, 2 * i + 3} : Finset ℕ).card = 2 := Finset.card_pair (by lia)
+          have h3 := step (i + 1) (by lia) (by lia) {2 * i + 1, 2 * i + 3} (fun j hj => by
+              simp only [Finset.mem_insert, Finset.mem_singleton] at hj; lia)
+            (by rw [hI]; lia) (fun h5' => by
+              have h4 := himg {2 * i + 1, 2 * i + 3} fun j hj => by
+                simp only [Finset.mem_insert, Finset.mem_singleton] at hj; lia
+              have h6 := himg {2 * i + 1, 2 * i + 2, 2 * i + 3} fun j hj => by
+                simp only [Finset.mem_insert, Finset.mem_singleton] at hj; lia
+              have h7 : ({2 * i + 1, 2 * i + 2, 2 * i + 3} : Finset ℕ).image γ ⊆
+                  {n / 5, 2 * (n / 5)} := by
+                intro c hc
+                obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hc
+                simp only [Finset.mem_insert, Finset.mem_singleton] at hj
+                rcases hj with rfl | rfl | rfl
+                · exact mem_of_genOrder_five hJ h4.1 (Finset.mem_image_of_mem _ (by simp)) h5'
+                · exact hsub (Finset.mem_image_of_mem _ (Finset.mem_Ico.mpr (by lia)))
+                · exact hsub (Finset.mem_image_of_mem _ (Finset.mem_Ico.mpr (by lia)))
+              have h8 := (Finset.card_le_card h7).trans Finset.card_le_two
+              rw [h6.2.1, Finset.card_insert_of_notMem (by simp), Finset.card_pair (by lia)] at h8
+              lia)
+          rw [Nat.add_sub_cancel, Finset.prod_pair (by lia)] at h3
+          refine h3.trans_le (Nat.mul_le_mul_left _ ?_)
+          have hIco : Finset.Ico (2 * (i + 1)) (2 * (i + 2)) = {2 * i + 2, 2 * i + 3} := by
+            ext j; simp only [Finset.mem_Ico, Finset.mem_insert, Finset.mem_singleton]; lia
+          rw [hIco, Finset.prod_pair (by lia), orderCap_of_le (by lia), orderCap_of_le (by lia)]
+          have c1 := ih' (2 * i + 1) (by lia) (by lia)
+          have c3 := ih' (2 * i + 3) (by lia) (by lia)
+          rw [orderCap_of_le (by lia)] at c1 c3
+          exact Nat.mul_le_mul c1.le c3.le
+        · have h3 := step (i + 1) (by lia) (by lia) (Finset.Ico (2 * (i + 1)) (2 * r))
+            (fun j hj => by have := Finset.mem_Ico.mp hj; lia) (by rw [Nat.card_Ico]; lia) h5
+          rw [Nat.add_sub_cancel] at h3
+          refine h3.trans_le (Nat.mul_le_mul_left _ (Finset.prod_le_prod' fun j hj => ?_))
+          have := Finset.mem_Ico.mp hj
+          exact (ih' j (by lia) this.2).le
+      · rw [orderCap_of_le hir]
+        have h3 := step r hr le_rfl ∅ (by simp) (by simp)
+          (by simp [genOrder, Nat.div_self hn])
+        rw [Finset.prod_empty, mul_one] at h3
+        exact (g4 i hi (r - 1) (by lia)).trans_lt h3
+  have h1 := le_gcd_mul_prod hn J
+  rw [hcon, one_mul] at h1
+  have hJi : (Finset.range (2 * r)).image γ = J := by
+    have h2 := himg (Finset.range (2 * r)) fun i hi => Finset.mem_range.mp hi
+    exact Finset.eq_of_subset_of_card_le h2.1 (by rw [h2.2.1, Finset.card_range, hc])
+  rw [← hJi, Finset.prod_image fun i hi j hj h =>
+    g2 i (Finset.mem_range.mp hi) j (Finset.mem_range.mp hj) h] at h1
+  have h2 : ∏ i ∈ Finset.range (2 * r), o i < orderBound r :=
+    Finset.prod_lt_prod_of_nonempty
+      (fun i _ => Nat.div_pos (Nat.le_of_dvd hn (Nat.gcd_dvd_left _ _))
+        (Nat.gcd_pos_of_pos_left _ hn))
+      (fun i hi => hcap (2 * r - i) i (by have := Finset.mem_range.mp hi; lia)
+        (Finset.mem_range.mp hi)) (Finset.nonempty_range_iff.mpr (by lia))
+  exact absurd (h1.trans_lt h2) (not_lt.mpr hN)
 
+/-- The value of `orderBound 4`. -/
+lemma orderBound_four : orderBound 4 = 9 * 2 ^ 147 := by
+  have h3 : ∀ i, 3 ≤ i → orderCap 4 i = 2 ^ 7 := fun i hi => by rw [orderCap_of_le (by lia)]; norm_num
+  have h2 : orderCap 4 2 = 2 ^ 19 * 3 := by
+    rw [orderCap_of_lt (by norm_num)]
+    simp [Finset.prod_Ico_eq_prod_range, Finset.prod_range_succ, h3]
+  have h1 : orderCap 4 1 = 2 ^ 34 := by
+    rw [orderCap_of_lt (by norm_num)]
+    simp [Finset.prod_Ico_eq_prod_range, Finset.prod_range_succ, h3]
+  have h0 : orderCap 4 0 = 2 ^ 59 * 3 := by
+    rw [orderCap_of_lt (by norm_num)]
+    simp [Finset.prod_Ico_eq_prod_range, Finset.prod_range_succ, h3, h2]
+  simp [orderBound, Finset.prod_range_succ, h0, h1, h2, h3]
 /-- An enumeration of a finite set of natural numbers. -/
 lemma exists_enum (T : Finset ℕ) : ∃ f : ℕ → ℕ, (∀ i < T.card, f i ∈ T) ∧
     (∀ i < T.card, ∀ j < T.card, f i = f j → i = j) ∧ (Finset.range T.card).image f = T := by
@@ -184,46 +270,9 @@ theorem avoidsTwo_of_orderBound_le {n r : ℕ} {J : Finset ℕ} (hr : 0 < r)
     (hcon : Nat.gcd n (J.gcd id) = 1) (hN : orderBound r ≤ n) : AvoidsTwo n J := by
   classical
   have hn : 0 < n := hJ.odd.pos
-  obtain ⟨B, hBJ, hB0, hBr, hBig⟩ := exists_large_jumps hr hJ hc hcon hN
+  obtain ⟨B, hBJ, T, hTA, hB0, hBr, hTc, hT5, hBig⟩ := exists_large_jumps hr hJ hc hcon hN
   set p := B.card with hp
   have hAc : (J \ B).card = 2 * r - p := by rw [Finset.card_sdiff_of_subset hBJ, hc]
-  -- the jumps left for the small subgroup, which is not the subgroup of order 5
-  obtain ⟨T, hTA, hTc, hT5⟩ : ∃ T ⊆ J \ B, T.card = 2 * (r - p) ∧
-      genOrder n T ≠ 5 := by
-    rcases Nat.lt_or_ge p r with hlt | hge
-    · obtain ⟨c, hcA, hc5⟩ := Finset.exists_mem_notMem_of_card_lt_card
-        (s := {n / 5, 2 * (n / 5)}) (t := J \ B)
-        (lt_of_le_of_lt Finset.card_le_two (by rw [hAc]; lia))
-      obtain ⟨T, hcT, hTA, hTc⟩ := Finset.exists_subsuperset_card_eq
-        (n := 2 * (r - p)) (Finset.singleton_subset_iff.mpr hcA)
-        (by rw [Finset.card_singleton]; lia) (by rw [hAc]; lia)
-      refine ⟨T, hTA, hTc, fun h5 => hc5 ?_⟩
-      have hcT : c ∈ T := Finset.singleton_subset_iff.mp hcT
-      have hcJ : c ∈ J := (Finset.mem_sdiff.mp hcA).1
-      have hg : Nat.gcd n (T.gcd id) ∣ n := Nat.gcd_dvd_left _ _
-      have hgc : Nat.gcd n (T.gcd id) ∣ c :=
-        (Nat.gcd_dvd_right _ _).trans (Finset.gcd_dvd (f := id) hcT)
-      unfold genOrder at h5
-      have h6 := Nat.div_mul_cancel hg
-      rw [h5] at h6
-      generalize Nat.gcd n (T.gcd id) = g at *
-      obtain ⟨z, rfl⟩ := hgc
-      have h7 := hJ.pos _ hcJ
-      have h8 := hJ.lt _ hcJ
-      have h9 : n / 5 = g := by lia
-      have h10 : 0 < z := Nat.pos_of_mul_pos_left h7
-      have h11 : 2 * z < 5 := by
-        refine Nat.lt_of_mul_lt_mul_left (a := g) ?_
-        calc g * (2 * z) = 2 * (g * z) := by ring
-          _ < n := h8
-          _ = g * 5 := by lia
-      rw [h9]
-      simp only [Finset.mem_insert, Finset.mem_singleton]
-      obtain rfl | rfl : z = 1 ∨ z = 2 := by lia
-      · left; ring
-      · right; ring
-    · refine ⟨∅, Finset.empty_subset _, by rw [Finset.card_empty]; lia, ?_⟩
-      simp [genOrder, Nat.div_self hn]
   have hTJ : T ⊆ J := hTA.trans Finset.sdiff_subset
   -- the partners of the large jumps
   set A := (J \ B) \ T with hA
@@ -322,13 +371,11 @@ theorem avoidsTwo_of_orderBound_le {n r : ℕ} {J : Finset ℕ} (hr : 0 < r)
         Finset.disjoint_left.mpr fun x hx hxA => (Finset.mem_sdiff.mp hxA).2 hx⟩)
     (by rw [hall]; exact hJ)
     (fun i hi => by
-      have h1 := hBig (a i) (a1 i hi) T hTA hTc
+      have h1 := hBig (a i) (a1 i hi)
       have h2 : Nat.gcd (Nat.gcd n (a i)) (b i) ≤ Nat.gcd n (a i) :=
         Nat.gcd_le_left _ (Nat.gcd_pos_of_pos_left _ hn)
-      calc 32 * p * m ^ 2 * Nat.gcd (Nat.gcd n (a i)) (b i)
-          ≤ 32 * r * m ^ 2 * Nat.gcd n (a i) :=
-            Nat.mul_le_mul (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hBr)) h2
-        _ ≤ n / Nat.gcd n (a i) * Nat.gcd n (a i) := Nat.mul_le_mul_right _ h1
+      calc 32 * p * m * Nat.gcd (Nat.gcd n (a i)) (b i)
+          ≤ n / Nat.gcd n (a i) * Nat.gcd n (a i) := Nat.mul_le_mul h1 h2
         _ ≤ n := Nat.div_mul_le_self _ _)
   rwa [hall] at this
 

@@ -14,13 +14,14 @@
 ### Added
 - **Theorem 15** (`avoidsTwo_of_orderBound_le`, `strongFor_of_small_orders`, `LargeOrder.lean`): for every `r`, a property that
   implies Conjecture 5 (the last class can avoid any two given vertices) holds for `2r` jumps and all large `n` if it holds for
-  fewer jumps; hence every `r` is reduced to finitely many circulants. The bound is far too large for a direct check.
+  fewer jumps; hence every `r` is reduced to finitely many circulants. The bound (`2^35` for `r = 2`, `9·2^147` for `r = 4`)
+  is too large for a direct check. The first version of 27 December had much larger bounds, about `2^1752` for `r = 2`; the
+  condition on the orders of the pairs was `32 p m²` instead of `32 p m`.
   The cases of two, four and six jumps are proved for all odd orders except 5 (`strongFor_one`, `strongFor_two`,
   `strongFor_three`). For six jumps, `n ≤ 23` is settled by 100 tables (`avoidsTwo_twelve_small`), `25 ≤ n ≤ 465` and `n = 945`
   by a finite computation in the kernel (`avoidsTwo_of_strongCheck`, `Instances/Strong*.lean`), and all other `n` by
   `avoidsTwo_twelve_large`.
-- `ecdIndexEq_sixteen_regular_large` (`StrongThree.lean`): Conjecture 5 for `r = 4` and all odd `n ≥ orderBound 4`, a number
-  with about 3.91 million binary digits.
+- `ecdIndexEq_sixteen_regular_large` (`StrongThree.lean`): Conjecture 5 for `r = 4` and all odd `n ≥ 9·2^147`.
 - `avoidsTwo_of_large_pairs_over`, `ecdIndexEq_of_large_pairs_over`: the transfer from a small subgroup, for any number of pairs.
 - `exists_blockColouring_of_hasKEcd` (`EcdToLocal.lean`): every ecd with `|J| + 1` classes gives a local colouring whose last
   class misses a vertex.
