@@ -1,6 +1,6 @@
 # Progress log (in Japanese)
 
-Day-by-day record of the work after v0.6.0 on Conjecture S and on the remaining cases for `r = 2` and `r = 3`.
+Day-by-day record of the work after v0.6.0 on Conjecture S, on the cases `r = 2` and `r = 3`, and on general `r`.
 
 - `計画と経過.md`: the current plan and the notes for general `r` (section 13).
 - `計画_終わった節.md`: the finished sections 1 to 12, written as the work went on, including dead ends and corrections (for example section 7, corrected in
